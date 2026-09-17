@@ -52,10 +52,12 @@ class MoneyMovingCountMoney(
                 PaymentTypeIds.TRANSFER -> {
                     if (moneyMoving.transferDirection == PaymentTypeIds.TRANSFER_DIRECTION_FROM) {
                         bal -= amount
+                        totals.spending -= amount
                         totals.balance -= amount
                     }
                     if (moneyMoving.transferDirection == PaymentTypeIds.TRANSFER_DIRECTION_TO) {
                         bal += amount
+                        totals.income += amount
                         totals.balance += amount
                     }
                 }
