@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="first_launch_language_title">Vybierycie movu prahramy</string>
-  <string name="first_launch_install_mode_title">Vybierycie sposab nałady</string>
-  <string name="first_launch_install_mode_default">Standartnaja nałada</string>
-  <string name="first_launch_install_mode_custom">Ułasnaja nałada</string>
-  <string name="first_launch_install_mode_clean_transfer">Čystaja ŭstanoŭka dlia pieranosu bazy danych</string>
+  <string name="first_launch_usage_mode_title">Vybierycie sposab vykarystannia prahramy</string>
+  <string name="first_launch_usage_mode_quick">Chutkaje viadziennie ŭliku — budzie dadadziena pazniej</string>
+  <string name="first_launch_usage_mode_full">Poŭnaje viadziennie ŭliku</string>
+  <string name="first_launch_usage_mode_empty">Pakinuć prahramu čystaj — budzie dadadziena pazniej</string>
   <string name="first_launch_clean_install_message">Čystaja ŭstanoŭka zavieršana. Kab pieraniesci danyja z inšaha telefona, adkryjcie nałady i adnavicie bazu danych z reziervovaj kopii.</string>
   <string name="first_launch_currencies_title">Vybierycie svaje valuty</string>
   <string name="first_launch_currencies_hint">Adznačcie valuty, jakija chočacie vykarystoŭvać.\nNa nastupnym kroku vam treba budzie vybrać valutu pa zmaŭčanni.</string>

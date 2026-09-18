@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="first_launch_language_title">Выберыце мову праграмы</string>
-  <string name="first_launch_install_mode_title">Выберыце тып усталявання</string>
-  <string name="first_launch_install_mode_default">Звычайнае ўсталяванне</string>
-  <string name="first_launch_install_mode_custom">Усталяванне з наладамі</string>
-  <string name="first_launch_install_mode_clean_transfer">Чыстае ўсталяванне для пераносу базы</string>
+  <string name="first_launch_usage_mode_title">Выберыце спосаб выкарыстання праграмы</string>
+  <string name="first_launch_usage_mode_quick">Хуткае вядзенне ўліку — будзе дададзена пазней</string>
+  <string name="first_launch_usage_mode_full">Поўнае вядзенне ўліку</string>
+  <string name="first_launch_usage_mode_empty">Пакінуць праграму чыстай — будзе дададзена пазней</string>
   <string name="first_launch_clean_install_message">Чыстае ўсталяванне завершана. Каб перанесці даныя з іншага тэлефона, адкрыйце налады і аднавіце базу даных з рэзервовай копіі.</string>
   <string name="first_launch_currencies_title">Выберыце свае валюты</string>
   <string name="first_launch_currencies_hint">Адзначце валюты, якія хочаце выкарыстоўваць.\nНа наступным кроку вам трэба будзе выбраць валюту па змаўчанні.</string>

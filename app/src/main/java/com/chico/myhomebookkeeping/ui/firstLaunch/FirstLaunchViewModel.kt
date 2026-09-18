@@ -181,13 +181,25 @@ class FirstLaunchViewModel(
         setSP.saveToSP(Constants.FIRST_LAUNCH_INSTALL_MODE, mode.name)
     }
 
+    fun completeLanguageSelection() {
+        FirstLaunchStateManager.completeLanguageSelection(app.applicationContext)
+    }
+
+    fun beginFullSetup() {
+        FirstLaunchStateManager.beginFullSetup(app.applicationContext)
+    }
+
     fun getSavedInstallMode(): FirstLaunchInstallMode {
         val savedMode = sharedPreferences.getString(
             Constants.FIRST_LAUNCH_INSTALL_MODE,
-            FirstLaunchInstallMode.DEFAULT.name
+            FirstLaunchInstallMode.FULL.name
         )
-        return FirstLaunchInstallMode.values().firstOrNull { it.name == savedMode }
-            ?: FirstLaunchInstallMode.DEFAULT
+        return when (savedMode) {
+            "DEFAULT", "CUSTOM", FirstLaunchInstallMode.FULL.name -> FirstLaunchInstallMode.FULL
+            "CLEAN_TRANSFER", FirstLaunchInstallMode.EMPTY.name -> FirstLaunchInstallMode.EMPTY
+            FirstLaunchInstallMode.QUICK.name -> FirstLaunchInstallMode.QUICK
+            else -> FirstLaunchInstallMode.FULL
+        }
     }
 
     fun clearSavedInstallMode() {

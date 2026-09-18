@@ -6,11 +6,15 @@ import android.view.View
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import com.chico.myhomebookkeeping.R
 import com.chico.myhomebookkeeping.obj.AppLanguage
 import com.chico.myhomebookkeeping.obj.Constants
 
 class FirstLaunchLanguageFragment : Fragment(R.layout.fragment_first_launch_language) {
+    private val viewModel: FirstLaunchViewModel by viewModels(
+        ownerProducer = { requireParentFragment() }
+    )
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -48,8 +52,11 @@ class FirstLaunchLanguageFragment : Fragment(R.layout.fragment_first_launch_lang
         val previousLanguageTag = AppLanguage.getSelectedTag(context)
 
         AppLanguage.saveSelectedTag(context, languageTag)
+        viewModel.completeLanguageSelection()
+        (parentFragment as? FirstLaunchSetupFragment)?.finishFirstLaunch(
+            R.id.nav_money_moving
+        )
         AppLanguage.applyLanguageTag(languageTag)
-        (parentFragment as? FirstLaunchSetupFragment)?.showInstallModeStep()
         if (languageTag != previousLanguageTag) {
             activity.recreate()
         }

@@ -24,6 +24,8 @@ import com.chico.myhomebookkeeping.obj.Constants
 import com.chico.myhomebookkeeping.obj.PaymentTypeIds
 import com.chico.myhomebookkeeping.ui.bottomSheet.EntryIsAddedBottomSheet
 import com.chico.myhomebookkeeping.ui.categories.CategoriesFragment
+import com.chico.myhomebookkeeping.ui.firstLaunch.FirstLaunchStateManager
+import com.chico.myhomebookkeeping.ui.firstLaunch.FirstLaunchUsageModeDialogFragment
 import com.chico.myhomebookkeeping.ui.paymentPackage.moneyMoving.dialogs.SelectMoneyMovingDialog
 import com.chico.myhomebookkeeping.utils.hideKeyboard
 import com.chico.myhomebookkeeping.utils.launchIo
@@ -251,6 +253,14 @@ class MoneyMovingFragment : Fragment() {
                 )
             }
         }
+        childFragmentManager.setFragmentResultListener(
+            FirstLaunchUsageModeDialogFragment.REQUEST_KEY,
+            viewLifecycleOwner
+        ) { _, bundle ->
+            if (bundle.getBoolean(FirstLaunchUsageModeDialogFragment.RESULT_START_FULL_SETUP)) {
+                control.navigate(R.id.nav_first_launch_setup_fragment)
+            }
+        }
 
         with(binding) {
             selectCategory.setOnClickListener {
@@ -271,7 +281,7 @@ class MoneyMovingFragment : Fragment() {
         }
 //        checkLinesFound()
         checkIsFirstLaunch()
-        showCleanInstallMessageIfNeeded(view)
+        showPostInstallSetupIfNeeded(view)
 
         moneyMovingViewModel.cleaningSP()
     }
@@ -328,6 +338,27 @@ class MoneyMovingFragment : Fragment() {
             showWhatsNewAfterFirstLaunchIfNeeded(view)
         }
         dialog.show()
+    }
+
+    private fun showPostInstallSetupIfNeeded(view: View) {
+        if (!FirstLaunchStateManager.isUsageModeDialogPending(requireContext())) {
+            showCleanInstallMessageIfNeeded(view)
+            return
+        }
+
+        view.post {
+            if (!isAdded) return@post
+            if (childFragmentManager.findFragmentByTag(
+                    FirstLaunchUsageModeDialogFragment.TAG
+                ) != null
+            ) {
+                return@post
+            }
+            FirstLaunchUsageModeDialogFragment().show(
+                childFragmentManager,
+                FirstLaunchUsageModeDialogFragment.TAG
+            )
+        }
     }
 
     private fun showWhatsNewAfterFirstLaunchIfNeeded(view: View) {

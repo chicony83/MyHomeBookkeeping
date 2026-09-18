@@ -21,9 +21,9 @@ import kotlinx.coroutines.launch
 class FirstLaunchSetupFragment : Fragment(R.layout.fragment_first_launch_setup) {
     private val currenciesViewModel: FirstLaunchSelectCurrenciesViewModel by viewModels()
     private val firstLaunchViewModel: FirstLaunchViewModel by viewModels()
-    private var installMode = FirstLaunchInstallMode.DEFAULT
-    private var totalSteps = DEFAULT_SETUP_STEPS
-    private var currentStep = 1
+    private var installMode = FirstLaunchInstallMode.FULL
+    private var totalSteps = FULL_SETUP_STEPS
+    private var currentStep = 0
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -46,9 +46,15 @@ class FirstLaunchSetupFragment : Fragment(R.layout.fragment_first_launch_setup) 
         )
         currentStep = savedInstanceState?.getInt(KEY_CURRENT_STEP) ?: currentStep
         if (savedInstanceState == null) {
-            showLanguageStep()
+            showRequiredFirstLaunchStep()
         } else {
-            restoreCurrentStepIfNeeded()
+            if (currentStep == 0) {
+                // Language changes recreate the Activity. Persisted state is the source of truth;
+                // do not let FragmentManager restore the language screen after it was completed.
+                showRequiredFirstLaunchStep()
+            } else {
+                restoreCurrentStepIfNeeded()
+            }
             updateStepUi()
         }
         view.findViewById<Button>(R.id.firstLaunchStepButton).setOnClickListener {
@@ -64,32 +70,20 @@ class FirstLaunchSetupFragment : Fragment(R.layout.fragment_first_launch_setup) 
     fun setInstallMode(mode: FirstLaunchInstallMode) {
         installMode = mode
         totalSteps = when (mode) {
-            FirstLaunchInstallMode.DEFAULT -> DEFAULT_SETUP_STEPS
-            FirstLaunchInstallMode.CUSTOM -> CUSTOM_SETUP_STEPS
-            FirstLaunchInstallMode.CLEAN_TRANSFER -> CLEAN_TRANSFER_SETUP_STEPS
+            FirstLaunchInstallMode.FULL -> FULL_SETUP_STEPS
+            FirstLaunchInstallMode.QUICK,
+            FirstLaunchInstallMode.EMPTY -> 0
         }
         updateStepUi()
     }
 
-    // The mode is also stored in SP so Activity recreation after language changes
-    // can continue the selected setup path.
     fun getInstallMode(): FirstLaunchInstallMode {
         return installMode
     }
 
     private fun showLanguageStep() {
         val fragment = FirstLaunchLanguageFragment()
-        currentStep = 1
-        childFragmentManager.beginTransaction()
-            .replace(R.id.firstLaunchStepContainer, fragment)
-            .setPrimaryNavigationFragment(fragment)
-            .commit()
-        updateStepUi()
-    }
-
-    fun showInstallModeStep() {
-        val fragment = FirstLaunchInstallModeFragment()
-        currentStep = 2
+        currentStep = 0
         childFragmentManager.beginTransaction()
             .replace(R.id.firstLaunchStepContainer, fragment)
             .setPrimaryNavigationFragment(fragment)
@@ -99,7 +93,7 @@ class FirstLaunchSetupFragment : Fragment(R.layout.fragment_first_launch_setup) 
 
     fun showCurrenciesStep() {
         val fragment = FirstLaunchSelectCurrenciesFragment()
-        currentStep = 3
+        currentStep = 1
         childFragmentManager.beginTransaction()
             .replace(R.id.firstLaunchStepContainer, fragment)
             .setPrimaryNavigationFragment(fragment)
@@ -119,7 +113,7 @@ class FirstLaunchSetupFragment : Fragment(R.layout.fragment_first_launch_setup) 
 
     fun showDefaultCashAccountStep() {
         val fragment = FirstLaunchDefaultCashAccountFragment()
-        currentStep = if (installMode == FirstLaunchInstallMode.DEFAULT) 4 else 5
+        currentStep = 2
         childFragmentManager.beginTransaction()
             .replace(R.id.firstLaunchStepContainer, fragment)
             .setPrimaryNavigationFragment(fragment)
@@ -137,7 +131,7 @@ class FirstLaunchSetupFragment : Fragment(R.layout.fragment_first_launch_setup) 
         updateStepUi()
     }
 
-    fun completeDefaultInstall() {
+    fun completeFullSetup() {
         firstLaunchViewModel.saveAllDefaultCategoryGroups()
         firstLaunchViewModel.saveStartFragment(Constants.START_FRAGMENT_CATEGORIES)
         firstLaunchViewModel.addSavedFirstLaunchElements()
@@ -170,7 +164,6 @@ class FirstLaunchSetupFragment : Fragment(R.layout.fragment_first_launch_setup) 
     private fun submitCurrentStep() {
         when (val stepFragment = childFragmentManager.primaryNavigationFragment) {
             is FirstLaunchLanguageFragment -> stepFragment.submitStep()
-            is FirstLaunchInstallModeFragment -> stepFragment.submitStep()
             is FirstLaunchSelectCurrenciesFragment -> stepFragment.submitStep()
             is FirstLaunchDefaultCurrencyFragment -> stepFragment.submitStep()
             is FirstLaunchCategoriesFragment -> stepFragment.submitStep()
@@ -182,19 +175,24 @@ class FirstLaunchSetupFragment : Fragment(R.layout.fragment_first_launch_setup) 
     private fun restoreCurrentStepIfNeeded() {
         if (childFragmentManager.primaryNavigationFragment != null) return
         when (currentStep) {
-            2 -> showInstallModeStep()
-            3 -> showCurrenciesStep()
-            4 -> {
-                if (installMode == FirstLaunchInstallMode.DEFAULT) {
-                    showDefaultCashAccountStep()
-                } else {
-                    showDefaultCurrencyStep()
-                }
-            }
-            5 -> showDefaultCashAccountStep()
+            1 -> showCurrenciesStep()
+            2 -> showDefaultCashAccountStep()
             6 -> showCategoriesStep()
             7 -> showStartDestinationStep()
-            else -> showLanguageStep()
+            else -> showRequiredFirstLaunchStep()
+        }
+    }
+
+    private fun showRequiredFirstLaunchStep() {
+        if (FirstLaunchStateManager.isFullSetupInProgress(requireContext())) {
+            showCurrenciesStep()
+            return
+        }
+        when (FirstLaunchStateManager.getState(requireContext())) {
+            FirstLaunchState.FIRST_START -> showLanguageStep()
+            FirstLaunchState.LANGUAGE_SELECTED,
+            FirstLaunchState.CONFIGURING -> showLanguageStep()
+            FirstLaunchState.COMPLETED -> finishFirstLaunch(R.id.nav_money_moving)
         }
     }
 
@@ -215,10 +213,18 @@ class FirstLaunchSetupFragment : Fragment(R.layout.fragment_first_launch_setup) 
     }
 
     private fun updateStepUi() {
-        view?.findViewById<TextView>(R.id.firstLaunchStepTitle)?.text =
-            getString(R.string.first_launch_setup_step_title, currentStep, totalSteps)
+        view?.findViewById<TextView>(R.id.firstLaunchStepTitle)?.apply {
+            visibility = if (currentStep == 0) View.GONE else View.VISIBLE
+            if (currentStep > 0) {
+                text = getString(
+                    R.string.first_launch_setup_step_title,
+                    currentStep,
+                    totalSteps
+                )
+            }
+        }
         view?.findViewById<Button>(R.id.firstLaunchStepButton)?.setText(
-            if (currentStep == totalSteps) {
+            if (currentStep > 0 && currentStep == totalSteps) {
                 R.string.first_launch_setup_done
             } else {
                 R.string.first_launch_setup_next
@@ -229,8 +235,6 @@ class FirstLaunchSetupFragment : Fragment(R.layout.fragment_first_launch_setup) 
     companion object {
         private const val KEY_CURRENT_STEP = "currentFirstLaunchStep"
         private const val KEY_INSTALL_MODE = "currentFirstLaunchInstallMode"
-        private const val DEFAULT_SETUP_STEPS = 4
-        private const val CUSTOM_SETUP_STEPS = 7
-        private const val CLEAN_TRANSFER_SETUP_STEPS = 2
+        private const val FULL_SETUP_STEPS = 2
     }
 }

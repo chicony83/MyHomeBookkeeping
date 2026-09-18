@@ -58,8 +58,8 @@ class FirstLaunchDefaultCashAccountFragment : Fragment() {
         viewModel.saveSelectedCashAccounts(getDefaultCashAccounts())
         viewModel.saveDefaultCashAccount(selectedDefaultCashAccount.canonicalName)
         val setupFragment = parentFragment as? FirstLaunchSetupFragment
-        if (setupFragment?.getInstallMode() == FirstLaunchInstallMode.DEFAULT) {
-            setupFragment.completeDefaultInstall()
+        if (setupFragment?.getInstallMode() == FirstLaunchInstallMode.FULL) {
+            setupFragment.completeFullSetup()
         } else {
             setupFragment?.showCategoriesStep()
         }

@@ -40,23 +40,70 @@ class FirstLaunchStateManagerInstrumentedTest {
     }
 
     @Test
-    fun newInstallationStartsConfiguration() {
+    fun newInstallationStartsWithLanguageSelection() {
         assertEquals(
             FirstLaunchState.FIRST_START,
             FirstLaunchStateManager.prepareForLaunch(context, isColdStart = true)
         )
 
         assertTrue(FirstLaunchStateManager.shouldOpenSetup(context))
-        assertEquals(FirstLaunchState.CONFIGURING, FirstLaunchStateManager.getState(context))
-        assertTrue(preferences.getBoolean(Constants.IS_FIRST_LAUNCH, false))
+        assertEquals(FirstLaunchState.FIRST_START, FirstLaunchStateManager.getState(context))
+        assertFalse(preferences.getBoolean(Constants.IS_FIRST_LAUNCH, false))
     }
 
     @Test
-    fun interruptedConfigurationClearsDatabaseAndTemporarySetupPreferences() = runBlocking {
+    fun completedLanguageSelectionOpensUsageModeWithoutStartingFullSetup() {
+        FirstLaunchStateManager.prepareForLaunch(context, isColdStart = true)
+
+        FirstLaunchStateManager.completeLanguageSelection(context)
+
+        assertEquals(
+            FirstLaunchState.COMPLETED,
+            FirstLaunchStateManager.getState(context)
+        )
+        assertFalse(FirstLaunchStateManager.shouldOpenSetup(context))
+        assertFalse(preferences.getBoolean(Constants.IS_FIRST_LAUNCH, true))
+        assertEquals(
+            Constants.START_FRAGMENT_JOURNAL,
+            preferences.getString(Constants.START_FRAGMENT, null)
+        )
+        assertTrue(FirstLaunchStateManager.isUsageModeDialogPending(context))
+        assertFalse(FirstLaunchStateManager.isFullSetupInProgress(context))
+    }
+
+    @Test
+    fun languageSelectedStateFromPreviousBuildCompletesInstallation() = runBlocking {
         preferences.edit()
-            .putString(Constants.FIRST_LAUNCH_STATE, FirstLaunchState.CONFIGURING.name)
-            .putString(Constants.FIRST_LAUNCH_INSTALL_MODE, FirstLaunchInstallMode.CUSTOM.name)
-            .putString(Constants.START_FRAGMENT, Constants.START_FRAGMENT_JOURNAL)
+            .putString(
+                Constants.FIRST_LAUNCH_STATE,
+                FirstLaunchState.LANGUAGE_SELECTED.name
+            )
+            .commit()
+        addCurrencyToDatabase()
+
+        assertEquals(
+            FirstLaunchState.COMPLETED,
+            FirstLaunchStateManager.prepareForLaunch(context, isColdStart = true)
+        )
+        assertFalse(FirstLaunchStateManager.shouldOpenSetup(context))
+        assertTrue(FirstLaunchStateManager.isUsageModeDialogPending(context))
+
+        val database = dataBase.getDataBase(context)
+        try {
+            assertEquals(1, database.currenciesDao().getCurrenciesCount())
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
+    fun interruptedFullSetupReturnsToDialogOverJournal() = runBlocking {
+        preferences.edit()
+            .putString(Constants.FIRST_LAUNCH_STATE, FirstLaunchState.COMPLETED.name)
+            .putBoolean(Constants.IS_FIRST_LAUNCH, false)
+            .putBoolean(Constants.FULL_SETUP_IN_PROGRESS, true)
+            .putString(Constants.FIRST_LAUNCH_INSTALL_MODE, FirstLaunchInstallMode.FULL.name)
+            .putString(Constants.START_FRAGMENT, Constants.START_FRAGMENT_CATEGORIES)
             .putString(Constants.APP_LANGUAGE, Constants.APP_LANGUAGE_RUSSIAN)
             .commit()
         addCurrencyToDatabase()
@@ -65,19 +112,28 @@ class FirstLaunchStateManagerInstrumentedTest {
 
         assertFalse(context.getDatabasePath(DATABASE_NAME).exists())
         assertFalse(preferences.contains(Constants.FIRST_LAUNCH_INSTALL_MODE))
-        assertFalse(preferences.contains(Constants.START_FRAGMENT))
+        assertEquals(
+            Constants.START_FRAGMENT_JOURNAL,
+            preferences.getString(Constants.START_FRAGMENT, null)
+        )
         assertEquals(
             Constants.APP_LANGUAGE_RUSSIAN,
             preferences.getString(Constants.APP_LANGUAGE, null)
         )
-        assertEquals(FirstLaunchState.CONFIGURING, FirstLaunchStateManager.getState(context))
+        assertEquals(
+            FirstLaunchState.COMPLETED,
+            FirstLaunchStateManager.getState(context)
+        )
+        assertTrue(FirstLaunchStateManager.isUsageModeDialogPending(context))
+        assertFalse(FirstLaunchStateManager.isFullSetupInProgress(context))
     }
 
     @Test
-    fun activityRecreationDoesNotClearConfigurationDatabase() = runBlocking {
+    fun activityRecreationDoesNotClearFullSetupDatabase() = runBlocking {
         FirstLaunchStateManager.prepareForLaunch(context, isColdStart = false)
         preferences.edit()
-            .putString(Constants.FIRST_LAUNCH_STATE, FirstLaunchState.CONFIGURING.name)
+            .putString(Constants.FIRST_LAUNCH_STATE, FirstLaunchState.COMPLETED.name)
+            .putBoolean(Constants.FULL_SETUP_IN_PROGRESS, true)
             .commit()
         addCurrencyToDatabase()
 
@@ -111,12 +167,30 @@ class FirstLaunchStateManagerInstrumentedTest {
     }
 
     @Test
+    fun existingDatabaseWithoutFirstLaunchPreferencesIsTreatedAsCompleted() = runBlocking {
+        addCurrencyToDatabase()
+
+        assertEquals(
+            FirstLaunchState.COMPLETED,
+            FirstLaunchStateManager.prepareForLaunch(context, isColdStart = true)
+        )
+        assertFalse(FirstLaunchStateManager.shouldOpenSetup(context))
+
+        val database = dataBase.getDataBase(context)
+        try {
+            assertEquals(1, database.currenciesDao().getCurrenciesCount())
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
     fun interruptedLegacyInstallationIsReset() = runBlocking {
         preferences.edit().putBoolean(Constants.IS_FIRST_LAUNCH, true).commit()
         addCurrencyToDatabase()
 
         assertEquals(
-            FirstLaunchState.CONFIGURING,
+            FirstLaunchState.FIRST_START,
             FirstLaunchStateManager.prepareForLaunch(context, isColdStart = true)
         )
         assertFalse(context.getDatabasePath(DATABASE_NAME).exists())
@@ -128,12 +202,16 @@ class FirstLaunchStateManagerInstrumentedTest {
         preferences.edit()
             .putString(Constants.FIRST_LAUNCH_STATE, FirstLaunchState.CONFIGURING.name)
             .putBoolean(Constants.IS_FIRST_LAUNCH, true)
+            .putBoolean(Constants.FULL_SETUP_IN_PROGRESS, true)
+            .putBoolean(Constants.FIRST_LAUNCH_USAGE_MODE_DIALOG_PENDING, true)
             .commit()
 
         FirstLaunchStateManager.completeSetup(context)
 
         assertEquals(FirstLaunchState.COMPLETED, FirstLaunchStateManager.getState(context))
         assertFalse(preferences.getBoolean(Constants.IS_FIRST_LAUNCH, true))
+        assertFalse(FirstLaunchStateManager.isUsageModeDialogPending(context))
+        assertFalse(FirstLaunchStateManager.isFullSetupInProgress(context))
     }
 
     private suspend fun addCurrencyToDatabase() {

@@ -110,7 +110,7 @@ class FirstLaunchSelectCurrenciesFragment : Fragment() {
             true -> {
                 val setupFragment = parentFragment as? FirstLaunchSetupFragment
                 if (setupFragment != null) {
-                    if (setupFragment.getInstallMode() == FirstLaunchInstallMode.DEFAULT) {
+                    if (setupFragment.getInstallMode() == FirstLaunchInstallMode.FULL) {
                         showSelectDefaultCurrencyDialog()
                     } else {
                         setupFragment.showDefaultCurrencyStep()

@@ -15,17 +15,36 @@ object FirstLaunchStateManager {
         val isFirstActivityInThisProcess = !launchWasPreparedInThisProcess
         launchWasPreparedInThisProcess = true
 
+        // Compatibility with builds that stopped between language selection and setup mode.
+        if (state == FirstLaunchState.LANGUAGE_SELECTED) {
+            completeLanguageSelection(context)
+            return FirstLaunchState.COMPLETED
+        }
+
         if ((isColdStart || isFirstActivityInThisProcess) &&
-            state == FirstLaunchState.CONFIGURING
+            preferences.getBoolean(Constants.FULL_SETUP_IN_PROGRESS, false)
         ) {
-            val databaseFile = context.getDatabasePath(DATABASE_NAME)
-            if (databaseFile.exists()) {
-                check(context.deleteDatabase(DATABASE_NAME)) {
-                    "Failed to clear database after interrupted first launch"
-                }
-            }
+            clearDatabase(context)
             clearInterruptedSetupPreferences(preferences)
-            Message.log("---interrupted first launch reset---")
+            check(
+                preferences.edit()
+                    .putBoolean(Constants.FULL_SETUP_IN_PROGRESS, false)
+                    .putBoolean(Constants.FIRST_LAUNCH_USAGE_MODE_DIALOG_PENDING, true)
+                    .putString(Constants.START_FRAGMENT, Constants.START_FRAGMENT_JOURNAL)
+                    .commit()
+            ) { "Failed to reset interrupted full setup" }
+            Message.log("---interrupted full setup reset---")
+            return FirstLaunchState.COMPLETED
+        }
+
+        // Legacy interrupted first-launch configuration did not distinguish language from data
+        // setup. Restart it safely from the language screen.
+        if ((isColdStart || isFirstActivityInThisProcess) && state == FirstLaunchState.CONFIGURING) {
+            clearDatabase(context)
+            clearInterruptedSetupPreferences(preferences)
+            saveState(preferences, FirstLaunchState.FIRST_START, isFirstLaunch = true)
+            Message.log("---legacy interrupted first launch reset---")
+            return FirstLaunchState.FIRST_START
         }
 
         Message.log("---first launch state = $state---")
@@ -34,24 +53,40 @@ object FirstLaunchStateManager {
 
     fun shouldOpenSetup(context: Context): Boolean {
         val preferences = preferences(context)
-        return when (readOrMigrateState(context, preferences)) {
-            FirstLaunchState.FIRST_START -> {
-                check(
-                    preferences.edit()
-                        .putString(
-                            Constants.FIRST_LAUNCH_STATE,
-                            FirstLaunchState.CONFIGURING.name
-                        )
-                        .putBoolean(Constants.IS_FIRST_LAUNCH, true)
-                        .commit()
-                ) { "Failed to persist first launch configuration state" }
-                Message.log("---first launch state = ${FirstLaunchState.CONFIGURING}---")
-                true
-            }
-            FirstLaunchState.CONFIGURING -> true
-            FirstLaunchState.COMPLETED -> false
-        }
+        return readOrMigrateState(context, preferences) != FirstLaunchState.COMPLETED
     }
+
+    fun completeLanguageSelection(context: Context) {
+        val preferences = preferences(context)
+        check(
+            preferences.edit()
+                .putString(Constants.FIRST_LAUNCH_STATE, FirstLaunchState.COMPLETED.name)
+                .putBoolean(Constants.IS_FIRST_LAUNCH, false)
+                .putString(Constants.START_FRAGMENT, Constants.START_FRAGMENT_JOURNAL)
+                .putBoolean(Constants.FIRST_LAUNCH_USAGE_MODE_DIALOG_PENDING, true)
+                .putBoolean(Constants.FULL_SETUP_IN_PROGRESS, false)
+                .commit()
+        ) { "Failed to complete language selection" }
+        Message.log("---language selected; application installation completed---")
+    }
+
+    fun beginFullSetup(context: Context) {
+        val preferences = preferences(context)
+        check(
+            preferences.edit()
+                .putString(Constants.FIRST_LAUNCH_INSTALL_MODE, FirstLaunchInstallMode.FULL.name)
+                .putBoolean(Constants.FIRST_LAUNCH_USAGE_MODE_DIALOG_PENDING, false)
+                .putBoolean(Constants.FULL_SETUP_IN_PROGRESS, true)
+                .commit()
+        ) { "Failed to persist full setup state" }
+        Message.log("---full setup started---")
+    }
+
+    fun isUsageModeDialogPending(context: Context): Boolean =
+        preferences(context).getBoolean(Constants.FIRST_LAUNCH_USAGE_MODE_DIALOG_PENDING, false)
+
+    fun isFullSetupInProgress(context: Context): Boolean =
+        preferences(context).getBoolean(Constants.FULL_SETUP_IN_PROGRESS, false)
 
     fun completeSetup(context: Context) {
         check(
@@ -60,6 +95,8 @@ object FirstLaunchStateManager {
                 // Compatibility with older app versions. This flag can be removed in a future
                 // release after users have had enough time to migrate to FIRST_LAUNCH_STATE.
                 .putBoolean(Constants.IS_FIRST_LAUNCH, false)
+                .putBoolean(Constants.FIRST_LAUNCH_USAGE_MODE_DIALOG_PENDING, false)
+                .putBoolean(Constants.FULL_SETUP_IN_PROGRESS, false)
                 .commit()
         ) { "Failed to persist completed first launch state" }
         Message.log("---first launch state = ${FirstLaunchState.COMPLETED}---")
@@ -107,6 +144,28 @@ object FirstLaunchStateManager {
                 .remove(Constants.CATEGORIES_DISPLAY_MODE)
                 .commit()
         ) { "Failed to clear interrupted first launch preferences" }
+    }
+
+    private fun saveState(
+        preferences: SharedPreferences,
+        state: FirstLaunchState,
+        isFirstLaunch: Boolean
+    ) {
+        check(
+            preferences.edit()
+                .putString(Constants.FIRST_LAUNCH_STATE, state.name)
+                .putBoolean(Constants.IS_FIRST_LAUNCH, isFirstLaunch)
+                .commit()
+        ) { "Failed to persist first launch state $state" }
+    }
+
+    private fun clearDatabase(context: Context) {
+        val databaseFile = context.getDatabasePath(DATABASE_NAME)
+        if (databaseFile.exists()) {
+            check(context.deleteDatabase(DATABASE_NAME)) {
+                "Failed to clear database after interrupted setup"
+            }
+        }
     }
 
     private fun preferences(context: Context): SharedPreferences =
