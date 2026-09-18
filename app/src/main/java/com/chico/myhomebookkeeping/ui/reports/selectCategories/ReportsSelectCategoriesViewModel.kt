@@ -13,6 +13,7 @@ import com.chico.myhomebookkeeping.domain.CategoriesUseCase
 import com.chico.myhomebookkeeping.domain.ParentCategoriesUseCase
 import com.chico.myhomebookkeeping.helpers.Message
 import com.chico.myhomebookkeeping.obj.AppLanguage
+import com.chico.myhomebookkeeping.obj.AccountingMode
 import com.chico.myhomebookkeeping.obj.Constants
 import com.chico.myhomebookkeeping.sp.GetSP
 import com.chico.myhomebookkeeping.sp.SetSP
@@ -61,12 +62,18 @@ class ReportsSelectCategoriesViewModel(
     private fun loadCategories() {
         runBlocking {
             val categories = CategoriesUseCase.getAllCategoriesSortIdAsc(db)
-            parentCategoriesItemsList = ConvToList.parentCategoriesListToReportsItemsList(
-                ParentCategoriesUseCase.getAllParentCategoriesSortNameAsc(parentCategoriesDb),
-                categories,
-                AppLanguage.getSelectedTag(app.applicationContext),
-                app.getString(com.chico.myhomebookkeeping.R.string.text_on_button_no_parent_category)
-            )
+            parentCategoriesItemsList = when (AccountingMode.get(app.applicationContext)) {
+                AccountingMode.SIMPLE -> ConvToList.categoriesListToCategoriesItemsList(
+                    categories,
+                    AppLanguage.getSelectedTag(app.applicationContext)
+                )
+                AccountingMode.FULL -> ConvToList.parentCategoriesListToReportsItemsList(
+                    ParentCategoriesUseCase.getAllParentCategoriesSortNameAsc(parentCategoriesDb),
+                    categories,
+                    AppLanguage.getSelectedTag(app.applicationContext),
+                    app.getString(com.chico.myhomebookkeeping.R.string.text_on_button_no_parent_category)
+                )
+            }
 
             if (!hasSavedSelection) {
                 selectedCategoryIds = ConvToList.categoriesListToSelectedCategoriesSet(categories)

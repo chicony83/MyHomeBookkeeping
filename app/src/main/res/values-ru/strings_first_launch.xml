@@ -2,7 +2,7 @@
 <resources>
   <string name="first_launch_language_title">Выберите язык приложения</string>
   <string name="first_launch_usage_mode_title">Выберите способ использования приложения</string>
-  <string name="first_launch_usage_mode_quick">Быстрое ведение учёта — будет добавлено позже</string>
+  <string name="first_launch_usage_mode_quick">Быстрое ведение учёта</string>
   <string name="first_launch_usage_mode_full">Полное ведение учёта</string>
   <string name="first_launch_usage_mode_empty">Оставить приложение чистым — будет добавлено позже</string>
   <string name="first_launch_clean_install_message">Чистая установка выполнена. Чтобы перенести данные с другого телефона, откройте настройки и восстановите базу данных из резервной копии.</string>
@@ -36,6 +36,7 @@
   <string name="quick_setup_name_Card">Карточка</string>
   <string name="quick_setup_name_Cash">Наличные</string>
   <string name="quick_setup_name_Currency">USD</string>
+  <string name="first_launch_simple_currency_name">Деньги</string>
   <string name="quick_setup_add_Category">Категории</string>
   <string name="quick_setup_name_The_Income">Заработок</string>
   <string name="quick_setup_name_Products">Продукты</string>

@@ -169,6 +169,10 @@ object DatabaseBackupManager {
                     Constants.CATEGORIES_DISPLAY_MODE_LIST
                 )
             )
+            .put(
+                "accountingMode",
+                appPreferences.getString(Constants.ACCOUNTING_MODE, null)
+            )
     }
 
     private fun addFile(zip: ZipOutputStream, file: File, entryName: String) {

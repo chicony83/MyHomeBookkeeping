@@ -25,6 +25,7 @@ class FirstLaunchLanguageFragment : Fragment(R.layout.fragment_first_launch_lang
             .takeIf { it != Constants.APP_LANGUAGE_SYSTEM }
             ?: Constants.APP_LANGUAGE_ENGLISH
 
+        var selectedLanguageButtonId = View.NO_ID
         AppLanguage.firstLaunchLanguages.forEach { language ->
             val radioButton = RadioButton(
                 ContextThemeWrapper(requireContext(), R.style.Description_CashAccounts_FirstLaunch)
@@ -32,13 +33,20 @@ class FirstLaunchLanguageFragment : Fragment(R.layout.fragment_first_launch_lang
                 id = View.generateViewId()
                 tag = language.tag
                 text = AppLanguage.selectionTitle(requireContext(), language.tag)
+                isChecked = false
                 layoutParams = RadioGroup.LayoutParams(
                     RadioGroup.LayoutParams.MATCH_PARENT,
                     RadioGroup.LayoutParams.WRAP_CONTENT
                 )
             }
             radioGroup.addView(radioButton)
-            radioButton.isChecked = language.tag == selectedLanguage
+            if (language.tag == selectedLanguage) {
+                selectedLanguageButtonId = radioButton.id
+            }
+        }
+
+        if (selectedLanguageButtonId != View.NO_ID) {
+            radioGroup.check(selectedLanguageButtonId)
         }
     }
 

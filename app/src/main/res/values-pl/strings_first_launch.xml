@@ -2,7 +2,7 @@
 <resources>
   <string name="first_launch_language_title">Wybierz język aplikacji</string>
   <string name="first_launch_usage_mode_title">Wybierz sposób korzystania z aplikacji</string>
-  <string name="first_launch_usage_mode_quick">Szybkie prowadzenie ewidencji — dostępne później</string>
+  <string name="first_launch_usage_mode_quick">Szybkie prowadzenie ewidencji</string>
   <string name="first_launch_usage_mode_full">Pełne prowadzenie ewidencji</string>
   <string name="first_launch_usage_mode_empty">Pozostaw aplikację pustą — dostępne później</string>
   <string name="first_launch_clean_install_message">Czysta konfiguracja zakończona. Aby przenieść dane z innego telefonu, otwórz Ustawienia i przywróć bazę danych z kopii zapasowej.</string>
@@ -36,6 +36,7 @@
   <string name="quick_setup_name_Card">Karta</string>
   <string name="quick_setup_name_Cash">Gotówka</string>
   <string name="quick_setup_name_Currency">PLN</string>
+  <string name="first_launch_simple_currency_name">Pieniądze</string>
   <string name="quick_setup_add_Category">Kategorie</string>
   <string name="quick_setup_name_The_Income">Zarobki</string>
   <string name="quick_setup_name_Products">Produkty</string>

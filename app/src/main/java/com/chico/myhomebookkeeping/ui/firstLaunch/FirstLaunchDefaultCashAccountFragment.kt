@@ -13,6 +13,7 @@ import com.chico.myhomebookkeeping.databinding.FragmentFirstLaunchDefaultCashAcc
 import com.chico.myhomebookkeeping.databinding.RecyclerViewItemSelectCashAccountAsDefaultDialogBinding
 import com.chico.myhomebookkeeping.domain.DefaultCashAccountCatalog
 import com.chico.myhomebookkeeping.enums.icon.names.CashAccountIconNames
+import com.chico.myhomebookkeeping.obj.AccountingMode
 import com.chico.myhomebookkeeping.obj.AppLanguage
 import com.chico.myhomebookkeeping.utils.launchIo
 
@@ -58,10 +59,10 @@ class FirstLaunchDefaultCashAccountFragment : Fragment() {
         viewModel.saveSelectedCashAccounts(getDefaultCashAccounts())
         viewModel.saveDefaultCashAccount(selectedDefaultCashAccount.canonicalName)
         val setupFragment = parentFragment as? FirstLaunchSetupFragment
-        if (setupFragment?.getInstallMode() == FirstLaunchInstallMode.FULL) {
+        if (setupFragment?.getAccountingMode() == AccountingMode.FULL) {
             setupFragment.completeFullSetup()
         } else {
-            setupFragment?.showCategoriesStep()
+            setupFragment?.showStartDestinationStep()
         }
     }
 

@@ -2,7 +2,7 @@
 <resources>
   <string name="first_launch_language_title">Выберыце мову праграмы</string>
   <string name="first_launch_usage_mode_title">Выберыце спосаб выкарыстання праграмы</string>
-  <string name="first_launch_usage_mode_quick">Хуткае вядзенне ўліку — будзе дададзена пазней</string>
+  <string name="first_launch_usage_mode_quick">Хуткае вядзенне ўліку</string>
   <string name="first_launch_usage_mode_full">Поўнае вядзенне ўліку</string>
   <string name="first_launch_usage_mode_empty">Пакінуць праграму чыстай — будзе дададзена пазней</string>
   <string name="first_launch_clean_install_message">Чыстае ўсталяванне завершана. Каб перанесці даныя з іншага тэлефона, адкрыйце налады і аднавіце базу даных з рэзервовай копіі.</string>
@@ -36,6 +36,7 @@
   <string name="quick_setup_name_Card">Картка</string>
   <string name="quick_setup_name_Cash">Наяўныя грошы</string>
   <string name="quick_setup_name_Currency">Долар ЗША</string>
+  <string name="first_launch_simple_currency_name">Грошы</string>
   <string name="quick_setup_add_Category">Катэгорыі</string>
   <string name="quick_setup_name_The_Income">Заробак</string>
   <string name="quick_setup_name_Products">Прадукты</string>

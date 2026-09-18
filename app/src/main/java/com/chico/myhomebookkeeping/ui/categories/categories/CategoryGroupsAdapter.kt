@@ -48,6 +48,7 @@ class CategoryGroupsAdapter(
     private val onTopOrderChanged: (List<String>, List<ParentCategories>) -> Unit,
     private val onCategoriesOrderChanged: (List<Categories>) -> Unit,
     private val displayMode: String,
+    private val flatMode: Boolean = false,
     private var showAddRows: Boolean = true,
     private var showUsageCount: Boolean = false
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
@@ -398,7 +399,10 @@ class CategoryGroupsAdapter(
                 )
                 categoryItemDivider.visibility = View.GONE
                 categoryFavoriteImageView.setOnClickListener(null)
-                addNewCategoryTextView.text = itemView.context.getString(R.string.text_on_button_add_new_subcategory)
+                addNewCategoryTextView.text = itemView.context.getString(
+                    if (flatMode) R.string.text_on_button_add_new_category
+                    else R.string.text_on_button_add_new_subcategory
+                )
                 addNewCategoryItem.setOnClickListener {
                     onPressCreateNewCategory(parentCategory)
                 }
@@ -466,7 +470,8 @@ class CategoryGroupsAdapter(
                     R.string.content_description_icon_add_new_element
                 )
                 categoryNameTextView.text = itemView.context.getString(
-                    R.string.text_on_button_add_new_subcategory
+                    if (flatMode) R.string.text_on_button_add_new_category
+                    else R.string.text_on_button_add_new_subcategory
                 )
                 categoryTileCardView.strokeColor = ColorUtils.setAlphaComponent(
                     ContextCompat.getColor(itemView.context, R.color.categoryDivider),
@@ -509,6 +514,16 @@ class CategoryGroupsAdapter(
     }
 
     private fun buildRows(): List<CategoryTreeRow> {
+        if (flatMode) {
+            val categoryRows = groups.flatMap { it.categories }.map {
+                CategoryTreeRow.CategoryItem(it, null)
+            }
+            return if (showAddRows) {
+                categoryRows + CategoryTreeRow.AddCategory(null)
+            } else {
+                categoryRows
+            }
+        }
         val groupsByKey = groups.associateBy { it.topKey }
         return topOrder.flatMap { key ->
             when (key) {
@@ -572,7 +587,7 @@ class CategoryGroupsAdapter(
         CategoryTreeRow.AddParent -> TOP_ADD_PARENT
     }
 
-    private fun isGridMode(): Boolean = displayMode == Constants.CATEGORIES_DISPLAY_MODE_GRID
+    private fun isGridMode(): Boolean = flatMode || displayMode == Constants.CATEGORIES_DISPLAY_MODE_GRID
 
     private companion object {
         const val VIEW_TYPE_HEADER = 0

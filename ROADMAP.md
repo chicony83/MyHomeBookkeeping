@@ -55,7 +55,12 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Completed: show the setup-mode chooser as a modal dialog over the visible Journal instead of continuing the full-screen first-launch wizard.
 - Completed: connect Full tracking to the existing currency, default account, and complete default-category setup without showing the language step again.
 - Completed: return an interrupted Full tracking setup to the empty Journal and setup-mode dialog without affecting existing installations.
-- Later: implement the Quick tracking option in the post-install setup dialog.
+- Completed: add a persistent accounting mode independent from first-launch state, keep Full tracking as the default for existing installs, and include the mode in backup/restore settings.
+- Completed: implement Quick tracking as a one-screen setup that offers Card and Cash checkboxes, requires at least one account, and uses Cash as the default when both are selected.
+- Completed: make Quick tracking create one localized default currency (Money / Деньги / Pieniądze / Geld / Грошы / Hrošy) without showing currency-selection screens.
+- Completed: make Quick tracking turn every built-in parent category into a flat category with no parent, skip category selection, and reuse category tiles without parent headers.
+- Completed: keep Quick tracking categories flat in category editing and report filters, and hide hierarchy-only category settings while leaving the Full tracking flow unchanged.
+- Later: add a Settings switch between Quick and Full tracking after defining how existing categories should be migrated in both directions.
 - Later: implement the Leave app empty option in the post-install setup dialog.
 - Keep built-in currency names as canonical international names; they are intentionally not localized with the surrounding interface.
 - Completed: make Categories, Journal, Reports, and Settings the default quick access panel, replacing Fast Payments with Reports for new installs.
@@ -69,7 +74,7 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Completed: add Polish app language, including first-launch/settings selection and localized default category data.
 - Completed: declare bundled app locales with Android locale config for English, Polish, Russian, German, Belarusian, and Belarusian Latin.
 - Completed: recreate the Activity after first-launch language selection so the next setup step uses the selected resources.
-- Completed: align all bundled translations with the current interface, including localized accessibility descriptions and a complete set of 400 translatable resources per locale.
+- Completed: align all bundled translations with the current interface, including localized accessibility descriptions and a complete set of 401 translatable resources per locale.
 - Completed: mirror localization resources across thematic `strings_*.xml` files and add an automated completeness, structure, type, plural, and format-argument check.
 - Completed: order first-launch languages alphabetically with Belarusian Latin before Belarusian Cyrillic and display Russian as `Русский` in the English language list.
 - Completed: update the app launcher icon assets from the wallet artwork, using a 70% foreground scale for better launcher spacing.

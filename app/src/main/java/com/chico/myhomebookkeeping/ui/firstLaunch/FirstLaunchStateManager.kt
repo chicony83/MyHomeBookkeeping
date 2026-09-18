@@ -3,6 +3,7 @@ package com.chico.myhomebookkeeping.ui.firstLaunch
 import android.content.Context
 import android.content.SharedPreferences
 import com.chico.myhomebookkeeping.helpers.Message
+import com.chico.myhomebookkeeping.obj.AccountingMode
 import com.chico.myhomebookkeeping.obj.Constants
 
 object FirstLaunchStateManager {
@@ -22,18 +23,18 @@ object FirstLaunchStateManager {
         }
 
         if ((isColdStart || isFirstActivityInThisProcess) &&
-            preferences.getBoolean(Constants.FULL_SETUP_IN_PROGRESS, false)
+            preferences.getBoolean(Constants.FIRST_LAUNCH_SETUP_IN_PROGRESS, false)
         ) {
             clearDatabase(context)
             clearInterruptedSetupPreferences(preferences)
             check(
                 preferences.edit()
-                    .putBoolean(Constants.FULL_SETUP_IN_PROGRESS, false)
+                    .putBoolean(Constants.FIRST_LAUNCH_SETUP_IN_PROGRESS, false)
                     .putBoolean(Constants.FIRST_LAUNCH_USAGE_MODE_DIALOG_PENDING, true)
                     .putString(Constants.START_FRAGMENT, Constants.START_FRAGMENT_JOURNAL)
                     .commit()
-            ) { "Failed to reset interrupted full setup" }
-            Message.log("---interrupted full setup reset---")
+            ) { "Failed to reset interrupted first launch setup" }
+            Message.log("---interrupted first launch setup reset---")
             return FirstLaunchState.COMPLETED
         }
 
@@ -64,29 +65,29 @@ object FirstLaunchStateManager {
                 .putBoolean(Constants.IS_FIRST_LAUNCH, false)
                 .putString(Constants.START_FRAGMENT, Constants.START_FRAGMENT_JOURNAL)
                 .putBoolean(Constants.FIRST_LAUNCH_USAGE_MODE_DIALOG_PENDING, true)
-                .putBoolean(Constants.FULL_SETUP_IN_PROGRESS, false)
+                .putBoolean(Constants.FIRST_LAUNCH_SETUP_IN_PROGRESS, false)
                 .commit()
         ) { "Failed to complete language selection" }
         Message.log("---language selected; application installation completed---")
     }
 
-    fun beginFullSetup(context: Context) {
+    fun beginSetup(context: Context, accountingMode: AccountingMode) {
         val preferences = preferences(context)
         check(
             preferences.edit()
-                .putString(Constants.FIRST_LAUNCH_INSTALL_MODE, FirstLaunchInstallMode.FULL.name)
+                .putString(Constants.ACCOUNTING_MODE, accountingMode.name)
                 .putBoolean(Constants.FIRST_LAUNCH_USAGE_MODE_DIALOG_PENDING, false)
-                .putBoolean(Constants.FULL_SETUP_IN_PROGRESS, true)
+                .putBoolean(Constants.FIRST_LAUNCH_SETUP_IN_PROGRESS, true)
                 .commit()
-        ) { "Failed to persist full setup state" }
-        Message.log("---full setup started---")
+        ) { "Failed to persist first launch setup state" }
+        Message.log("---first launch setup started for $accountingMode---")
     }
 
     fun isUsageModeDialogPending(context: Context): Boolean =
         preferences(context).getBoolean(Constants.FIRST_LAUNCH_USAGE_MODE_DIALOG_PENDING, false)
 
-    fun isFullSetupInProgress(context: Context): Boolean =
-        preferences(context).getBoolean(Constants.FULL_SETUP_IN_PROGRESS, false)
+    fun isSetupInProgress(context: Context): Boolean =
+        preferences(context).getBoolean(Constants.FIRST_LAUNCH_SETUP_IN_PROGRESS, false)
 
     fun completeSetup(context: Context) {
         check(
@@ -96,7 +97,7 @@ object FirstLaunchStateManager {
                 // release after users have had enough time to migrate to FIRST_LAUNCH_STATE.
                 .putBoolean(Constants.IS_FIRST_LAUNCH, false)
                 .putBoolean(Constants.FIRST_LAUNCH_USAGE_MODE_DIALOG_PENDING, false)
-                .putBoolean(Constants.FULL_SETUP_IN_PROGRESS, false)
+                .putBoolean(Constants.FIRST_LAUNCH_SETUP_IN_PROGRESS, false)
                 .commit()
         ) { "Failed to persist completed first launch state" }
         Message.log("---first launch state = ${FirstLaunchState.COMPLETED}---")
@@ -138,7 +139,7 @@ object FirstLaunchStateManager {
     private fun clearInterruptedSetupPreferences(preferences: SharedPreferences) {
         check(
             preferences.edit()
-                .remove(Constants.FIRST_LAUNCH_INSTALL_MODE)
+                .remove(Constants.ACCOUNTING_MODE)
                 .remove(Constants.CLEAN_INSTALL_MESSAGE_PENDING)
                 .remove(Constants.START_FRAGMENT)
                 .remove(Constants.CATEGORIES_DISPLAY_MODE)

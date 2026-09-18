@@ -19,7 +19,10 @@ import androidx.recyclerview.widget.RecyclerView
 import com.chico.myhomebookkeeping.R
 import com.chico.myhomebookkeeping.databinding.FragmentFirstLaunchBinding
 import com.chico.myhomebookkeeping.databinding.RecyclerViewItemSelectCashAccountAsDefaultDialogBinding
+import com.chico.myhomebookkeeping.domain.DefaultCashAccountCatalog
+import com.chico.myhomebookkeeping.enums.icon.names.CashAccountIconNames
 import com.chico.myhomebookkeeping.helpers.NavControlHelper
+import com.chico.myhomebookkeeping.obj.AppLanguage
 import com.chico.myhomebookkeeping.utils.hideKeyboard
 import com.chico.myhomebookkeeping.utils.launchIo
 import com.chico.myhomebookkeeping.utils.launchUi
@@ -66,6 +69,21 @@ class FirstLaunchFragment : Fragment() {
 
         if (parentFragment is FirstLaunchSetupFragment) {
             binding.submitButton.visibility = View.GONE
+            binding.addCashAccountsCardCheckBox.isEnabled = true
+            binding.addCashAccountsCashCheckBox.isEnabled = true
+            val nextButton = requireParentFragment().requireView()
+                .findViewById<Button>(R.id.firstLaunchStepButton)
+            fun updateNextButtonState() {
+                nextButton.isEnabled = binding.addCashAccountsCardCheckBox.isChecked ||
+                    binding.addCashAccountsCashCheckBox.isChecked
+            }
+            binding.addCashAccountsCardCheckBox.setOnCheckedChangeListener { _, _ ->
+                updateNextButtonState()
+            }
+            binding.addCashAccountsCashCheckBox.setOnCheckedChangeListener { _, _ ->
+                updateNextButtonState()
+            }
+            updateNextButtonState()
         } else {
             binding.submitButton.setOnClickListener {
                 submitStep()
@@ -76,10 +94,15 @@ class FirstLaunchFragment : Fragment() {
     fun submitStep() {
         val setupFragment = parentFragment as? FirstLaunchSetupFragment
         if (setupFragment != null) {
-            firstLaunchViewModel.saveSelectedCashAccounts(
-                getSelectedSetupItems(getListCashAccounts())
+            val selectedCashAccounts = getSelectedSimpleCashAccounts()
+            if (selectedCashAccounts.isEmpty()) return
+            firstLaunchViewModel.saveSelectedCashAccounts(selectedCashAccounts)
+            firstLaunchViewModel.saveDefaultCashAccount(
+                selectedCashAccounts.firstOrNull {
+                    it.canonicalName == SIMPLE_DEFAULT_CASH_ACCOUNT
+                }?.canonicalName ?: selectedCashAccounts.first().canonicalName
             )
-            setupFragment.showDefaultCashAccountStep()
+            setupFragment.completeSimpleSetup()
         } else {
             showSelectDefaultCashAccountDialog()
         }
@@ -140,10 +163,15 @@ class FirstLaunchFragment : Fragment() {
     override fun onStart() {
         super.onStart()
         launchIo {
-            with(firstLaunchViewModel) {
-                addIconCategories()
-                addIconsResources()
-                updateValues()
+            if (parentFragment is FirstLaunchSetupFragment) {
+                firstLaunchViewModel.installTechnicalIconDictionaries()
+                firstLaunchViewModel.updateValuesNow()
+            } else {
+                with(firstLaunchViewModel) {
+                    addIconCategories()
+                    addIconsResources()
+                    updateValues()
+                }
             }
         }
     }
@@ -158,9 +186,31 @@ class FirstLaunchFragment : Fragment() {
         return listSelectedItems.toList()
     }
 
-    private fun getSelectedSetupItems(listOfItems: List<SelectedItemOfImageAndCheckBox>): List<FirstLaunchSetupItem> {
-        return getListSelectedItems(listOfItems).map {
-            FirstLaunchSetupItem(it.img, it.checkBox.text.toString())
+    private fun getSelectedSimpleCashAccounts(): List<FirstLaunchSetupItem> {
+        val languageTag = AppLanguage.getSelectedTag(requireContext())
+        return DefaultCashAccountCatalog.accounts.mapNotNull { account ->
+            val item = when (account.iconName) {
+                CashAccountIconNames.Cash -> getItem(
+                    firstLaunchViewModel.cashCashAccountItem,
+                    binding.addCashAccountsCashCheckBox
+                )
+                CashAccountIconNames.Card,
+                CashAccountIconNames.CardOff -> getItem(
+                    firstLaunchViewModel.cardCashAccountItem,
+                    binding.addCashAccountsCardCheckBox
+                )
+            }
+            if (!item.checkBox.isChecked) return@mapNotNull null
+            FirstLaunchSetupItem(
+                img = item.img,
+                name = account.displayName(languageTag),
+                canonicalName = account.canonicalName,
+                nameRu = account.nameRu,
+                namePl = account.namePl,
+                nameDe = account.nameDe,
+                nameBe = account.nameBe,
+                nameBeLatn = account.nameBeLatn
+            )
         }
     }
 
@@ -239,5 +289,9 @@ class FirstLaunchFragment : Fragment() {
     override fun onDestroy() {
         super.onDestroy()
         _binding = null
+    }
+
+    private companion object {
+        const val SIMPLE_DEFAULT_CASH_ACCOUNT = "Cash"
     }
 }

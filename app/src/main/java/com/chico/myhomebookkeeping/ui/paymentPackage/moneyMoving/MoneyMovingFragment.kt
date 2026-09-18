@@ -257,7 +257,7 @@ class MoneyMovingFragment : Fragment() {
             FirstLaunchUsageModeDialogFragment.REQUEST_KEY,
             viewLifecycleOwner
         ) { _, bundle ->
-            if (bundle.getBoolean(FirstLaunchUsageModeDialogFragment.RESULT_START_FULL_SETUP)) {
+            if (bundle.getBoolean(FirstLaunchUsageModeDialogFragment.RESULT_START_SETUP)) {
                 control.navigate(R.id.nav_first_launch_setup_fragment)
             }
         }

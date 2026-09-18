@@ -2,7 +2,7 @@
 <resources>
   <string name="first_launch_language_title">Choose app language</string>
   <string name="first_launch_usage_mode_title">Choose how you want to use the app</string>
-  <string name="first_launch_usage_mode_quick">Quick tracking — coming later</string>
+  <string name="first_launch_usage_mode_quick">Quick tracking</string>
   <string name="first_launch_usage_mode_full">Full tracking</string>
   <string name="first_launch_usage_mode_empty">Leave the app empty — coming later</string>
   <string name="first_launch_clean_install_message">Clean setup is complete. To move data from another phone, open Settings and restore the database from your backup.</string>
@@ -36,6 +36,7 @@
   <string name="quick_setup_name_Card">Card</string>
   <string name="quick_setup_name_Cash">Cash</string>
   <string name="quick_setup_name_Currency">USD</string>
+  <string name="first_launch_simple_currency_name">Money</string>
   <string name="quick_setup_add_Category">Categories</string>
   <string name="quick_setup_name_The_Income">Earnings</string>
   <string name="quick_setup_name_Products">Products</string>

@@ -32,6 +32,7 @@ import com.chico.myhomebookkeeping.helpers.NavControlHelper
 import com.chico.myhomebookkeeping.helpers.UiHelper
 import com.chico.myhomebookkeeping.helpers.displayName
 import com.chico.myhomebookkeeping.obj.AppLanguage
+import com.chico.myhomebookkeeping.obj.AccountingMode
 import com.chico.myhomebookkeeping.obj.Constants
 import com.chico.myhomebookkeeping.obj.QuickAccessPanel
 import com.chico.myhomebookkeeping.ui.categories.CategoriesFragment
@@ -146,6 +147,11 @@ class SettingsFragment : Fragment() {
         _binding = FragmentSettingsBinding.inflate(inflater, container, false)
         settingsViewModel = ViewModelProvider(this).get(SettingsViewModel::class.java)
         getVersionCode = GetVersionCode(requireActivity(), updateLauncher)
+        if (AccountingMode.get(requireContext()) == AccountingMode.SIMPLE) {
+            binding.changeCategoryOrderRow.visibility = View.GONE
+            binding.categoriesDisplayModeRow.visibility = View.GONE
+            binding.journalParentCategoryDisplayModeRow.visibility = View.GONE
+        }
 
         with(binding) {
 //            changePasswordButton.setOnClickListener {

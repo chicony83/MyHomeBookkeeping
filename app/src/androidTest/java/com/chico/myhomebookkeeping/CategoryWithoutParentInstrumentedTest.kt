@@ -8,6 +8,7 @@ import com.chico.myhomebookkeeping.db.entity.Categories
 import com.chico.myhomebookkeeping.db.entity.Currencies
 import com.chico.myhomebookkeeping.db.entity.MoneyMovement
 import com.chico.myhomebookkeeping.db.entity.ParentCategories
+import com.chico.myhomebookkeeping.enums.icon.names.NoCategoryNames
 import com.chico.myhomebookkeeping.obj.PaymentTypeIds
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -31,10 +32,10 @@ class CategoryWithoutParentInstrumentedTest {
 
         assertEquals(parentId, database.categoryDao().getOneCategory(categoryId).parentCategoryId)
         database.categoryDao().changeLineWithoutCategory(
-            categoryId,
-            "Food",
-            false,
-            R.drawable.no_image
+            id = categoryId,
+            name = "Food",
+            isIncome = false,
+            iconKey = NoCategoryNames.NoImage.name
         )
         assertNull(database.categoryDao().getOneCategory(categoryId).parentCategoryId)
 

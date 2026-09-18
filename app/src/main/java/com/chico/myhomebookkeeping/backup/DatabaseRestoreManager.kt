@@ -5,6 +5,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import com.chico.myhomebookkeeping.db.DATABASE_SCHEMA_VERSION
 import com.chico.myhomebookkeeping.obj.AppLanguage
+import com.chico.myhomebookkeeping.obj.AccountingMode
 import com.chico.myhomebookkeeping.obj.Constants
 import com.chico.myhomebookkeeping.ui.firstLaunch.FirstLaunchState
 import org.json.JSONObject
@@ -230,6 +231,9 @@ object DatabaseRestoreManager {
             settings.optString("categoriesDisplayMode")
                 .takeIf(::isSupportedCategoriesDisplayMode)
                 ?.let { putString(Constants.CATEGORIES_DISPLAY_MODE, it) }
+            settings.optString("accountingMode", AccountingMode.FULL.name)
+                .takeIf { value -> AccountingMode.values().any { it.name == value } }
+                ?.let { putString(Constants.ACCOUNTING_MODE, it) }
             apply()
         }
     }

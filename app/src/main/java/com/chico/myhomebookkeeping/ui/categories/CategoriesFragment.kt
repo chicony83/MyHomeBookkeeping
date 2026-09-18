@@ -34,6 +34,7 @@ import com.chico.myhomebookkeeping.interfaces.categories.OnAddNewCategoryCallBac
 import com.chico.myhomebookkeeping.interfaces.categories.OnChangeCategoryCallBack
 import com.chico.myhomebookkeeping.interfaces.parentCategories.OnAddNewParentCategoryCallBack
 import com.chico.myhomebookkeeping.obj.AppLanguage
+import com.chico.myhomebookkeeping.obj.AccountingMode
 import com.chico.myhomebookkeeping.obj.CategoriesPanelsOrder
 import com.chico.myhomebookkeeping.obj.Constants
 import com.chico.myhomebookkeeping.obj.FrequentCategoriesPanel
@@ -108,6 +109,7 @@ class CategoriesFragment : Fragment() {
     private var currentParentCategoriesList: List<ParentCategories> = emptyList()
     private var showUsageCount = false
     private var categoriesDisplayMode = Constants.CATEGORIES_DISPLAY_MODE_GRID
+    private var isSimpleAccountingMode = false
     private var recentCategoriesExpanded = true
     private var recentCategoriesShowLabels = false
     private var recentCategoriesShowTitle = true
@@ -121,8 +123,13 @@ class CategoriesFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         db = dataBase.getDataBase(requireContext()).categoryDao()
+        isSimpleAccountingMode = AccountingMode.get(requireContext()) == AccountingMode.SIMPLE
         showUsageCount = getShowUsageCountSetting()
-        categoriesDisplayMode = getCategoriesDisplayModeSetting()
+        categoriesDisplayMode = if (isSimpleAccountingMode) {
+            Constants.CATEGORIES_DISPLAY_MODE_GRID
+        } else {
+            getCategoriesDisplayModeSetting()
+        }
         loadRecentCategoriesSettings()
         _binding = FragmentCategoriesBinding.inflate(inflater, container, false)
         setupCategoryLayoutManager()
@@ -384,6 +391,7 @@ class CategoriesFragment : Fragment() {
                     categoriesViewModel.saveCategoriesOrder(categories)
                 },
                 displayMode = categoriesDisplayMode,
+                flatMode = isSimpleAccountingMode,
                 showAddRows = !favoriteCategoriesMode,
                 showUsageCount = showUsageCount
             )
@@ -767,6 +775,7 @@ class CategoriesFragment : Fragment() {
         launchUi {
             val dialog = ChangeCategoryDialog(category,
                 parentCategoriesList,
+                !isSimpleAccountingMode,
                 object : OnChangeCategoryCallBack {
 //                override fun changeWithoutIcon(id: Int, name: String, isIncome: Boolean) {
 //                    categoriesViewModel.saveChangedCategory(id,name,isIncome)
@@ -814,6 +823,7 @@ class CategoriesFragment : Fragment() {
             val dialog = NewCategoryDialog(result,
                 parentCategoriesResult,
                 parentCategoriesList,
+                !isSimpleAccountingMode,
                 object : OnAddNewCategoryCallBack {
 
                     override fun addAndSelectWithoutParentCategory(
@@ -886,7 +896,11 @@ class CategoriesFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         showUsageCount = getShowUsageCountSetting()
-        val nextDisplayMode = getCategoriesDisplayModeSetting()
+        val nextDisplayMode = if (isSimpleAccountingMode) {
+            Constants.CATEGORIES_DISPLAY_MODE_GRID
+        } else {
+            getCategoriesDisplayModeSetting()
+        }
         if (nextDisplayMode != categoriesDisplayMode) {
             categoriesDisplayMode = nextDisplayMode
             setCategoryOrderEditMode(false)

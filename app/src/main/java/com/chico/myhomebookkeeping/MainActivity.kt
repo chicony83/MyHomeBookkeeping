@@ -203,7 +203,7 @@ class MainActivity : AppCompatActivity() {
     private fun isFirstLaunchFlowActive(): Boolean {
         if (mainActivityViewModel.checkIsFirstLaunch()) return true
         if (FirstLaunchStateManager.isUsageModeDialogPending(applicationContext)) return true
-        if (FirstLaunchStateManager.isFullSetupInProgress(applicationContext)) return true
+        if (FirstLaunchStateManager.isSetupInProgress(applicationContext)) return true
 
         return when (navController.currentDestination?.id) {
             R.id.nav_first_launch_setup_fragment,

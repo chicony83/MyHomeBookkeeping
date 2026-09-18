@@ -9,6 +9,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.chico.myhomebookkeeping.db.dao.*
 import com.chico.myhomebookkeeping.obj.Constants
+import com.chico.myhomebookkeeping.obj.AccountingMode
 import com.chico.myhomebookkeeping.db.dataBase
 import com.chico.myhomebookkeeping.db.entity.*
 import com.chico.myhomebookkeeping.domain.*
@@ -37,6 +38,8 @@ class FirstLaunchViewModel(
         dataBase.getDataBase(app.applicationContext).categoryDao()
     private val dbParentCategories: ParentCategoriesDao =
         dataBase.getDataBase(app.applicationContext).parentCategoriesDao()
+    private val dbCurrencies: CurrenciesDao =
+        dataBase.getDataBase(app.applicationContext).currenciesDao()
     private val dbFastPayments: FastPaymentsDao =
         dataBase.getDataBase(app.applicationContext).fastPaymentsDao()
     private val dbIconCategories: IconCategoryDao =
@@ -144,7 +147,11 @@ class FirstLaunchViewModel(
     }
 
     fun saveAllDefaultCategoryGroups() {
-        selectedCategoryGroups = DefaultCategoryCatalog.groups.map {
+        selectedCategoryGroups = defaultCategoryGroups()
+    }
+
+    private fun defaultCategoryGroups(): List<FirstLaunchCategoryGroupItem> {
+        return DefaultCategoryCatalog.groups.map {
             FirstLaunchCategoryGroupItem(
                 parentName = it.parentName,
                 parentNameRu = it.parentNameRu,
@@ -177,34 +184,15 @@ class FirstLaunchViewModel(
         setSP.saveToSP(Constants.START_FRAGMENT, startFragment)
     }
 
-    fun saveInstallMode(mode: FirstLaunchInstallMode) {
-        setSP.saveToSP(Constants.FIRST_LAUNCH_INSTALL_MODE, mode.name)
-    }
-
     fun completeLanguageSelection() {
         FirstLaunchStateManager.completeLanguageSelection(app.applicationContext)
     }
 
-    fun beginFullSetup() {
-        FirstLaunchStateManager.beginFullSetup(app.applicationContext)
+    fun beginSetup(accountingMode: AccountingMode) {
+        FirstLaunchStateManager.beginSetup(app.applicationContext, accountingMode)
     }
 
-    fun getSavedInstallMode(): FirstLaunchInstallMode {
-        val savedMode = sharedPreferences.getString(
-            Constants.FIRST_LAUNCH_INSTALL_MODE,
-            FirstLaunchInstallMode.FULL.name
-        )
-        return when (savedMode) {
-            "DEFAULT", "CUSTOM", FirstLaunchInstallMode.FULL.name -> FirstLaunchInstallMode.FULL
-            "CLEAN_TRANSFER", FirstLaunchInstallMode.EMPTY.name -> FirstLaunchInstallMode.EMPTY
-            FirstLaunchInstallMode.QUICK.name -> FirstLaunchInstallMode.QUICK
-            else -> FirstLaunchInstallMode.FULL
-        }
-    }
-
-    fun clearSavedInstallMode() {
-        spEditor.remove(Constants.FIRST_LAUNCH_INSTALL_MODE).commit()
-    }
+    fun getAccountingMode(): AccountingMode = AccountingMode.get(app.applicationContext)
 
     fun setCleanInstallMessagePending() {
         setSP.saveToSP(Constants.CLEAN_INSTALL_MESSAGE_PENDING, true)
@@ -222,13 +210,23 @@ class FirstLaunchViewModel(
     }
 
     fun addSavedFirstLaunchElements() = runBlocking {
+        val accountingMode = getAccountingMode()
         val resultAddedCategoryGroups =
-            async(Dispatchers.IO) { addCategoryGroups(selectedCategoryGroups) }
+            async(Dispatchers.IO) {
+                when (accountingMode) {
+                    AccountingMode.SIMPLE -> addSimpleCategories(defaultCategoryGroups())
+                    AccountingMode.FULL -> addCategoryGroups(selectedCategoryGroups)
+                }
+            }
 
         val resultAddCashAccount =
             async(Dispatchers.IO) {
                 addSavedCashAccounts(selectedCashAccounts, selectedDefaultCashAccountCanonicalName)
             }
+
+        if (accountingMode == AccountingMode.SIMPLE) {
+            async(Dispatchers.IO) { addSimpleCurrency() }
+        }
 
 //        Automatic fast payment creation is disabled for first launch.
 //        Keep this block commented: it may be restored when quick payments get a new setup flow.
@@ -313,6 +311,45 @@ class FirstLaunchViewModel(
         return result
     }
 
+    private suspend fun addSimpleCategories(
+        categoryGroups: List<FirstLaunchCategoryGroupItem>
+    ): Long {
+        val categoryIconsMap = IconsMaps(app.resources, app.packageName).getCategoriesIconsMap()
+        var result = 0L
+        categoryGroups.forEachIndexed { index, group ->
+            result += addCategory(
+                name = group.parentName,
+                nameRu = group.parentNameRu,
+                namePl = group.parentNamePl,
+                nameDe = group.parentNameDe,
+                nameBe = group.parentNameBe,
+                nameBeLatn = group.parentNameBeLatn,
+                icon = categoryIconsMap.getIcon(group.parentIcon),
+                iconKey = DefaultCategoryIconAssignments.parentKey(group.parentName)
+                    ?: CategoryIconCatalog.canonicalKey(group.parentIcon.name)
+                    ?: CategoryIconCatalog.DEFAULT_KEY,
+                isIncome = group.isIncome,
+                parentCategoryId = null,
+                order = index
+            )
+        }
+        return result
+    }
+
+    private suspend fun addSimpleCurrency(): Long {
+        val name = app.getString(com.chico.myhomebookkeeping.R.string.first_launch_simple_currency_name)
+        return CurrenciesUseCase.addNewCurrency(
+            dbCurrencies,
+            Currencies(
+                currencyName = name,
+                currencyNameShort = name,
+                iso4217 = null,
+                icon = null,
+                isCurrencyDefault = true
+            )
+        )
+    }
+
     private fun Map<String, Int>.getIcon(iconName: CategoryIconNames?): Int? {
         return iconName?.let { this[it.name] }
     }
@@ -327,7 +364,7 @@ class FirstLaunchViewModel(
         icon: Int?,
         iconKey: String?,
         isIncome: Boolean,
-        parentCategoryId: Int,
+        parentCategoryId: Int?,
         order: Int
     ): Long {
         return dbCategories.addCategory(

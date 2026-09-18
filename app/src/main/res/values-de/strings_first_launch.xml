@@ -2,7 +2,7 @@
 <resources>
   <string name="first_launch_language_title">App-Sprache auswählen</string>
   <string name="first_launch_usage_mode_title">Wählen Sie aus, wie Sie die App verwenden möchten</string>
-  <string name="first_launch_usage_mode_quick">Schnelle Buchführung — später verfügbar</string>
+  <string name="first_launch_usage_mode_quick">Schnelle Buchführung</string>
   <string name="first_launch_usage_mode_full">Vollständige Buchführung</string>
   <string name="first_launch_usage_mode_empty">App leer lassen — später verfügbar</string>
   <string name="first_launch_clean_install_message">Die App wurde ohne vorab angelegte Daten eingerichtet. Um Daten von einem anderen Smartphone zu übernehmen, öffnen Sie die Einstellungen und stellen Sie die Datenbank aus einem Backup wieder her.</string>
@@ -36,6 +36,7 @@
   <string name="quick_setup_name_Card">Karte</string>
   <string name="quick_setup_name_Cash">Bargeld</string>
   <string name="quick_setup_name_Currency">USD</string>
+  <string name="first_launch_simple_currency_name">Geld</string>
   <string name="quick_setup_add_Category">Kategorien</string>
   <string name="quick_setup_name_The_Income">Einnahmen</string>
   <string name="quick_setup_name_Products">Lebensmittel</string>

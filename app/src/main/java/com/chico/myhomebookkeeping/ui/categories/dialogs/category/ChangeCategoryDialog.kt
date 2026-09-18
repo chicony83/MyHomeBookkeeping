@@ -3,6 +3,7 @@ package com.chico.myhomebookkeeping.ui.categories.dialogs.category
 import android.app.AlertDialog
 import android.app.Dialog
 import android.os.Bundle
+import android.view.View
 import android.widget.*
 import androidx.fragment.app.DialogFragment
 import com.chico.myhomebookkeeping.R
@@ -30,6 +31,7 @@ import java.lang.IllegalStateException
 class ChangeCategoryDialog(
     private val category: Categories? = null,
     private val parentCategoriesList: List<ParentCategories> = emptyList(),
+    private val allowParentCategorySelection: Boolean = true,
     private val onChangeCategoryCallBack: OnChangeCategoryCallBack = NoOpChangeCategoryCallBack
 ) : DialogFragment() {
 
@@ -49,6 +51,8 @@ class ChangeCategoryDialog(
 
 
             val parentCategoryTextView = layout.findViewById<TextView>(R.id.parent_categories_TextView)
+            parentCategoryTextView.visibility =
+                if (allowParentCategorySelection) View.VISIBLE else View.GONE
 
 
             val incomeRadioButton = layout.findViewById<RadioButton>(R.id.incomeRadioButton)
@@ -79,6 +83,7 @@ class ChangeCategoryDialog(
             }
 
             parentCategoryTextView.setOnClickListener {
+                if (!allowParentCategorySelection) return@setOnClickListener
                 showSelectParentCategoryDialog(
                     object : OnSelectParentCategoryCallBack {
                         override fun onSelect(name: String) {
@@ -109,11 +114,14 @@ class ChangeCategoryDialog(
                     val isLengthChecked: Boolean = CheckString.isLengthMoThan(name)
                     val categoryId = category?.categoriesId ?: 0
 
-                    val selectedParentCategory: Int? =
+                    val selectedParentCategory: Int? = if (allowParentCategorySelection) {
                         ParentCategoryHelper.getIdSelectedParentCategory(
                             parentCategoryTextView.text.toString(),
                             parentCategoriesList
                         )
+                    } else {
+                        null
+                    }
 
                     if (isLengthChecked) {
                         if (isTypeOfCategorySelected) {

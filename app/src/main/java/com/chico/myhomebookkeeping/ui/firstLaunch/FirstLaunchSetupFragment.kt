@@ -12,6 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import com.chico.myhomebookkeeping.R
+import com.chico.myhomebookkeeping.obj.AccountingMode
 import com.chico.myhomebookkeeping.obj.Constants
 import com.chico.myhomebookkeeping.ui.firstLaunch.firstLaunchSelectCurrenciesFragment.FirstLaunchSelectCurrenciesFragment
 import com.chico.myhomebookkeeping.ui.firstLaunch.firstLaunchSelectCurrenciesFragment.FirstLaunchSelectCurrenciesViewModel
@@ -21,7 +22,7 @@ import kotlinx.coroutines.launch
 class FirstLaunchSetupFragment : Fragment(R.layout.fragment_first_launch_setup) {
     private val currenciesViewModel: FirstLaunchSelectCurrenciesViewModel by viewModels()
     private val firstLaunchViewModel: FirstLaunchViewModel by viewModels()
-    private var installMode = FirstLaunchInstallMode.FULL
+    private var accountingMode = AccountingMode.FULL
     private var totalSteps = FULL_SETUP_STEPS
     private var currentStep = 0
 
@@ -39,10 +40,10 @@ class FirstLaunchSetupFragment : Fragment(R.layout.fragment_first_launch_setup) 
                 }
             }
         )
-        setInstallMode(
-            savedInstanceState?.getString(KEY_INSTALL_MODE)?.let {
-                FirstLaunchInstallMode.valueOf(it)
-            } ?: firstLaunchViewModel.getSavedInstallMode()
+        setAccountingMode(
+            savedInstanceState?.getString(KEY_ACCOUNTING_MODE)?.let {
+                AccountingMode.valueOf(it)
+            } ?: firstLaunchViewModel.getAccountingMode()
         )
         currentStep = savedInstanceState?.getInt(KEY_CURRENT_STEP) ?: currentStep
         if (savedInstanceState == null) {
@@ -67,18 +68,17 @@ class FirstLaunchSetupFragment : Fragment(R.layout.fragment_first_launch_setup) 
         }
     }
 
-    fun setInstallMode(mode: FirstLaunchInstallMode) {
-        installMode = mode
+    fun setAccountingMode(mode: AccountingMode) {
+        accountingMode = mode
         totalSteps = when (mode) {
-            FirstLaunchInstallMode.FULL -> FULL_SETUP_STEPS
-            FirstLaunchInstallMode.QUICK,
-            FirstLaunchInstallMode.EMPTY -> 0
+            AccountingMode.FULL -> FULL_SETUP_STEPS
+            AccountingMode.SIMPLE -> SIMPLE_SETUP_STEPS
         }
         updateStepUi()
     }
 
-    fun getInstallMode(): FirstLaunchInstallMode {
-        return installMode
+    fun getAccountingMode(): AccountingMode {
+        return accountingMode
     }
 
     private fun showLanguageStep() {
@@ -94,6 +94,16 @@ class FirstLaunchSetupFragment : Fragment(R.layout.fragment_first_launch_setup) 
     fun showCurrenciesStep() {
         val fragment = FirstLaunchSelectCurrenciesFragment()
         currentStep = 1
+        childFragmentManager.beginTransaction()
+            .replace(R.id.firstLaunchStepContainer, fragment)
+            .setPrimaryNavigationFragment(fragment)
+            .commit()
+        updateStepUi()
+    }
+
+    fun showSimpleCashAccountsStep() {
+        val fragment = FirstLaunchFragment()
+        currentStep = SIMPLE_CASH_ACCOUNTS_STEP
         childFragmentManager.beginTransaction()
             .replace(R.id.firstLaunchStepContainer, fragment)
             .setPrimaryNavigationFragment(fragment)
@@ -135,7 +145,13 @@ class FirstLaunchSetupFragment : Fragment(R.layout.fragment_first_launch_setup) 
         firstLaunchViewModel.saveAllDefaultCategoryGroups()
         firstLaunchViewModel.saveStartFragment(Constants.START_FRAGMENT_CATEGORIES)
         firstLaunchViewModel.addSavedFirstLaunchElements()
-        firstLaunchViewModel.clearSavedInstallMode()
+        firstLaunchViewModel.setIsFirstLaunchFalse()
+        finishFirstLaunch(R.id.nav_money_moving)
+    }
+
+    fun completeSimpleSetup() {
+        firstLaunchViewModel.saveStartFragment(Constants.START_FRAGMENT_CATEGORIES)
+        firstLaunchViewModel.addSavedFirstLaunchElements()
         firstLaunchViewModel.setIsFirstLaunchFalse()
         finishFirstLaunch(R.id.nav_money_moving)
     }
@@ -145,7 +161,6 @@ class FirstLaunchSetupFragment : Fragment(R.layout.fragment_first_launch_setup) 
             firstLaunchViewModel.installTechnicalIconDictionaries()
             firstLaunchViewModel.saveStartFragment(Constants.START_FRAGMENT_CATEGORIES)
             firstLaunchViewModel.setCleanInstallMessagePending()
-            firstLaunchViewModel.clearSavedInstallMode()
             firstLaunchViewModel.setIsFirstLaunchFalse()
             finishFirstLaunch(R.id.nav_money_moving)
         }
@@ -164,6 +179,7 @@ class FirstLaunchSetupFragment : Fragment(R.layout.fragment_first_launch_setup) 
     private fun submitCurrentStep() {
         when (val stepFragment = childFragmentManager.primaryNavigationFragment) {
             is FirstLaunchLanguageFragment -> stepFragment.submitStep()
+            is FirstLaunchFragment -> stepFragment.submitStep()
             is FirstLaunchSelectCurrenciesFragment -> stepFragment.submitStep()
             is FirstLaunchDefaultCurrencyFragment -> stepFragment.submitStep()
             is FirstLaunchCategoriesFragment -> stepFragment.submitStep()
@@ -175,6 +191,7 @@ class FirstLaunchSetupFragment : Fragment(R.layout.fragment_first_launch_setup) 
     private fun restoreCurrentStepIfNeeded() {
         if (childFragmentManager.primaryNavigationFragment != null) return
         when (currentStep) {
+            SIMPLE_CASH_ACCOUNTS_STEP -> showSimpleCashAccountsStep()
             1 -> showCurrenciesStep()
             2 -> showDefaultCashAccountStep()
             6 -> showCategoriesStep()
@@ -184,8 +201,11 @@ class FirstLaunchSetupFragment : Fragment(R.layout.fragment_first_launch_setup) 
     }
 
     private fun showRequiredFirstLaunchStep() {
-        if (FirstLaunchStateManager.isFullSetupInProgress(requireContext())) {
-            showCurrenciesStep()
+        if (FirstLaunchStateManager.isSetupInProgress(requireContext())) {
+            when (accountingMode) {
+                AccountingMode.SIMPLE -> showSimpleCashAccountsStep()
+                AccountingMode.FULL -> showCurrenciesStep()
+            }
             return
         }
         when (FirstLaunchStateManager.getState(requireContext())) {
@@ -208,23 +228,24 @@ class FirstLaunchSetupFragment : Fragment(R.layout.fragment_first_launch_setup) 
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putInt(KEY_CURRENT_STEP, currentStep)
-        outState.putString(KEY_INSTALL_MODE, installMode.name)
+        outState.putString(KEY_ACCOUNTING_MODE, accountingMode.name)
         super.onSaveInstanceState(outState)
     }
 
     private fun updateStepUi() {
+        val displayedStep = displayedStep()
         view?.findViewById<TextView>(R.id.firstLaunchStepTitle)?.apply {
             visibility = if (currentStep == 0) View.GONE else View.VISIBLE
             if (currentStep > 0) {
                 text = getString(
                     R.string.first_launch_setup_step_title,
-                    currentStep,
+                    displayedStep,
                     totalSteps
                 )
             }
         }
         view?.findViewById<Button>(R.id.firstLaunchStepButton)?.setText(
-            if (currentStep > 0 && currentStep == totalSteps) {
+            if (displayedStep > 0 && displayedStep == totalSteps) {
                 R.string.first_launch_setup_done
             } else {
                 R.string.first_launch_setup_next
@@ -232,9 +253,25 @@ class FirstLaunchSetupFragment : Fragment(R.layout.fragment_first_launch_setup) 
         )
     }
 
+    private fun displayedStep(): Int {
+        return when (accountingMode) {
+            AccountingMode.FULL -> when (currentStep) {
+                1 -> 1
+                2 -> 2
+                else -> currentStep
+            }
+            AccountingMode.SIMPLE -> when (currentStep) {
+                SIMPLE_CASH_ACCOUNTS_STEP -> 1
+                else -> currentStep
+            }
+        }
+    }
+
     companion object {
         private const val KEY_CURRENT_STEP = "currentFirstLaunchStep"
-        private const val KEY_INSTALL_MODE = "currentFirstLaunchInstallMode"
+        private const val KEY_ACCOUNTING_MODE = "currentAccountingMode"
         private const val FULL_SETUP_STEPS = 2
+        private const val SIMPLE_SETUP_STEPS = 1
+        private const val SIMPLE_CASH_ACCOUNTS_STEP = 3
     }
 }

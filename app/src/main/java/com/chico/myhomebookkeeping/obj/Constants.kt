@@ -85,9 +85,9 @@ object Constants {
     const val IS_FIRST_LAUNCH = "isFirstLaunch"
     const val FIRST_LAUNCH_STATE = "firstLaunchState"
     const val IS_FIRST_LAUNCH_FAST_PAYMENTS_ADD_FREE_FAST_PAYMENTS = "isFirstLaunchFastPaymentAddFreeFastPayment"
-    const val FIRST_LAUNCH_INSTALL_MODE = "firstLaunchInstallMode"
+    const val ACCOUNTING_MODE = "accountingMode"
     const val FIRST_LAUNCH_USAGE_MODE_DIALOG_PENDING = "firstLaunchUsageModeDialogPending"
-    const val FULL_SETUP_IN_PROGRESS = "fullSetupInProgress"
+    const val FIRST_LAUNCH_SETUP_IN_PROGRESS = "firstLaunchSetupInProgress"
     const val CLEAN_INSTALL_MESSAGE_PENDING = "cleanInstallMessagePending"
 
     const val IS_NIGHT_MODE_ON = "isNightModeOn"

@@ -20,7 +20,7 @@
         android:orientation="vertical">
 
         <RadioButton
-            android:id="@+id/usageModeQuickRadioButton"
+            android:id="@+id/usageModeSimpleRadioButton"
             style="@style/Description.CashAccounts.FirstLaunch"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

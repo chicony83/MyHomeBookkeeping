@@ -5,8 +5,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.chico.myhomebookkeeping.db.dataBase
 import com.chico.myhomebookkeeping.db.entity.Currencies
+import com.chico.myhomebookkeeping.obj.AccountingMode
 import com.chico.myhomebookkeeping.obj.Constants
-import com.chico.myhomebookkeeping.ui.firstLaunch.FirstLaunchInstallMode
 import com.chico.myhomebookkeeping.ui.firstLaunch.FirstLaunchState
 import com.chico.myhomebookkeeping.ui.firstLaunch.FirstLaunchStateManager
 import kotlinx.coroutines.runBlocking
@@ -68,7 +68,7 @@ class FirstLaunchStateManagerInstrumentedTest {
             preferences.getString(Constants.START_FRAGMENT, null)
         )
         assertTrue(FirstLaunchStateManager.isUsageModeDialogPending(context))
-        assertFalse(FirstLaunchStateManager.isFullSetupInProgress(context))
+        assertFalse(FirstLaunchStateManager.isSetupInProgress(context))
     }
 
     @Test
@@ -97,12 +97,27 @@ class FirstLaunchStateManagerInstrumentedTest {
     }
 
     @Test
+    fun simpleAccountingModeIsKeptAfterSetupCompletion() {
+        FirstLaunchStateManager.completeLanguageSelection(context)
+        FirstLaunchStateManager.beginSetup(context, AccountingMode.SIMPLE)
+
+        assertEquals(AccountingMode.SIMPLE, AccountingMode.get(context))
+        assertTrue(FirstLaunchStateManager.isSetupInProgress(context))
+        assertFalse(FirstLaunchStateManager.isUsageModeDialogPending(context))
+
+        FirstLaunchStateManager.completeSetup(context)
+
+        assertEquals(AccountingMode.SIMPLE, AccountingMode.get(context))
+        assertFalse(FirstLaunchStateManager.isSetupInProgress(context))
+    }
+
+    @Test
     fun interruptedFullSetupReturnsToDialogOverJournal() = runBlocking {
         preferences.edit()
             .putString(Constants.FIRST_LAUNCH_STATE, FirstLaunchState.COMPLETED.name)
             .putBoolean(Constants.IS_FIRST_LAUNCH, false)
-            .putBoolean(Constants.FULL_SETUP_IN_PROGRESS, true)
-            .putString(Constants.FIRST_LAUNCH_INSTALL_MODE, FirstLaunchInstallMode.FULL.name)
+            .putBoolean(Constants.FIRST_LAUNCH_SETUP_IN_PROGRESS, true)
+            .putString(Constants.ACCOUNTING_MODE, AccountingMode.FULL.name)
             .putString(Constants.START_FRAGMENT, Constants.START_FRAGMENT_CATEGORIES)
             .putString(Constants.APP_LANGUAGE, Constants.APP_LANGUAGE_RUSSIAN)
             .commit()
@@ -111,7 +126,7 @@ class FirstLaunchStateManagerInstrumentedTest {
         FirstLaunchStateManager.prepareForLaunch(context, isColdStart = true)
 
         assertFalse(context.getDatabasePath(DATABASE_NAME).exists())
-        assertFalse(preferences.contains(Constants.FIRST_LAUNCH_INSTALL_MODE))
+        assertFalse(preferences.contains(Constants.ACCOUNTING_MODE))
         assertEquals(
             Constants.START_FRAGMENT_JOURNAL,
             preferences.getString(Constants.START_FRAGMENT, null)
@@ -125,7 +140,7 @@ class FirstLaunchStateManagerInstrumentedTest {
             FirstLaunchStateManager.getState(context)
         )
         assertTrue(FirstLaunchStateManager.isUsageModeDialogPending(context))
-        assertFalse(FirstLaunchStateManager.isFullSetupInProgress(context))
+        assertFalse(FirstLaunchStateManager.isSetupInProgress(context))
     }
 
     @Test
@@ -133,7 +148,7 @@ class FirstLaunchStateManagerInstrumentedTest {
         FirstLaunchStateManager.prepareForLaunch(context, isColdStart = false)
         preferences.edit()
             .putString(Constants.FIRST_LAUNCH_STATE, FirstLaunchState.COMPLETED.name)
-            .putBoolean(Constants.FULL_SETUP_IN_PROGRESS, true)
+            .putBoolean(Constants.FIRST_LAUNCH_SETUP_IN_PROGRESS, true)
             .commit()
         addCurrencyToDatabase()
 
@@ -202,7 +217,7 @@ class FirstLaunchStateManagerInstrumentedTest {
         preferences.edit()
             .putString(Constants.FIRST_LAUNCH_STATE, FirstLaunchState.CONFIGURING.name)
             .putBoolean(Constants.IS_FIRST_LAUNCH, true)
-            .putBoolean(Constants.FULL_SETUP_IN_PROGRESS, true)
+            .putBoolean(Constants.FIRST_LAUNCH_SETUP_IN_PROGRESS, true)
             .putBoolean(Constants.FIRST_LAUNCH_USAGE_MODE_DIALOG_PENDING, true)
             .commit()
 
@@ -211,7 +226,7 @@ class FirstLaunchStateManagerInstrumentedTest {
         assertEquals(FirstLaunchState.COMPLETED, FirstLaunchStateManager.getState(context))
         assertFalse(preferences.getBoolean(Constants.IS_FIRST_LAUNCH, true))
         assertFalse(FirstLaunchStateManager.isUsageModeDialogPending(context))
-        assertFalse(FirstLaunchStateManager.isFullSetupInProgress(context))
+        assertFalse(FirstLaunchStateManager.isSetupInProgress(context))
     }
 
     private suspend fun addCurrencyToDatabase() {

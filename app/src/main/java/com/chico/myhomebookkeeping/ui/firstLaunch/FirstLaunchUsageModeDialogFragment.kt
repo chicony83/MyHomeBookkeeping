@@ -8,6 +8,7 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import com.chico.myhomebookkeeping.R
+import com.chico.myhomebookkeeping.obj.AccountingMode
 
 class FirstLaunchUsageModeDialogFragment : DialogFragment() {
     private val viewModel: FirstLaunchViewModel by viewModels()
@@ -23,10 +24,14 @@ class FirstLaunchUsageModeDialogFragment : DialogFragment() {
         val dialog = AlertDialog.Builder(requireContext())
             .setView(content)
             .setPositiveButton(R.string.first_launch_setup_next) { _, _ ->
-                viewModel.beginFullSetup()
+                val accountingMode = when (usageModeRadioGroup.checkedRadioButtonId) {
+                    R.id.usageModeSimpleRadioButton -> AccountingMode.SIMPLE
+                    else -> AccountingMode.FULL
+                }
+                viewModel.beginSetup(accountingMode)
                 parentFragmentManager.setFragmentResult(
                     REQUEST_KEY,
-                    bundleOf(RESULT_START_FULL_SETUP to true)
+                    bundleOf(RESULT_START_SETUP to true)
                 )
             }
             .create()
@@ -34,7 +39,8 @@ class FirstLaunchUsageModeDialogFragment : DialogFragment() {
         dialog.setOnShowListener {
             val positiveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
             fun updatePositiveButtonState(checkedId: Int) {
-                positiveButton.isEnabled = checkedId == R.id.usageModeFullRadioButton
+                positiveButton.isEnabled = checkedId == R.id.usageModeSimpleRadioButton ||
+                    checkedId == R.id.usageModeFullRadioButton
             }
 
             usageModeRadioGroup.setOnCheckedChangeListener { _, checkedId ->
@@ -48,7 +54,7 @@ class FirstLaunchUsageModeDialogFragment : DialogFragment() {
 
     companion object {
         const val REQUEST_KEY = "firstLaunchUsageModeRequest"
-        const val RESULT_START_FULL_SETUP = "startFullSetup"
+        const val RESULT_START_SETUP = "startSetup"
         const val TAG = "firstLaunchUsageModeDialog"
     }
 }

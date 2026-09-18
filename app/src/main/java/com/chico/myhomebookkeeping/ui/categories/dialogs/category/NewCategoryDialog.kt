@@ -3,6 +3,7 @@ package com.chico.myhomebookkeeping.ui.categories.dialogs.category
 import android.app.AlertDialog
 import android.app.Dialog
 import android.os.Bundle
+import android.view.View
 import android.widget.*
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.MutableLiveData
@@ -32,6 +33,7 @@ class NewCategoryDialog(
     private val result: Any = emptyList<String>(),
     private val parentCategoriesResult: MutableLiveData<ParentCategories?> = MutableLiveData(null),
     private val parentCategoriesList: List<ParentCategories> = emptyList(),
+    private val allowParentCategorySelection: Boolean = true,
     private val onAddNewCategoryCallBack: OnAddNewCategoryCallBack = NoOpAddNewCategoryCallBack,
 ) : DialogFragment() {
     //    private val dbIcon:IconResourcesDao = dataBase.getDataBase(requireActivity().applicationContext).iconResourcesDao()
@@ -52,6 +54,8 @@ class NewCategoryDialog(
             var namesList = listOf<String>()
 
             val parentCategoriesTextView = layout.findViewById<TextView>(R.id.parent_categories_TextView)
+            parentCategoriesTextView.visibility =
+                if (allowParentCategorySelection) View.VISIBLE else View.GONE
 
             val categoryNameEditText = layout.findViewById<EditText>(R.id.category_name_EditText)
             val errorTextView = layout.findViewById<TextView>(R.id.errorThisNameIsTaken)
@@ -109,6 +113,7 @@ class NewCategoryDialog(
             )
 
             parentCategoriesTextView.setOnClickListener {
+                if (!allowParentCategorySelection) return@setOnClickListener
                 showSelectParentCategoryDialog(
                     object : OnSelectParentCategoryCallBack {
                         override fun onSelect(name: String) {
@@ -207,10 +212,14 @@ class NewCategoryDialog(
             val isTypeCategorySelected =
                 isSelectTypeOfCategory(incomeRadioButton, spendingRadioButton)
 
-            val selectedParentCategoryId: Int? = ParentCategoryHelper.getIdSelectedParentCategory(
-                parentCategoriesTextView.text.toString(),
-                parentCategoriesList,
-            )
+            val selectedParentCategoryId: Int? = if (allowParentCategorySelection) {
+                ParentCategoryHelper.getIdSelectedParentCategory(
+                    parentCategoriesTextView.text.toString(),
+                    parentCategoriesList,
+                )
+            } else {
+                null
+            }
 
             if (isLengthChecked) {
                 if (isTypeCategorySelected) {
