@@ -14,18 +14,20 @@
         android:textStyle="bold" />
 
     <RadioGroup
+        android:id="@+id/usageModeRadioGroup"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
         <RadioButton
+            android:id="@+id/usageModeQuickRadioButton"
             style="@style/Description.CashAccounts.FirstLaunch"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:enabled="false"
             android:text="@string/first_launch_usage_mode_quick" />
 
         <RadioButton
+            android:id="@+id/usageModeFullRadioButton"
             style="@style/Description.CashAccounts.FirstLaunch"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -33,10 +35,10 @@
             android:text="@string/first_launch_usage_mode_full" />
 
         <RadioButton
+            android:id="@+id/usageModeEmptyRadioButton"
             style="@style/Description.CashAccounts.FirstLaunch"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:enabled="false"
             android:text="@string/first_launch_usage_mode_empty" />
     </RadioGroup>
 </LinearLayout>

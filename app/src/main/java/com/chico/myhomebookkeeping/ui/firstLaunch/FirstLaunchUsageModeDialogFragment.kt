@@ -3,6 +3,7 @@ package com.chico.myhomebookkeeping.ui.firstLaunch
 import android.app.AlertDialog
 import android.app.Dialog
 import android.os.Bundle
+import android.widget.RadioGroup
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
@@ -18,7 +19,8 @@ class FirstLaunchUsageModeDialogFragment : DialogFragment() {
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val content = layoutInflater.inflate(R.layout.dialog_first_launch_usage_mode, null)
-        return AlertDialog.Builder(requireContext())
+        val usageModeRadioGroup = content.findViewById<RadioGroup>(R.id.usageModeRadioGroup)
+        val dialog = AlertDialog.Builder(requireContext())
             .setView(content)
             .setPositiveButton(R.string.first_launch_setup_next) { _, _ ->
                 viewModel.beginFullSetup()
@@ -28,6 +30,20 @@ class FirstLaunchUsageModeDialogFragment : DialogFragment() {
                 )
             }
             .create()
+
+        dialog.setOnShowListener {
+            val positiveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            fun updatePositiveButtonState(checkedId: Int) {
+                positiveButton.isEnabled = checkedId == R.id.usageModeFullRadioButton
+            }
+
+            usageModeRadioGroup.setOnCheckedChangeListener { _, checkedId ->
+                updatePositiveButtonState(checkedId)
+            }
+            updatePositiveButtonState(usageModeRadioGroup.checkedRadioButtonId)
+        }
+
+        return dialog
     }
 
     companion object {
