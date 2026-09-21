@@ -6,6 +6,9 @@ enum class AccountingMode {
     SIMPLE,
     FULL;
 
+    val showJournalCurrencyByDefault: Boolean get() = this == FULL
+    val showCategoryUsageCountByDefault: Boolean get() = true
+
     companion object {
         fun get(context: Context): AccountingMode {
             val savedValue = context.getSharedPreferences(

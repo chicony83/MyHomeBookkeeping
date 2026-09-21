@@ -7,6 +7,7 @@ object DefaultPolishNames {
     )
 
     val parentCategories = mapOf(
+        "Earnings" to "Zarobki",
         "Income" to "Przychody",
         "Groceries" to "Zakupy spożywcze",
         "Cafes and restaurants" to "Kawiarnie i restauracje",

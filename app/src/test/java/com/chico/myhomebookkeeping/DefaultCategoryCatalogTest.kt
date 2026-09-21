@@ -9,6 +9,41 @@ import org.junit.Test
 class DefaultCategoryCatalogTest {
 
     @Test
+    fun quickSetupUsesRequestedOrderWithoutChangingFullCatalogOrder() {
+        assertEquals(
+            listOf(
+                "Earnings", "Groceries", "Cafes and restaurants", "Public transport",
+                "Car", "Home", "Health", "Personal Care", "Entertainment", "Clothing",
+                "Subscriptions & Online Services", "Mobile and internet", "Children", "Pets",
+                "Work", "Finance", "Gifts", "Documents"
+            ),
+            DefaultCategoryCatalog.simpleGroups.map { it.parentName }
+        )
+        assertEquals("Car", DefaultCategoryCatalog.groups[3].parentName)
+        assertEquals("Public transport", DefaultCategoryCatalog.groups[4].parentName)
+    }
+
+    @Test
+    fun subscriptionsComeFromCatalogForBothSetupModes() {
+        val fullGroup = DefaultCategoryCatalog.groups.single {
+            it.parentName == "Subscriptions & Online Services"
+        }
+        val simpleGroup = DefaultCategoryCatalog.simpleGroups.single {
+            it.parentName == fullGroup.parentName
+        }
+
+        assertEquals("Подписки и онлайн-сервисы", fullGroup.parentNameRu)
+        assertEquals(
+            listOf(
+                "Video", "Music", "Cloud Services", "Software & Apps",
+                "Games & Gaming Services", "Other"
+            ),
+            fullGroup.subcategories
+        )
+        assertEquals(fullGroup, simpleGroup)
+    }
+
+    @Test
     fun allGroupsAreSelectedByDefault() {
         assertTrue(DefaultCategoryCatalog.groups.all { it.isSelectedByDefault })
     }
@@ -27,12 +62,12 @@ class DefaultCategoryCatalogTest {
             .filter { it.isIncome }
             .map { it.parentName }
 
-        assertEquals(listOf("Income"), incomeGroups)
+        assertEquals(listOf("Earnings"), incomeGroups)
     }
 
     @Test
     fun sickLeavePaymentsAreIncomeSubcategory() {
-        val incomeGroup = DefaultCategoryCatalog.groups.first { it.parentName == "Income" }
+        val incomeGroup = DefaultCategoryCatalog.groups.first { it.parentName == "Earnings" }
         val sickLeaveIndex = incomeGroup.subcategories.indexOf("Sick leave payments")
 
         assertTrue(sickLeaveIndex >= 0)
@@ -62,7 +97,7 @@ class DefaultCategoryCatalogTest {
     fun russianCatalogIsAvailableForRussianLanguage() {
         val groups = DefaultCategoryCatalog.groupsForLanguage("ru")
 
-        assertEquals("Доходы", groups.first().parentName)
+        assertEquals("Заработок", groups.first().parentName)
         assertTrue(groups.first().subcategories.contains("Другое"))
     }
 

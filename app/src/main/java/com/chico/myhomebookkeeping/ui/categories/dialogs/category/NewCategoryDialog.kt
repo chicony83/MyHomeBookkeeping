@@ -34,6 +34,7 @@ class NewCategoryDialog(
     private val parentCategoriesResult: MutableLiveData<ParentCategories?> = MutableLiveData(null),
     private val parentCategoriesList: List<ParentCategories> = emptyList(),
     private val allowParentCategorySelection: Boolean = true,
+    private val initialIsIncome: Boolean? = null,
     private val onAddNewCategoryCallBack: OnAddNewCategoryCallBack = NoOpAddNewCategoryCallBack,
 ) : DialogFragment() {
     //    private val dbIcon:IconResourcesDao = dataBase.getDataBase(requireActivity().applicationContext).iconResourcesDao()
@@ -61,6 +62,11 @@ class NewCategoryDialog(
             val errorTextView = layout.findViewById<TextView>(R.id.errorThisNameIsTaken)
             val incomeRadioButton = layout.findViewById<RadioButton>(R.id.incoming_radio_button)
             val spendingRadioButton = layout.findViewById<RadioButton>(R.id.spending_radio_button)
+            initialIsIncome?.let { isIncome ->
+                incomeRadioButton.isChecked = isIncome
+                spendingRadioButton.isChecked = !isIncome
+                layout.findViewById<View>(R.id.radioGroup).visibility = View.GONE
+            }
 
             if (parentCategoriesResult.value != null) {
                 parentCategoriesTextView.text = parentCategoriesResult.value!!.name

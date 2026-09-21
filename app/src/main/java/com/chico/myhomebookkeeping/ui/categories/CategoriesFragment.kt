@@ -372,8 +372,8 @@ class CategoriesFragment : Fragment() {
                         showSelectCategoryDialog(selectedId)
                     }
                 },
-                { parentCategory ->
-                    showNewCategoryDialog(MutableLiveData(parentCategory))
+                { parentCategory, isIncome ->
+                    showNewCategoryDialog(MutableLiveData(parentCategory), isIncome)
                 },
                 { category ->
                     toggleCategoryFavorite(category)
@@ -489,7 +489,10 @@ class CategoriesFragment : Fragment() {
     private fun getShowUsageCountSetting(): Boolean {
         return requireContext()
             .getSharedPreferences(Constants.SP_NAME, android.content.Context.MODE_PRIVATE)
-            .getBoolean(Constants.CATEGORIES_SHOW_USAGE_COUNT, false)
+            .getBoolean(
+                Constants.CATEGORIES_SHOW_USAGE_COUNT,
+                AccountingMode.get(requireContext()).showCategoryUsageCountByDefault
+            )
     }
 
     private fun getCategoriesDisplayModeSetting(): String {
@@ -815,7 +818,10 @@ class CategoriesFragment : Fragment() {
         }
     }
 
-    private fun showNewCategoryDialog(parentCategoriesResult: MutableLiveData<ParentCategories?>) {
+    private fun showNewCategoryDialog(
+        parentCategoriesResult: MutableLiveData<ParentCategories?>,
+        initialIsIncome: Boolean? = null
+    ) {
         val result = categoriesViewModel.getNamesList()
         val parentCategoriesList = parentCategoriesViewModel.getParentCategoriesList()
 
@@ -824,6 +830,7 @@ class CategoriesFragment : Fragment() {
                 parentCategoriesResult,
                 parentCategoriesList,
                 !isSimpleAccountingMode,
+                initialIsIncome,
                 object : OnAddNewCategoryCallBack {
 
                     override fun addAndSelectWithoutParentCategory(

@@ -34,7 +34,11 @@ sealed class CategoryTreeRow {
     data class ParentHeader(val group: CategoryGroup) : CategoryTreeRow()
     data class NoParentHeader(val group: CategoryGroup) : CategoryTreeRow()
     data class CategoryItem(val category: Categories, val parentCategoryId: Int?) : CategoryTreeRow()
-    data class AddCategory(val parentCategory: ParentCategories?) : CategoryTreeRow()
+    data class AddCategory(
+        val parentCategory: ParentCategories?,
+        val isIncome: Boolean? = null
+    ) : CategoryTreeRow()
+    object SectionBreak : CategoryTreeRow()
     object AddParent : CategoryTreeRow()
 }
 
@@ -42,7 +46,7 @@ class CategoryGroupsAdapter(
     groups: List<CategoryGroup>,
     topOrder: List<String>,
     private val categoryListener: OnItemViewClickListener,
-    private val onPressCreateNewCategory: (ParentCategories?) -> Unit,
+    private val onPressCreateNewCategory: (ParentCategories?, Boolean?) -> Unit,
     private val onFavoriteClick: (Categories) -> Unit,
     private val createNewParentCategoryListener: OnClickCreateNewElementCallBack,
     private val onTopOrderChanged: (List<String>, List<ParentCategories>) -> Unit,
@@ -209,6 +213,9 @@ class CategoryGroupsAdapter(
                     false
                 )
             )
+            VIEW_TYPE_SECTION_BREAK -> object : RecyclerView.ViewHolder(View(parent.context).apply {
+                minimumHeight = (8 * resources.displayMetrics.density).toInt()
+            }) {}
             VIEW_TYPE_ADD_PARENT -> AddParentCategoryViewHolder(
                 RecyclerViewItemParentCategoriesBinding.inflate(LayoutInflater.from(parent.context), parent, false)
             )
@@ -233,6 +240,7 @@ class CategoryGroupsAdapter(
                 VIEW_TYPE_ADD_CATEGORY
             }
             is CategoryTreeRow.AddParent -> VIEW_TYPE_ADD_PARENT
+            CategoryTreeRow.SectionBreak -> VIEW_TYPE_SECTION_BREAK
             else -> VIEW_TYPE_HEADER
         }
     }
@@ -258,11 +266,12 @@ class CategoryGroupsAdapter(
                 (holder as CategoryViewHolder).bind(row.category, isLastCategoryInGroup(position))
             }
             is CategoryTreeRow.AddCategory -> if (holder is CategoryTileViewHolder) {
-                holder.bindAddCategory(row.parentCategory)
+                holder.bindAddCategory(row.parentCategory, row.isIncome)
             } else {
-                (holder as CategoryViewHolder).bindAddCategory(row.parentCategory)
+                (holder as CategoryViewHolder).bindAddCategory(row.parentCategory, row.isIncome)
             }
             CategoryTreeRow.AddParent -> (holder as AddParentCategoryViewHolder).bind()
+            CategoryTreeRow.SectionBreak -> Unit
         }
     }
 
@@ -390,7 +399,7 @@ class CategoryGroupsAdapter(
             }
         }
 
-        fun bindAddCategory(parentCategory: ParentCategories?) {
+        fun bindAddCategory(parentCategory: ParentCategories?, isIncome: Boolean?) {
             with(binding) {
                 categoriesItem.visibility = View.GONE
                 addNewCategoryItem.visibility = View.VISIBLE
@@ -404,10 +413,10 @@ class CategoryGroupsAdapter(
                     else R.string.text_on_button_add_new_subcategory
                 )
                 addNewCategoryItem.setOnClickListener {
-                    onPressCreateNewCategory(parentCategory)
+                    onPressCreateNewCategory(parentCategory, isIncome)
                 }
                 addNewCategoryImageView.setOnClickListener {
-                    onPressCreateNewCategory(parentCategory)
+                    onPressCreateNewCategory(parentCategory, isIncome)
                 }
             }
         }
@@ -424,6 +433,9 @@ class CategoryGroupsAdapter(
                     R.string.content_description_icon_item_of_category
                 )
                 categoryNameTextView.text = category.displayName(languageTag)
+                categoryNameTextView.visibility = View.VISIBLE
+                categoryIconImageView.translationY = 0f
+                categoryTileCardView.contentDescription = category.displayName(languageTag)
                 categoryFavoriteImageView.visibility = View.VISIBLE
                 categoryFavoriteImageView.setImageResource(
                     if (category.isFavorite) R.drawable.ic_star_favorite_full
@@ -459,13 +471,14 @@ class CategoryGroupsAdapter(
             }
         }
 
-        fun bindAddCategory(parentCategory: ParentCategories?) {
+        fun bindAddCategory(parentCategory: ParentCategories?, isIncome: Boolean?) {
             with(binding) {
                 categoryFavoriteImageView.visibility = View.GONE
                 categoryFavoriteImageView.setOnClickListener(null)
                 categoryUsageCountTextView.visibility = View.GONE
                 categoryTypeIndicator.visibility = View.GONE
                 categoryIconImageView.setImageResource(R.drawable.ic_add_circle)
+                categoryIconImageView.translationY = if (flatMode) itemView.dpToPx(16).toFloat() else 0f
                 categoryIconImageView.contentDescription = itemView.context.getString(
                     R.string.content_description_icon_add_new_element
                 )
@@ -473,13 +486,17 @@ class CategoryGroupsAdapter(
                     if (flatMode) R.string.text_on_button_add_new_category
                     else R.string.text_on_button_add_new_subcategory
                 )
+                categoryNameTextView.visibility = if (flatMode) View.GONE else View.VISIBLE
+                categoryTileCardView.contentDescription = itemView.context.getString(
+                    R.string.content_description_icon_add_new_element
+                )
                 categoryTileCardView.strokeColor = ColorUtils.setAlphaComponent(
                     ContextCompat.getColor(itemView.context, R.color.categoryDivider),
                     TILE_OUTLINE_ALPHA
                 )
                 categoryTileCardView.setOnLongClickListener(null)
                 categoryTileCardView.setOnClickListener {
-                    onPressCreateNewCategory(parentCategory)
+                    onPressCreateNewCategory(parentCategory, isIncome)
                 }
             }
         }
@@ -515,14 +532,27 @@ class CategoryGroupsAdapter(
 
     private fun buildRows(): List<CategoryTreeRow> {
         if (flatMode) {
-            val categoryRows = groups.flatMap { it.categories }.map {
-                CategoryTreeRow.CategoryItem(it, null)
+            val categories = groups.flatMap { it.categories }
+            val income = categories.filter { it.isIncome }.sortedWith(
+                compareBy<Categories> { it.categoryName != "Earnings" }
+                    .thenByDescending { it.usageCount }
+                    .thenBy { it.categoryOrder }
+                    .thenBy { it.categoriesId }
+            )
+            val spending = categories.filterNot { it.isIncome }.sortedWith(
+                compareByDescending<Categories> { it.usageCount }
+                    .thenBy { it.categoryOrder }
+                    .thenBy { it.categoriesId }
+            )
+            val incomeRows = income.map { CategoryTreeRow.CategoryItem(it, null) }
+                .toMutableList<CategoryTreeRow>()
+            if (showAddRows) {
+                incomeRows.add(1.coerceAtMost(incomeRows.size), CategoryTreeRow.AddCategory(null, true))
             }
-            return if (showAddRows) {
-                categoryRows + CategoryTreeRow.AddCategory(null)
-            } else {
-                categoryRows
-            }
+            val spendingRows = spending.map { CategoryTreeRow.CategoryItem(it, null) }
+                .toMutableList<CategoryTreeRow>()
+            if (showAddRows) spendingRows.add(CategoryTreeRow.AddCategory(null, false))
+            return incomeRows + CategoryTreeRow.SectionBreak + spendingRows
         }
         val groupsByKey = groups.associateBy { it.topKey }
         return topOrder.flatMap { key ->
@@ -585,6 +615,7 @@ class CategoryGroupsAdapter(
         is CategoryTreeRow.CategoryItem -> parentCategoryId?.let { TOP_PARENT_PREFIX + it } ?: TOP_WITHOUT_PARENT
         is CategoryTreeRow.AddCategory -> parentCategory?.id?.let { TOP_PARENT_PREFIX + it } ?: TOP_WITHOUT_PARENT
         CategoryTreeRow.AddParent -> TOP_ADD_PARENT
+        CategoryTreeRow.SectionBreak -> null
     }
 
     private fun isGridMode(): Boolean = flatMode || displayMode == Constants.CATEGORIES_DISPLAY_MODE_GRID
@@ -596,6 +627,7 @@ class CategoryGroupsAdapter(
         const val VIEW_TYPE_ADD_PARENT = 3
         const val VIEW_TYPE_CATEGORY_TILE = 4
         const val VIEW_TYPE_ADD_CATEGORY_TILE = 5
+        const val VIEW_TYPE_SECTION_BREAK = 6
         const val GRID_SPAN_COUNT = 3
         const val TILE_OUTLINE_ALPHA = 104
     }

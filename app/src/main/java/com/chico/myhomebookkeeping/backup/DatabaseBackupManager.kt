@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import com.chico.myhomebookkeeping.db.dataBase
 import com.chico.myhomebookkeeping.obj.Constants
+import com.chico.myhomebookkeeping.obj.AccountingMode
 import org.json.JSONObject
 import java.io.BufferedOutputStream
 import java.io.DataOutputStream
@@ -150,6 +151,17 @@ object DatabaseBackupManager {
                     Constants.JOURNAL_CURRENCY_DISPLAY_MODE,
                     Constants.JOURNAL_CURRENCY_DISPLAY_NAME
                 )
+            )
+            .put(
+                "journalShowCurrency",
+                appPreferences.getBoolean(
+                    Constants.JOURNAL_SHOW_CURRENCY,
+                    AccountingMode.get(context).showJournalCurrencyByDefault
+                )
+            )
+            .put(
+                "categoriesShowUsageCount",
+                appPreferences.getBoolean(Constants.CATEGORIES_SHOW_USAGE_COUNT, true)
             )
             .put(
                 "journalShowDateSeparators",

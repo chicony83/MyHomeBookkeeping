@@ -39,6 +39,7 @@
   <string name="settings_frequent_categories_show_labels">Показывать подписи категорий в часто используемых</string>
   <string name="settings_journal_section_title">Журнал</string>
   <string name="settings_journal_currency_display_title">Название валюты в журнале</string>
+  <string name="settings_journal_show_currency">Показывать валюту в журнале</string>
   <string name="settings_journal_currency_display_name">Полное название</string>
   <string name="settings_journal_currency_display_short_name">Короткое название</string>
   <string name="settings_journal_currency_display_iso">ISO-код</string>

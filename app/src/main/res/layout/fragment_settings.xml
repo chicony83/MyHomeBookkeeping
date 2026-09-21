@@ -515,6 +515,21 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/journalShowCurrencyRow"
+                    style="@style/SettingsToggleRow">
+
+                    <TextView
+                        style="@style/SettingsValueLabel"
+                        android:text="@string/settings_journal_show_currency" />
+
+                    <CheckBox
+                        android:id="@+id/journalShowCurrencyCheckBox"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:contentDescription="@string/settings_journal_show_currency" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/journalParentCategoryDisplayModeRow"
                     style="@style/SettingsValueRow">
 

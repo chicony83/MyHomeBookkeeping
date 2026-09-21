@@ -25,6 +25,7 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Completed: add a setting for showing parent categories in the Journal as icon, icon with label, or label.
 - Completed: show category bulk-selection buttons only when Categories is opened from the Journal category filter.
 - Completed: add a reusable time-period picker for the Journal with local-day boundaries, dynamic presets, and a separately stored period mode.
+- Completed: hide currency labels by default in Quick tracking, keep them visible in Full tracking, and provide a Journal checkbox to override the default.
 - Decide whether the journal currency display setting should also apply to fast payment cards and payment detail dialogs.
 
 ## Reports
@@ -60,6 +61,11 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Completed: make Quick tracking create one localized default currency (Money / Деньги / Pieniądze / Geld / Грошы / Hrošy) without showing currency-selection screens.
 - Completed: make Quick tracking turn every built-in parent category into a flat category with no parent, skip category selection, and reuse category tiles without parent headers.
 - Completed: keep Quick tracking categories flat in category editing and report filters, and hide hierarchy-only category settings while leaving the Full tracking flow unchanged.
+- Completed: preselect Quick tracking in the setup-mode dialog without saving the choice until confirmation.
+- Completed: use separate Quick/Full defaults for Journal currency visibility and show category usage counts by default while respecting saved user choices.
+- Completed: rename the built-in income group to Earnings / Заработок for new installs only, with the Quick tracking earnings tile pinned first and an unlabeled add-income tile second.
+- Completed: initialize Quick tracking spending tiles in the agreed 17-category order, then sort them by payment usage count with the initial order as the tie-breaker; keep the add-spending tile last.
+- Completed: keep Subscriptions & Online Services in the starter catalog for both setup modes, creating its normal group and children in Full tracking and only a flat category in Quick tracking; retire the old category-adding update.
 - Later: add a Settings switch between Quick and Full tracking after defining how existing categories should be migrated in both directions.
 - Later: implement the Leave app empty option in the post-install setup dialog.
 - Keep built-in currency names as canonical international names; they are intentionally not localized with the surrounding interface.
@@ -102,12 +108,12 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Completed: fix the category-icon picker scroll range so it ends after the last icon without an empty tail.
 - Completed: run the critical Material Symbols icon backfill before the first screen is built, retry it from the actual database state after interrupted updates or restores, and publish the 0.14.3 patch as build 75.
 - Completed: add sick leave payments to the default income subcategories and backfill existing installs through the app update flow.
-- Completed: add the Subscriptions & Online Services category group and backfill existing installs through the app update flow.
+- Completed: add the Subscriptions & Online Services category group to the first-launch catalog; the historical app-update backfill has been retired.
 - Completed: refine expanded category groups so the parent header and subcategories read as one container with a clean divider transition.
 - Completed: close expanded favorite-only category groups with rounded bottom corners when the add-subcategory row is hidden.
 - Completed: keep Categories populated after returning from new payment with the Back button.
 - Completed: show an entry-oriented Categories title except when opened from Journal category filtering.
-- Completed: move category order editing into Settings, add a Categories settings shortcut, add an optional usage-frequency display, and remove parent-row subcategory counts.
+- Completed: move category order editing into Settings, add a Categories settings shortcut, show usage-frequency counts by default with an optional toggle, and remove parent-row subcategory counts.
 - Completed: add a frequently used categories panel on the Categories screen, sorted left-to-right by usage count, with matching settings and switchable panel order.
 - Completed: align Recent and Frequently Used category settings panels with the Categories group UI, using flat expandable headers and a divider between the panels.
 - Completed: add a Rows/Tiles setting for the main Categories list, default new installs to a three-column tile grid, keep the existing row layout intact, and use compact icon-first tiles with favorite controls, neutral outlines, operation indicators, and an add-subcategory tile.
@@ -131,7 +137,7 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Add nullable stable keys for default cash accounts, parent categories, and categories, then migrate known built-in rows by English/Russian/Polish names while leaving user-created rows keyless.
 - Add default currency/account fields where still needed.
 - Add parent category support where still needed.
-- Decide how category usage counts should be used for sorting.
+- Decide whether Full tracking categories should use usage counts for sorting; Quick tracking already does.
 
 ## Notes For Future Category Panels
 

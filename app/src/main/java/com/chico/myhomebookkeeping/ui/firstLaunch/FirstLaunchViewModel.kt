@@ -150,8 +150,10 @@ class FirstLaunchViewModel(
         selectedCategoryGroups = defaultCategoryGroups()
     }
 
-    private fun defaultCategoryGroups(): List<FirstLaunchCategoryGroupItem> {
-        return DefaultCategoryCatalog.groups.map {
+    private fun defaultCategoryGroups(
+        groups: List<DefaultCategoryGroup> = DefaultCategoryCatalog.groups
+    ): List<FirstLaunchCategoryGroupItem> {
+        return groups.map {
             FirstLaunchCategoryGroupItem(
                 parentName = it.parentName,
                 parentNameRu = it.parentNameRu,
@@ -214,7 +216,9 @@ class FirstLaunchViewModel(
         val resultAddedCategoryGroups =
             async(Dispatchers.IO) {
                 when (accountingMode) {
-                    AccountingMode.SIMPLE -> addSimpleCategories(defaultCategoryGroups())
+                    AccountingMode.SIMPLE -> addSimpleCategories(
+                        defaultCategoryGroups(DefaultCategoryCatalog.simpleGroups)
+                    )
                     AccountingMode.FULL -> addCategoryGroups(selectedCategoryGroups)
                 }
             }

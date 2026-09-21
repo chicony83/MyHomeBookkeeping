@@ -24,6 +24,7 @@
             style="@style/Description.CashAccounts.FirstLaunch"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:checked="true"
             android:text="@string/first_launch_usage_mode_quick" />
 
         <RadioButton
@@ -31,7 +32,6 @@
             style="@style/Description.CashAccounts.FirstLaunch"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:checked="true"
             android:text="@string/first_launch_usage_mode_full" />
 
         <RadioButton

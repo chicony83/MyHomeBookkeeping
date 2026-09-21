@@ -42,8 +42,8 @@ data class DefaultCategoryGroup(
 object DefaultCategoryCatalog {
     val groups: List<DefaultCategoryGroup> = listOf(
         group(
-            parentName = "Income",
-            parentNameRu = "Доходы",
+            parentName = "Earnings",
+            parentNameRu = "Заработок",
             parentIcon = CategoryIconNames.Wallet,
             isIncome = true,
             isRequired = true,
@@ -189,6 +189,32 @@ object DefaultCategoryCatalog {
             subcategoryIcons = listOf(CategoryIconNames.Receipt, CategoryIconNames.Receipt, CategoryIconNames.Receipt, CategoryIconNames.Policy, CategoryIconNames.ArrowsHorizontal, CategoryIconNames.Bank)
         )
     )
+
+    // Only the quick setup uses this order; the full setup keeps the catalog order above.
+    private val simpleGroupOrder = listOf(
+        "Earnings",
+        "Groceries",
+        "Cafes and restaurants",
+        "Public transport",
+        "Car",
+        "Home",
+        "Health",
+        "Personal Care",
+        "Entertainment",
+        "Clothing",
+        "Subscriptions & Online Services",
+        "Mobile and internet",
+        "Children",
+        "Pets",
+        "Work",
+        "Finance",
+        "Gifts",
+        "Documents"
+    )
+
+    val simpleGroups: List<DefaultCategoryGroup> = groups.sortedBy { group ->
+        simpleGroupOrder.indexOf(group.parentName).takeIf { it >= 0 } ?: Int.MAX_VALUE
+    }
 
     fun groupsForLanguage(languageTag: String): List<DefaultCategoryGroup> {
         return when (languageTag) {

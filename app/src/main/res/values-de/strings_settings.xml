@@ -39,6 +39,7 @@
   <string name="settings_frequent_categories_show_labels">Namen der häufig verwendeten Kategorien anzeigen</string>
   <string name="settings_journal_section_title">Buchungen</string>
   <string name="settings_journal_currency_display_title">Währungsname in der Buchungsliste</string>
+  <string name="settings_journal_show_currency">Währung in der Buchungsliste anzeigen</string>
   <string name="settings_journal_currency_display_name">Vollständiger Name</string>
   <string name="settings_journal_currency_display_short_name">Kurzname</string>
   <string name="settings_journal_currency_display_iso">ISO-Code</string>

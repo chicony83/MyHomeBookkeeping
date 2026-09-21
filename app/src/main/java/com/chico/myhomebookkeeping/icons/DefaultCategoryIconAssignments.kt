@@ -6,6 +6,7 @@ object DefaultCategoryIconAssignments {
     private data class GroupIcons(val parent: String, val children: List<String>)
 
     private val assignments = mapOf(
+        "Earnings" to GroupIcons("account_balance_wallet", listOf("payments", "account_balance", "work", "paid", "medical_services", "redeem", "storefront", "price_check", "trending_up", "more_horiz")),
         "Income" to GroupIcons("account_balance_wallet", listOf("payments", "account_balance", "work", "paid", "medical_services", "redeem", "storefront", "price_check", "trending_up", "more_horiz")),
         "Groceries" to GroupIcons("grocery", listOf("shopping_basket", "storefront", "local_drink", "delivery_dining", "more_horiz")),
         "Cafes and restaurants" to GroupIcons("restaurant", listOf("local_cafe", "table_restaurant", "fastfood", "delivery_dining", "coffee", "more_horiz")),

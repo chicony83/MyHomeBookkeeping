@@ -39,6 +39,7 @@
   <string name="settings_frequent_categories_show_labels">Pakazvać nazvy časta vykarystoŭvanych katehoryj</string>
   <string name="settings_journal_section_title">Žurnał</string>
   <string name="settings_journal_currency_display_title">Nazva valuty ŭ žurnale</string>
+  <string name="settings_journal_show_currency">Pakazvać valutu ŭ žurnale</string>
   <string name="settings_journal_currency_display_name">Poŭnaja nazva</string>
   <string name="settings_journal_currency_display_short_name">Karotkaja nazva</string>
   <string name="settings_journal_currency_display_iso">Kod ISO</string>

@@ -21,6 +21,7 @@ import com.chico.myhomebookkeeping.databinding.FragmentMoneyMovingBinding
 import com.chico.myhomebookkeeping.db.dao.MoneyMovementDao
 import com.chico.myhomebookkeeping.db.dataBase
 import com.chico.myhomebookkeeping.obj.Constants
+import com.chico.myhomebookkeeping.obj.AccountingMode
 import com.chico.myhomebookkeeping.obj.PaymentTypeIds
 import com.chico.myhomebookkeeping.ui.bottomSheet.EntryIsAddedBottomSheet
 import com.chico.myhomebookkeeping.ui.categories.CategoriesFragment
@@ -73,6 +74,7 @@ class MoneyMovingFragment : Fragment() {
                         journalCurrencyDisplayMode(),
                         journalParentCategoryDisplayMode(),
                         showJournalDateSeparators(),
+                        showJournalCurrency(),
                         object : OnItemViewClickListenerLong {
                             override fun onClick(selectedId: Long) {
 //                                getOneFullMoneyMoving(selectedId)
@@ -107,6 +109,13 @@ class MoneyMovingFragment : Fragment() {
             Constants.JOURNAL_CURRENCY_DISPLAY_NAME
         ) ?: Constants.JOURNAL_CURRENCY_DISPLAY_NAME
     }
+
+    private fun showJournalCurrency(): Boolean = requireContext()
+        .getSharedPreferences(Constants.SP_NAME, Context.MODE_PRIVATE)
+        .getBoolean(
+            Constants.JOURNAL_SHOW_CURRENCY,
+            AccountingMode.get(requireContext()).showJournalCurrencyByDefault
+        )
 
     private fun showJournalDateSeparators(): Boolean {
         val sharedPreferences = requireContext().getSharedPreferences(
@@ -146,7 +155,7 @@ class MoneyMovingFragment : Fragment() {
         }
         rowLayout.addView(
             createBalanceTextView(
-                row.currencyPrefix,
+                if (showJournalCurrency()) row.currencyPrefix else "",
                 ContextCompat.getColor(requireContext(), R.color.black),
                 Gravity.START,
                 0.7f

@@ -14,6 +14,7 @@ import com.chico.myhomebookkeeping.db.entity.Currencies
 import com.chico.myhomebookkeeping.domain.CashAccountsUseCase
 import com.chico.myhomebookkeeping.domain.CurrenciesUseCase
 import com.chico.myhomebookkeeping.obj.AppLanguage
+import com.chico.myhomebookkeeping.obj.AccountingMode
 import com.chico.myhomebookkeeping.obj.CategoriesPanelsOrder
 import com.chico.myhomebookkeeping.obj.Constants
 import com.chico.myhomebookkeeping.obj.FrequentCategoriesPanel
@@ -54,6 +55,9 @@ class SettingsViewModel(
     private val _journalCurrencyDisplayMode = MutableLiveData<String>()
     val journalCurrencyDisplayMode: LiveData<String>
         get() = _journalCurrencyDisplayMode
+
+    private val _journalShowCurrency = MutableLiveData<Boolean>()
+    val journalShowCurrency: LiveData<Boolean> get() = _journalShowCurrency
 
     private val _journalDateSeparatorsEnabled = MutableLiveData<Boolean>()
     val journalDateSeparatorsEnabled: LiveData<Boolean>
@@ -114,6 +118,7 @@ class SettingsViewModel(
         _quickAccessItems.value = QuickAccessPanel.getKeys(sharedPreferences)
         _appLanguage.value = AppLanguage.getSelectedTag(app.applicationContext)
         _journalCurrencyDisplayMode.value = getJournalCurrencyDisplayMode()
+        _journalShowCurrency.value = getJournalShowCurrency()
         _journalDateSeparatorsEnabled.value = getJournalDateSeparatorsEnabled()
         _journalParentCategoryDisplayMode.value = getJournalParentCategoryDisplayMode()
         _categoryUsageCountEnabled.value = getCategoryUsageCountEnabled()
@@ -175,6 +180,11 @@ class SettingsViewModel(
             .putString(Constants.JOURNAL_CURRENCY_DISPLAY_MODE, displayMode)
             .apply()
         _journalCurrencyDisplayMode.value = getJournalCurrencyDisplayMode()
+    }
+
+    fun saveJournalShowCurrency(enabled: Boolean) {
+        sharedPreferences.edit().putBoolean(Constants.JOURNAL_SHOW_CURRENCY, enabled).apply()
+        _journalShowCurrency.value = enabled
     }
 
     fun saveJournalDateSeparatorsEnabled(isEnabled: Boolean) {
@@ -355,6 +365,11 @@ class SettingsViewModel(
             ?: Constants.JOURNAL_CURRENCY_DISPLAY_NAME
     }
 
+    private fun getJournalShowCurrency(): Boolean = sharedPreferences.getBoolean(
+        Constants.JOURNAL_SHOW_CURRENCY,
+        AccountingMode.get(app.applicationContext).showJournalCurrencyByDefault
+    )
+
     private fun getJournalDateSeparatorsEnabled(): Boolean {
         return sharedPreferences.getBoolean(Constants.JOURNAL_SHOW_DATE_SEPARATORS, true)
     }
@@ -368,7 +383,10 @@ class SettingsViewModel(
     }
 
     private fun getCategoryUsageCountEnabled(): Boolean {
-        return sharedPreferences.getBoolean(Constants.CATEGORIES_SHOW_USAGE_COUNT, false)
+        return sharedPreferences.getBoolean(
+            Constants.CATEGORIES_SHOW_USAGE_COUNT,
+            AccountingMode.get(app.applicationContext).showCategoryUsageCountByDefault
+        )
     }
 
     private fun getCategoriesDisplayMode(): String {

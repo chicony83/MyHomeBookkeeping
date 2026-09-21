@@ -9,6 +9,4 @@ object ConstantsOfUpdate {
     const val UPDATE_71_TO_72 = "update_program_71_to_72"
     const val UPDATE_72_TO_73 = "update_program_72_to_73"
     const val UPDATE_ADD_SICK_LEAVE_INCOME_CATEGORY = "update_add_sick_leave_income_category"
-    const val UPDATE_69_TO_70_ADD_SUBSCRIPTIONS_ONLINE_SERVICES_CATEGORY =
-        "update_program_69_to_70_add_subscriptions_online_services_category"
 }

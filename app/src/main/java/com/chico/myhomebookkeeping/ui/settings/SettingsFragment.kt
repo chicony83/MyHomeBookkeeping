@@ -75,10 +75,11 @@ class SettingsFragment : Fragment() {
     private var selectedStartFragmentValue = Constants.START_FRAGMENT_FAST_PAYMENTS
     private var selectedAppLanguageTag = Constants.APP_LANGUAGE_SYSTEM
     private var selectedJournalCurrencyDisplayMode = Constants.JOURNAL_CURRENCY_DISPLAY_NAME
+    private var isJournalShowCurrencyEnabled = true
     private var selectedJournalParentCategoryDisplayMode =
         Constants.JOURNAL_PARENT_CATEGORY_DISPLAY_ICON_WITH_LABEL
     private var isJournalDateSeparatorsEnabled = true
-    private var isCategoryUsageCountEnabled = false
+    private var isCategoryUsageCountEnabled = true
     private var selectedCategoriesDisplayMode = Constants.CATEGORIES_DISPLAY_MODE_GRID
     private var isRecentCategoriesPanelEnabled = true
     private var recentCategoriesLimit = Constants.RECENT_CATEGORIES_DEFAULT_LIMIT
@@ -259,6 +260,10 @@ class SettingsFragment : Fragment() {
             journalCurrencyDisplayModeRow.setOnClickListener {
                 showJournalCurrencyDisplayModeDialog()
             }
+            journalShowCurrencyCheckBox.setOnCheckedChangeListener { _, isChecked ->
+                isJournalShowCurrencyEnabled = isChecked
+                if (!isBindingSettings) settingsViewModel.saveJournalShowCurrency(isChecked)
+            }
             journalParentCategoryDisplayModeRow.setOnClickListener {
                 showJournalParentCategoryDisplayModeDialog()
             }
@@ -353,6 +358,7 @@ class SettingsFragment : Fragment() {
             bindToggleRow(frequentCategoriesPanelTitleRow, frequentCategoriesPanelTitleCheckBox)
             bindToggleRow(frequentCategoriesLabelsRow, frequentCategoriesLabelsCheckBox)
             bindToggleRow(journalDateSeparatorsRow, journalDateSeparatorsCheckBox)
+            bindToggleRow(journalShowCurrencyRow, journalShowCurrencyCheckBox)
             checkNewVersionButton.setOnClickListener {
                 checkNewVersion()
             }
@@ -393,6 +399,12 @@ class SettingsFragment : Fragment() {
             journalCurrencyDisplayMode.observe(viewLifecycleOwner) {
                 selectedJournalCurrencyDisplayMode = it
                 binding.journalCurrencyDisplayModeValue.text = journalCurrencyDisplayModeTitle(it)
+            }
+            journalShowCurrency.observe(viewLifecycleOwner) {
+                isJournalShowCurrencyEnabled = it
+                isBindingSettings = true
+                binding.journalShowCurrencyCheckBox.isChecked = it
+                isBindingSettings = false
             }
             journalParentCategoryDisplayMode.observe(viewLifecycleOwner) {
                 selectedJournalParentCategoryDisplayMode = it
@@ -550,6 +562,7 @@ class SettingsFragment : Fragment() {
         binding.appLanguageValue.text = appLanguageTitle(selectedAppLanguageTag)
         binding.journalCurrencyDisplayModeValue.text =
             journalCurrencyDisplayModeTitle(selectedJournalCurrencyDisplayMode)
+        binding.journalShowCurrencyCheckBox.isChecked = isJournalShowCurrencyEnabled
         binding.journalParentCategoryDisplayModeValue.text =
             journalParentCategoryDisplayModeTitle(selectedJournalParentCategoryDisplayMode)
         binding.journalDateSeparatorsCheckBox.isChecked = isJournalDateSeparatorsEnabled

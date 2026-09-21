@@ -28,6 +28,7 @@ class MoneyMovingAdapter(
     private val currencyDisplayMode: String,
     private val parentCategoryDisplayMode: String,
     private val showDateSeparators: Boolean,
+    private val showCurrency: Boolean,
     private val listener: OnItemViewClickListenerLong
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     private val adapterItems = createAdapterItems()
@@ -171,6 +172,7 @@ class MoneyMovingAdapter(
                 dataTime.text = moneyMovement.timeStamp.parseTimeFromMillisShortDate()
                 cashAccountName.text = moneyMovement.cashAccountNameValue
                 currencyName.text = currencyTitle(moneyMovement)
+                currencyName.visibility = if (showCurrency) View.VISIBLE else View.GONE
                 bindCategoryName(moneyMovement)
 
                 if (!moneyMovement.description.isNullOrEmpty()) {

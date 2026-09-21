@@ -7,6 +7,7 @@ object DefaultBelarusianNames {
     )
 
     val parentCategories = mapOf(
+        "Earnings" to "Заробак",
         "Income" to "Даходы",
         "Groceries" to "Прадукты",
         "Cafes and restaurants" to "Кафэ і рэстараны",

@@ -219,6 +219,18 @@ object DatabaseRestoreManager {
                 Constants.JOURNAL_CURRENCY_DISPLAY_NAME
             ).takeIf(::isSupportedJournalCurrencyDisplayMode)
                 ?.let { putString(Constants.JOURNAL_CURRENCY_DISPLAY_MODE, it) }
+            val restoredMode = settings.optString("accountingMode", AccountingMode.FULL.name)
+            putBoolean(
+                Constants.JOURNAL_SHOW_CURRENCY,
+                settings.optBoolean(
+                    "journalShowCurrency",
+                    restoredMode != AccountingMode.SIMPLE.name
+                )
+            )
+            putBoolean(
+                Constants.CATEGORIES_SHOW_USAGE_COUNT,
+                settings.optBoolean("categoriesShowUsageCount", true)
+            )
             putBoolean(
                 Constants.JOURNAL_SHOW_DATE_SEPARATORS,
                 settings.optBoolean("journalShowDateSeparators", true)
