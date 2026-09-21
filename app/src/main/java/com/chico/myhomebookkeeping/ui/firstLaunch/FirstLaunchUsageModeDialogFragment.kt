@@ -24,6 +24,8 @@ class FirstLaunchUsageModeDialogFragment : DialogFragment() {
         val dialog = AlertDialog.Builder(requireContext())
             .setView(content)
             .setPositiveButton(R.string.first_launch_setup_next) { _, _ ->
+                val leaveEmpty =
+                    usageModeRadioGroup.checkedRadioButtonId == R.id.usageModeEmptyRadioButton
                 val accountingMode = when (usageModeRadioGroup.checkedRadioButtonId) {
                     R.id.usageModeSimpleRadioButton -> AccountingMode.SIMPLE
                     else -> AccountingMode.FULL
@@ -31,7 +33,10 @@ class FirstLaunchUsageModeDialogFragment : DialogFragment() {
                 viewModel.beginSetup(accountingMode)
                 parentFragmentManager.setFragmentResult(
                     REQUEST_KEY,
-                    bundleOf(RESULT_START_SETUP to true)
+                    bundleOf(
+                        RESULT_START_SETUP to !leaveEmpty,
+                        RESULT_LEAVE_EMPTY to leaveEmpty
+                    )
                 )
             }
             .create()
@@ -40,7 +45,8 @@ class FirstLaunchUsageModeDialogFragment : DialogFragment() {
             val positiveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
             fun updatePositiveButtonState(checkedId: Int) {
                 positiveButton.isEnabled = checkedId == R.id.usageModeSimpleRadioButton ||
-                    checkedId == R.id.usageModeFullRadioButton
+                    checkedId == R.id.usageModeFullRadioButton ||
+                    checkedId == R.id.usageModeEmptyRadioButton
             }
 
             usageModeRadioGroup.setOnCheckedChangeListener { _, checkedId ->
@@ -55,6 +61,7 @@ class FirstLaunchUsageModeDialogFragment : DialogFragment() {
     companion object {
         const val REQUEST_KEY = "firstLaunchUsageModeRequest"
         const val RESULT_START_SETUP = "startSetup"
+        const val RESULT_LEAVE_EMPTY = "leaveEmpty"
         const val TAG = "firstLaunchUsageModeDialog"
     }
 }

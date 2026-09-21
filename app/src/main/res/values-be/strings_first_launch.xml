@@ -4,8 +4,8 @@
   <string name="first_launch_usage_mode_title">Выберыце спосаб выкарыстання праграмы</string>
   <string name="first_launch_usage_mode_quick">Хуткае вядзенне ўліку</string>
   <string name="first_launch_usage_mode_full">Поўнае вядзенне ўліку</string>
-  <string name="first_launch_usage_mode_empty">Пакінуць праграму чыстай — будзе дададзена пазней</string>
-  <string name="first_launch_clean_install_message">Чыстае ўсталяванне завершана. Каб перанесці даныя з іншага тэлефона, адкрыйце налады і аднавіце базу даных з рэзервовай копіі.</string>
+  <string name="first_launch_usage_mode_empty">Пакінуць праграму пустой</string>
+  <string name="first_launch_clean_install_message">Праграма гатовая. Даныя можна дадаць уручную або аднавіць базу даных з рэзервовай копіі ў наладах.</string>
   <string name="first_launch_currencies_title">Выберыце свае валюты</string>
   <string name="first_launch_currencies_hint">Адзначце валюты, якія хочаце выкарыстоўваць.\nНа наступным кроку вам трэба будзе выбраць валюту па змаўчанні.</string>
   <string name="first_launch_currencies_available_count">Валюты: %1$d</string>

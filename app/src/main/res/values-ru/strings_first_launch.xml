@@ -4,8 +4,8 @@
   <string name="first_launch_usage_mode_title">Выберите способ использования приложения</string>
   <string name="first_launch_usage_mode_quick">Быстрое ведение учёта</string>
   <string name="first_launch_usage_mode_full">Полное ведение учёта</string>
-  <string name="first_launch_usage_mode_empty">Оставить приложение чистым — будет добавлено позже</string>
-  <string name="first_launch_clean_install_message">Чистая установка выполнена. Чтобы перенести данные с другого телефона, откройте настройки и восстановите базу данных из резервной копии.</string>
+  <string name="first_launch_usage_mode_empty">Оставить приложение пустым</string>
+  <string name="first_launch_clean_install_message">Приложение готово. Данные можно добавить вручную или восстановить базу из резервной копии в настройках.</string>
   <string name="first_launch_currencies_title">Выберите валюты</string>
   <string name="first_launch_currencies_hint">Отметьте валюты, которыми будете пользоваться.\nНа следующем шаге нужно будет выбрать валюту по умолчанию.</string>
   <string name="first_launch_currencies_available_count">Валюты - %1$d</string>

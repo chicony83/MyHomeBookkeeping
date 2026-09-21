@@ -10,7 +10,9 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.findNavController
 import com.chico.myhomebookkeeping.MainActivity
@@ -27,16 +29,19 @@ import com.chico.myhomebookkeeping.ui.bottomSheet.EntryIsAddedBottomSheet
 import com.chico.myhomebookkeeping.ui.categories.CategoriesFragment
 import com.chico.myhomebookkeeping.ui.firstLaunch.FirstLaunchStateManager
 import com.chico.myhomebookkeeping.ui.firstLaunch.FirstLaunchUsageModeDialogFragment
+import com.chico.myhomebookkeeping.ui.firstLaunch.FirstLaunchViewModel
 import com.chico.myhomebookkeeping.ui.paymentPackage.moneyMoving.dialogs.SelectMoneyMovingDialog
 import com.chico.myhomebookkeeping.utils.hideKeyboard
 import com.chico.myhomebookkeeping.utils.launchIo
 import com.chico.myhomebookkeeping.utils.launchUi
+import kotlinx.coroutines.launch
 
 class MoneyMovingFragment : Fragment() {
 
     private lateinit var db: MoneyMovementDao
 
     private lateinit var moneyMovingViewModel: MoneyMovingViewModel
+    private val firstLaunchViewModel: FirstLaunchViewModel by viewModels()
     private var _binding: FragmentMoneyMovingBinding? = null
     private val binding get() = _binding!!
     private lateinit var control: NavController
@@ -268,6 +273,11 @@ class MoneyMovingFragment : Fragment() {
         ) { _, bundle ->
             if (bundle.getBoolean(FirstLaunchUsageModeDialogFragment.RESULT_START_SETUP)) {
                 control.navigate(R.id.nav_first_launch_setup_fragment)
+            } else if (bundle.getBoolean(FirstLaunchUsageModeDialogFragment.RESULT_LEAVE_EMPTY)) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    firstLaunchViewModel.completeCleanTransferInstall()
+                    showCleanInstallMessageIfNeeded(view)
+                }
             }
         }
 

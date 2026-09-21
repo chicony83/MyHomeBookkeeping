@@ -158,10 +158,7 @@ class FirstLaunchSetupFragment : Fragment(R.layout.fragment_first_launch_setup) 
 
     fun completeCleanTransferInstall() {
         lifecycleScope.launch {
-            firstLaunchViewModel.installTechnicalIconDictionaries()
-            firstLaunchViewModel.saveStartFragment(Constants.START_FRAGMENT_CATEGORIES)
-            firstLaunchViewModel.setCleanInstallMessagePending()
-            firstLaunchViewModel.setIsFirstLaunchFalse()
+            firstLaunchViewModel.completeCleanTransferInstall()
             finishFirstLaunch(R.id.nav_money_moving)
         }
     }

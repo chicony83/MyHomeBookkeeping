@@ -4,8 +4,8 @@
   <string name="first_launch_usage_mode_title">Choose how you want to use the app</string>
   <string name="first_launch_usage_mode_quick">Quick tracking</string>
   <string name="first_launch_usage_mode_full">Full tracking</string>
-  <string name="first_launch_usage_mode_empty">Leave the app empty — coming later</string>
-  <string name="first_launch_clean_install_message">Clean setup is complete. To move data from another phone, open Settings and restore the database from your backup.</string>
+  <string name="first_launch_usage_mode_empty">Leave the app empty</string>
+  <string name="first_launch_clean_install_message">The app is ready. You can add data manually or restore a database backup in Settings.</string>
   <string name="first_launch_currencies_title">Choose your currencies</string>
   <string name="first_launch_currencies_hint">Select the currencies you will use.\nOn the next step, choose the default currency.</string>
   <string name="first_launch_currencies_available_count">Currencies: %1$d</string>

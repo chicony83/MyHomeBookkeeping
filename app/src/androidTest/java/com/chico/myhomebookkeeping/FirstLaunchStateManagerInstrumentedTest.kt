@@ -1,5 +1,6 @@
 package com.chico.myhomebookkeeping
 
+import android.app.Application
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -9,6 +10,7 @@ import com.chico.myhomebookkeeping.obj.AccountingMode
 import com.chico.myhomebookkeeping.obj.Constants
 import com.chico.myhomebookkeeping.ui.firstLaunch.FirstLaunchState
 import com.chico.myhomebookkeeping.ui.firstLaunch.FirstLaunchStateManager
+import com.chico.myhomebookkeeping.ui.firstLaunch.FirstLaunchViewModel
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -109,6 +111,34 @@ class FirstLaunchStateManagerInstrumentedTest {
 
         assertEquals(AccountingMode.SIMPLE, AccountingMode.get(context))
         assertFalse(FirstLaunchStateManager.isSetupInProgress(context))
+    }
+
+    @Test
+    fun emptySetupCreatesOnlyTechnicalIconDictionaries() = runBlocking {
+        FirstLaunchStateManager.completeLanguageSelection(context)
+        FirstLaunchStateManager.beginSetup(context, AccountingMode.FULL)
+
+        FirstLaunchViewModel(context.applicationContext as Application)
+            .completeCleanTransferInstall()
+
+        val database = dataBase.getDataBase(context)
+        try {
+            assertEquals(0, database.currenciesDao().getCurrenciesCount())
+            assertEquals(0, database.cashAccountDao().getCashAccountsCount())
+            assertEquals(0, database.categoryDao().getCategoriesCount())
+            assertTrue(database.parentCategoriesDao().getAllParentCategoriesSortNameAsc().isEmpty())
+            assertEquals(4, database.iconCategoryDao().getAllIconCategories().size)
+            assertTrue(database.iconResourcesDao().getListIcons().isNotEmpty())
+        } finally {
+            database.close()
+        }
+        assertFalse(FirstLaunchStateManager.isSetupInProgress(context))
+        assertFalse(FirstLaunchStateManager.isUsageModeDialogPending(context))
+        assertTrue(preferences.getBoolean(Constants.CLEAN_INSTALL_MESSAGE_PENDING, false))
+        assertEquals(
+            Constants.START_FRAGMENT_JOURNAL,
+            preferences.getString(Constants.START_FRAGMENT, null)
+        )
     }
 
     @Test

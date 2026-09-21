@@ -200,6 +200,13 @@ class FirstLaunchViewModel(
         setSP.saveToSP(Constants.CLEAN_INSTALL_MESSAGE_PENDING, true)
     }
 
+    suspend fun completeCleanTransferInstall() {
+        installTechnicalIconDictionaries()
+        saveStartFragment(Constants.START_FRAGMENT_JOURNAL)
+        setCleanInstallMessagePending()
+        setIsFirstLaunchFalse()
+    }
+
     fun getStartFragmentDestinationId(): Int {
         return when (sharedPreferences.getString(
             Constants.START_FRAGMENT,

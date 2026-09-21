@@ -67,7 +67,7 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Completed: initialize Quick tracking spending tiles in the agreed 17-category order, then sort them by payment usage count with the initial order as the tie-breaker; keep the add-spending tile last.
 - Completed: keep Subscriptions & Online Services in the starter catalog for both setup modes, creating its normal group and children in Full tracking and only a flat category in Quick tracking; retire the old category-adding update.
 - Later: add a Settings switch between Quick and Full tracking after defining how existing categories should be migrated in both directions.
-- Later: implement the Leave app empty option in the post-install setup dialog.
+- Completed: make Leave app empty finish setup with only technical icon dictionaries, keep currencies, accounts, and categories empty, and offer manual entry or backup restore afterward.
 - Keep built-in currency names as canonical international names; they are intentionally not localized with the surrounding interface.
 - Completed: make Categories, Journal, Reports, and Settings the default quick access panel, replacing Fast Payments with Reports for new installs.
 - Keep first-launch currency search simple and visible; refine spacing only if the setup screen gets crowded.

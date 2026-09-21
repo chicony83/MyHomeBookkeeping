@@ -4,8 +4,8 @@
   <string name="first_launch_usage_mode_title">Wählen Sie aus, wie Sie die App verwenden möchten</string>
   <string name="first_launch_usage_mode_quick">Schnelle Buchführung</string>
   <string name="first_launch_usage_mode_full">Vollständige Buchführung</string>
-  <string name="first_launch_usage_mode_empty">App leer lassen — später verfügbar</string>
-  <string name="first_launch_clean_install_message">Die App wurde ohne vorab angelegte Daten eingerichtet. Um Daten von einem anderen Smartphone zu übernehmen, öffnen Sie die Einstellungen und stellen Sie die Datenbank aus einem Backup wieder her.</string>
+  <string name="first_launch_usage_mode_empty">App leer lassen</string>
+  <string name="first_launch_clean_install_message">Die App ist bereit. Sie können Daten manuell hinzufügen oder in den Einstellungen eine Datenbanksicherung wiederherstellen.</string>
   <string name="first_launch_currencies_title">Währungen auswählen</string>
   <string name="first_launch_currencies_hint">Wählen Sie die Währungen aus, die Sie verwenden möchten.\nIm nächsten Schritt legen Sie die Standardwährung fest.</string>
   <string name="first_launch_currencies_available_count">Währungen: %1$d</string>
