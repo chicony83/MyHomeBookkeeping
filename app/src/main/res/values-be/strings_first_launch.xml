@@ -5,6 +5,9 @@
   <string name="first_launch_usage_mode_quick">Хуткае вядзенне ўліку</string>
   <string name="first_launch_usage_mode_full">Поўнае вядзенне ўліку</string>
   <string name="first_launch_usage_mode_empty">Пакінуць праграму пустой</string>
+  <string name="first_launch_usage_mode_quick_hint">Мінімум налад для простага ўліку</string>
+  <string name="first_launch_usage_mode_full_hint">Больш налад для больш падрабязнага ўліку</string>
+  <string name="first_launch_usage_mode_empty_hint">Дадайце даныя ўручную або аднавіце базу даных з рэзервовай копіі пазней.</string>
   <string name="first_launch_clean_install_message">Праграма гатовая. Даныя можна дадаць уручную або аднавіць базу даных з рэзервовай копіі ў наладах.</string>
   <string name="first_launch_currencies_title">Выберыце свае валюты</string>
   <string name="first_launch_currencies_hint">Адзначце валюты, якія хочаце выкарыстоўваць.\nНа наступным кроку вам трэба будзе выбраць валюту па змаўчанні.</string>

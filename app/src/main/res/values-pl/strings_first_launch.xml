@@ -4,7 +4,10 @@
   <string name="first_launch_usage_mode_title">Wybierz sposób korzystania z aplikacji</string>
   <string name="first_launch_usage_mode_quick">Szybkie prowadzenie ewidencji</string>
   <string name="first_launch_usage_mode_full">Pełne prowadzenie ewidencji</string>
-  <string name="first_launch_usage_mode_empty">Pozostaw aplikację pustą</string>
+  <string name="first_launch_usage_mode_empty">Zacznij od zera</string>
+  <string name="first_launch_usage_mode_quick_hint">Minimum ustawień do prostego prowadzenia ewidencji</string>
+  <string name="first_launch_usage_mode_full_hint">Więcej ustawień do bardziej szczegółowego prowadzenia ewidencji</string>
+  <string name="first_launch_usage_mode_empty_hint">Dodaj dane ręcznie lub przywróć bazę danych z kopii zapasowej później.</string>
   <string name="first_launch_clean_install_message">Aplikacja jest gotowa. Możesz dodać dane ręcznie albo przywrócić bazę danych z kopii zapasowej w Ustawieniach.</string>
   <string name="first_launch_currencies_title">Wybierz swoje waluty</string>
   <string name="first_launch_currencies_hint">Zaznacz waluty, których chcesz używać.\nW następnym kroku wybierzesz walutę domyślną.</string>

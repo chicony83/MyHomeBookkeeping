@@ -5,6 +5,9 @@
   <string name="first_launch_usage_mode_quick">Quick tracking</string>
   <string name="first_launch_usage_mode_full">Full tracking</string>
   <string name="first_launch_usage_mode_empty">Leave the app empty</string>
+  <string name="first_launch_usage_mode_quick_hint">Minimal setup for simple tracking</string>
+  <string name="first_launch_usage_mode_full_hint">More settings for detailed tracking</string>
+  <string name="first_launch_usage_mode_empty_hint">Add your data manually or restore a database backup later.</string>
   <string name="first_launch_clean_install_message">The app is ready. You can add data manually or restore a database backup in Settings.</string>
   <string name="first_launch_currencies_title">Choose your currencies</string>
   <string name="first_launch_currencies_hint">Select the currencies you will use.\nOn the next step, choose the default currency.</string>

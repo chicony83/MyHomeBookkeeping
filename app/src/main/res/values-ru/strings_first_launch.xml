@@ -4,7 +4,10 @@
   <string name="first_launch_usage_mode_title">Выберите способ использования приложения</string>
   <string name="first_launch_usage_mode_quick">Быстрое ведение учёта</string>
   <string name="first_launch_usage_mode_full">Полное ведение учёта</string>
-  <string name="first_launch_usage_mode_empty">Оставить приложение пустым</string>
+  <string name="first_launch_usage_mode_empty">Оставить приложение чистым</string>
+  <string name="first_launch_usage_mode_quick_hint">Минимум настроек для простого ведения учёта</string>
+  <string name="first_launch_usage_mode_full_hint">Больше настроек для более полного ведения учёта</string>
+  <string name="first_launch_usage_mode_empty_hint">Добавьте данные вручную или восстановите базу из резервной копии позже.</string>
   <string name="first_launch_clean_install_message">Приложение готово. Данные можно добавить вручную или восстановить базу из резервной копии в настройках.</string>
   <string name="first_launch_currencies_title">Выберите валюты</string>
   <string name="first_launch_currencies_hint">Отметьте валюты, которыми будете пользоваться.\nНа следующем шаге нужно будет выбрать валюту по умолчанию.</string>

@@ -4,7 +4,10 @@
   <string name="first_launch_usage_mode_title">Wählen Sie aus, wie Sie die App verwenden möchten</string>
   <string name="first_launch_usage_mode_quick">Schnelle Buchführung</string>
   <string name="first_launch_usage_mode_full">Vollständige Buchführung</string>
-  <string name="first_launch_usage_mode_empty">App leer lassen</string>
+  <string name="first_launch_usage_mode_empty">App ohne Einträge lassen</string>
+  <string name="first_launch_usage_mode_quick_hint">Wenige Einstellungen für eine einfache Erfassung</string>
+  <string name="first_launch_usage_mode_full_hint">Mehr Einstellungen für eine detailliertere Erfassung</string>
+  <string name="first_launch_usage_mode_empty_hint">Fügen Sie Ihre Daten später manuell hinzu oder stellen Sie eine Datenbanksicherung wieder her.</string>
   <string name="first_launch_clean_install_message">Die App ist bereit. Sie können Daten manuell hinzufügen oder in den Einstellungen eine Datenbanksicherung wiederherstellen.</string>
   <string name="first_launch_currencies_title">Währungen auswählen</string>
   <string name="first_launch_currencies_hint">Wählen Sie die Währungen aus, die Sie verwenden möchten.\nIm nächsten Schritt legen Sie die Standardwährung fest.</string>

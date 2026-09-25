@@ -6,13 +6,12 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.LiveData
 import androidx.recyclerview.widget.RecyclerView
 import com.chico.myhomebookkeeping.R
 import com.chico.myhomebookkeeping.databinding.FragmentFirstLaunchDefaultCashAccountBinding
 import com.chico.myhomebookkeeping.databinding.RecyclerViewItemSelectCashAccountAsDefaultDialogBinding
 import com.chico.myhomebookkeeping.domain.DefaultCashAccountCatalog
-import com.chico.myhomebookkeeping.enums.icon.names.CashAccountIconNames
+import com.chico.myhomebookkeeping.icons.CashAccountIconCatalog
 import com.chico.myhomebookkeeping.obj.AccountingMode
 import com.chico.myhomebookkeeping.obj.AppLanguage
 import com.chico.myhomebookkeeping.utils.launchIo
@@ -45,13 +44,6 @@ class FirstLaunchDefaultCashAccountFragment : Fragment() {
             defaultCashAccount = it
         }
         binding.defaultCashAccountHolder.adapter = adapter
-
-        viewModel.cardCashAccountItem.observe(viewLifecycleOwner) {
-            updateCashAccounts()
-        }
-        viewModel.cashCashAccountItem.observe(viewLifecycleOwner) {
-            updateCashAccounts()
-        }
     }
 
     fun submitStep() {
@@ -70,7 +62,6 @@ class FirstLaunchDefaultCashAccountFragment : Fragment() {
         super.onStart()
         launchIo {
             viewModel.installTechnicalIconDictionaries()
-            viewModel.updateValuesNow()
         }
     }
 
@@ -83,7 +74,7 @@ class FirstLaunchDefaultCashAccountFragment : Fragment() {
         val languageTag = AppLanguage.getSelectedTag(requireContext())
         return DefaultCashAccountCatalog.accounts.map { account ->
             getDefaultCashAccount(
-                icon = iconResourceFor(account.iconName),
+                icon = CashAccountIconCatalog.drawable(account.iconName),
                 account = account,
                 languageTag = languageTag
             )
@@ -91,12 +82,12 @@ class FirstLaunchDefaultCashAccountFragment : Fragment() {
     }
 
     private fun getDefaultCashAccount(
-        icon: LiveData<Int>,
+        icon: Int,
         account: DefaultCashAccountCatalog.Account,
         languageTag: String
     ): FirstLaunchSetupItem {
         return FirstLaunchSetupItem(
-            img = icon.value ?: R.drawable.no_image,
+            img = icon,
             name = account.displayName(languageTag),
             canonicalName = account.canonicalName,
             nameRu = account.nameRu,
@@ -107,23 +98,6 @@ class FirstLaunchDefaultCashAccountFragment : Fragment() {
         )
     }
 
-    private fun updateCashAccounts() {
-        val cashAccounts = getDefaultCashAccounts()
-        viewModel.saveSelectedCashAccounts(cashAccounts)
-        val selectedName = defaultCashAccount?.canonicalName
-        defaultCashAccount = cashAccounts.firstOrNull { it.canonicalName == selectedName }
-            ?: cashAccounts.first()
-        adapter.updateCashAccounts(cashAccounts, defaultCashAccount?.canonicalName)
-    }
-
-    private fun iconResourceFor(iconName: CashAccountIconNames): LiveData<Int> {
-        return when (iconName) {
-            CashAccountIconNames.Card -> viewModel.cardCashAccountItem
-            CashAccountIconNames.Cash -> viewModel.cashCashAccountItem
-            CashAccountIconNames.CardOff -> viewModel.cardCashAccountItem
-        }
-    }
-
     private class SelectDefaultCashAccountAdapter(
         cashAccounts: List<FirstLaunchSetupItem>,
         selectedCashAccountName: String?,
@@ -131,15 +105,6 @@ class FirstLaunchDefaultCashAccountFragment : Fragment() {
     ) : RecyclerView.Adapter<SelectDefaultCashAccountAdapter.ViewHolder>() {
         private var cashAccounts: List<FirstLaunchSetupItem> = cashAccounts
         private var selectedCashAccountName = selectedCashAccountName
-
-        fun updateCashAccounts(
-            cashAccounts: List<FirstLaunchSetupItem>,
-            selectedCashAccountName: String?
-        ) {
-            this.cashAccounts = cashAccounts
-            this.selectedCashAccountName = selectedCashAccountName
-            notifyDataSetChanged()
-        }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
             val binding = RecyclerViewItemSelectCashAccountAsDefaultDialogBinding.inflate(

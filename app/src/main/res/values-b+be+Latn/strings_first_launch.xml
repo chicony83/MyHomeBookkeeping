@@ -5,6 +5,9 @@
   <string name="first_launch_usage_mode_quick">Chutkaje viadziennie ŭliku</string>
   <string name="first_launch_usage_mode_full">Poŭnaje viadziennie ŭliku</string>
   <string name="first_launch_usage_mode_empty">Pakinuć prahramu pustoj</string>
+  <string name="first_launch_usage_mode_quick_hint">Minimum naład dla prostaha ŭliku</string>
+  <string name="first_launch_usage_mode_full_hint">Bolš naład dla bolš padrabiaznaha ŭliku</string>
+  <string name="first_launch_usage_mode_empty_hint">Dadajcie danyja ŭručnuju abo adnavicie bazu danych z reziervovaj kopii pazniej.</string>
   <string name="first_launch_clean_install_message">Prahrama hatovaja. Danyja možna dadać uručnuju abo adnavić bazu danych z reziervovaj kopii ŭ naładach.</string>
   <string name="first_launch_currencies_title">Vybierycie svaje valuty</string>
   <string name="first_launch_currencies_hint">Adznačcie valuty, jakija chočacie vykarystoŭvać.\nNa nastupnym kroku vam treba budzie vybrać valutu pa zmaŭčanni.</string>

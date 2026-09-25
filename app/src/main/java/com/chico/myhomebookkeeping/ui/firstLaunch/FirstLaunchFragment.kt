@@ -6,12 +6,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
-import android.widget.ImageView
 import android.widget.Button
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavController
 import androidx.navigation.findNavController
@@ -21,6 +19,7 @@ import com.chico.myhomebookkeeping.databinding.FragmentFirstLaunchBinding
 import com.chico.myhomebookkeeping.databinding.RecyclerViewItemSelectCashAccountAsDefaultDialogBinding
 import com.chico.myhomebookkeeping.domain.DefaultCashAccountCatalog
 import com.chico.myhomebookkeeping.enums.icon.names.CashAccountIconNames
+import com.chico.myhomebookkeeping.icons.CashAccountIconCatalog
 import com.chico.myhomebookkeeping.helpers.NavControlHelper
 import com.chico.myhomebookkeeping.obj.AppLanguage
 import com.chico.myhomebookkeeping.utils.hideKeyboard
@@ -42,23 +41,14 @@ class FirstLaunchFragment : Fragment() {
         _binding = FragmentFirstLaunchBinding.inflate(inflater, container, false)
         firstLaunchViewModel = ViewModelProvider(parentFragment ?: this).get(FirstLaunchViewModel::class.java)
 //        noImage = firstLaunchViewModel.getNoImageImage()!!
-        with(firstLaunchViewModel) {
-            cardCashAccountItem.observe(viewLifecycleOwner) {
-                setImageResourceOnIcon(binding.cardCashAccountIcon, cardCashAccountItem)
-            }
-            cashCashAccountItem.observe(viewLifecycleOwner) {
-                setImageResourceOnIcon(binding.cashCashAccountIcon, cashCashAccountItem)
-            }
-        }
+        binding.cardCashAccountIcon.setImageResource(
+            CashAccountIconCatalog.drawable(CashAccountIconNames.Card)
+        )
+        binding.cashCashAccountIcon.setImageResource(
+            CashAccountIconCatalog.drawable(CashAccountIconNames.Cash)
+        )
 
         return binding.root
-    }
-
-    private fun setImageResourceOnIcon(
-        imageView: ImageView,
-        item: LiveData<Int>
-    ) {
-        imageView.setImageResource(item.value ?: R.drawable.no_image)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -165,12 +155,10 @@ class FirstLaunchFragment : Fragment() {
         launchIo {
             if (parentFragment is FirstLaunchSetupFragment) {
                 firstLaunchViewModel.installTechnicalIconDictionaries()
-                firstLaunchViewModel.updateValuesNow()
             } else {
                 with(firstLaunchViewModel) {
                     addIconCategories()
                     addIconsResources()
-                    updateValues()
                 }
             }
         }
@@ -191,12 +179,12 @@ class FirstLaunchFragment : Fragment() {
         return DefaultCashAccountCatalog.accounts.mapNotNull { account ->
             val item = when (account.iconName) {
                 CashAccountIconNames.Cash -> getItem(
-                    firstLaunchViewModel.cashCashAccountItem,
+                    CashAccountIconCatalog.drawable(account.iconName),
                     binding.addCashAccountsCashCheckBox
                 )
                 CashAccountIconNames.Card,
                 CashAccountIconNames.CardOff -> getItem(
-                    firstLaunchViewModel.cardCashAccountItem,
+                    CashAccountIconCatalog.drawable(account.iconName),
                     binding.addCashAccountsCardCheckBox
                 )
             }
@@ -215,16 +203,22 @@ class FirstLaunchFragment : Fragment() {
     }
 
     private fun getListCashAccounts() = listOf<SelectedItemOfImageAndCheckBox>(
-        getItem(firstLaunchViewModel.cardCashAccountItem, binding.addCashAccountsCardCheckBox),
-        getItem(firstLaunchViewModel.cashCashAccountItem, binding.addCashAccountsCashCheckBox)
+        getItem(
+            CashAccountIconCatalog.drawable(CashAccountIconNames.Card),
+            binding.addCashAccountsCardCheckBox
+        ),
+        getItem(
+            CashAccountIconCatalog.drawable(CashAccountIconNames.Cash),
+            binding.addCashAccountsCashCheckBox
+        )
     )
 
     private fun getItem(
-        item: LiveData<Int>,
+        icon: Int,
         checkBox: CheckBox
     ): SelectedItemOfImageAndCheckBox {
         return SelectedItemOfImageAndCheckBox(
-            item.value ?: R.drawable.no_image,
+            icon,
             checkBox
         )
     }

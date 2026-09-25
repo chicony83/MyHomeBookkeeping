@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.app.Dialog
 import android.os.Bundle
 import android.widget.RadioGroup
+import android.widget.TextView
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
@@ -21,6 +22,7 @@ class FirstLaunchUsageModeDialogFragment : DialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val content = layoutInflater.inflate(R.layout.dialog_first_launch_usage_mode, null)
         val usageModeRadioGroup = content.findViewById<RadioGroup>(R.id.usageModeRadioGroup)
+        val usageModeHint = content.findViewById<TextView>(R.id.usageModeHint)
         val dialog = AlertDialog.Builder(requireContext())
             .setView(content)
             .setPositiveButton(R.string.first_launch_setup_next) { _, _ ->
@@ -48,11 +50,23 @@ class FirstLaunchUsageModeDialogFragment : DialogFragment() {
                     checkedId == R.id.usageModeFullRadioButton ||
                     checkedId == R.id.usageModeEmptyRadioButton
             }
+            fun updateHint(checkedId: Int) {
+                usageModeHint.setText(
+                    when (checkedId) {
+                        R.id.usageModeSimpleRadioButton -> R.string.first_launch_usage_mode_quick_hint
+                        R.id.usageModeFullRadioButton -> R.string.first_launch_usage_mode_full_hint
+                        R.id.usageModeEmptyRadioButton -> R.string.first_launch_usage_mode_empty_hint
+                        else -> R.string.first_launch_usage_mode_quick_hint
+                    }
+                )
+            }
 
             usageModeRadioGroup.setOnCheckedChangeListener { _, checkedId ->
                 updatePositiveButtonState(checkedId)
+                updateHint(checkedId)
             }
             updatePositiveButtonState(usageModeRadioGroup.checkedRadioButtonId)
+            updateHint(usageModeRadioGroup.checkedRadioButtonId)
         }
 
         return dialog

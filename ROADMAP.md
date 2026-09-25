@@ -62,6 +62,8 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Completed: make Quick tracking turn every built-in parent category into a flat category with no parent, skip category selection, and reuse category tiles without parent headers.
 - Completed: keep Quick tracking categories flat in category editing and report filters, and hide hierarchy-only category settings while leaving the Full tracking flow unchanged.
 - Completed: preselect Quick tracking in the setup-mode dialog without saving the choice until confirmation.
+- Completed: show a short localized description below the three setup modes and update it when the choice changes.
+- Completed: resolve built-in Card and Cash icons synchronously during setup so accounts cannot be saved before their icons load.
 - Completed: use separate Quick/Full defaults for Journal currency visibility and show category usage counts by default while respecting saved user choices.
 - Completed: rename the built-in income group to Earnings / Заработок for new installs only, with the Quick tracking earnings tile pinned first and an unlabeled add-income tile second.
 - Completed: initialize Quick tracking spending tiles in the agreed 17-category order, then sort them by payment usage count with the initial order as the tie-breaker; keep the add-spending tile last.
