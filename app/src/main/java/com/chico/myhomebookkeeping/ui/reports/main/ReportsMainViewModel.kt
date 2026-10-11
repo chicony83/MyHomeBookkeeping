@@ -249,7 +249,10 @@ class ReportsMainViewModel(
 //            val listMoneyMovingForReports: Deferred<List<FullMoneyMoving>?> =
 //                async(Dispatchers.IO) { getListOfFullMoneyMovements(query) }
             val movements = listFullMoneyMoving.await().orEmpty()
-            val items = ConvToList.moneyMovementListToReportCategoryItems(movements)
+            val items = ConvToList.moneyMovementListToReportCategoryItems(
+                movements,
+                app.getString(com.chico.myhomebookkeeping.R.string.text_on_button_no_parent_category)
+            )
             updateSummary(movements, items)
             _reportCategoryItems.postValue(items)
             _isEmpty.postValue(items.isEmpty())

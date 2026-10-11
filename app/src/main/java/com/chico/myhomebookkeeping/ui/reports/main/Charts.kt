@@ -31,12 +31,22 @@ class Charts {
     ) {
         val pieEntries: ArrayList<PieEntry> = ArrayList()
         val label = context.getString(R.string.chart_label_report)
-        val visibleItems = items.withIndex().filter { it.value.percentage >= MIN_VISIBLE_PERCENT }
-        val smallItems = items.withIndex().filter { it.value.percentage < MIN_VISIBLE_PERCENT }
+        val indexedItems = items.withIndex().toList()
+        val incomeItems = indexedItems.filter { it.value.isIncome }
+        val expenseItems = indexedItems.filterNot { it.value.isIncome }
+        val visibleIncomeItems = incomeItems
+            .filter { it.value.percentage >= MIN_VISIBLE_PERCENT }
+            .sortedByDescending { it.value.amount }
+        val smallIncomeItems = incomeItems.filter { it.value.percentage < MIN_VISIBLE_PERCENT }
+        val visibleExpenseItems = expenseItems
+            .filter { it.value.percentage >= MIN_VISIBLE_PERCENT }
+            .sortedBy { it.value.amount }
+        val smallExpenseItems = expenseItems.filter { it.value.percentage < MIN_VISIBLE_PERCENT }
 
-        // Keep the donut readable: tiny categories are grouped in the chart,
-        // while the breakdown list still shows every category separately.
-        for ((index, item) in visibleItems) {
+        // Both flows share the top origin. Income runs clockwise in descending order;
+        // expense entries are appended in ascending order so they read as descending
+        // when followed counter-clockwise from the same origin.
+        for ((index, item) in visibleIncomeItems) {
             pieEntries.add(
                 PieEntry(
                     item.amount.toFloat(),
@@ -45,21 +55,32 @@ class Charts {
                 )
             )
         }
-        if (smallItems.isNotEmpty()) {
+        addGroupedSmallSlice(
+            pieEntries,
+            smallIncomeItems
+        )
+        addGroupedSmallSlice(
+            pieEntries,
+            smallExpenseItems
+        )
+        for ((index, item) in visibleExpenseItems) {
             pieEntries.add(
                 PieEntry(
-                    smallItems.sumOf { it.value.amount }.toFloat(),
-                    "",
-                    DonutSliceTarget(smallItems.map { it.index }, showLabel = false)
+                    item.amount.toFloat(),
+                    item.displayName,
+                    DonutSliceTarget(listOf(index), showLabel = true)
                 )
             )
         }
 
         val pieDataSet = PieDataSet(pieEntries, label)
         pieDataSet.valueTextSize = 10f
-        val colors = visibleItems.map { it.value.color } + listOfNotNull(
-            ContextCompat.getColor(context, R.color.categoryDivider).takeIf { smallItems.isNotEmpty() }
-        )
+        val colors = buildList {
+            addAll(visibleIncomeItems.map { it.value.color })
+            if (smallIncomeItems.isNotEmpty()) add(INCOME_OTHER_COLOR)
+            if (smallExpenseItems.isNotEmpty()) add(EXPENSE_OTHER_COLOR)
+            addAll(visibleExpenseItems.map { it.value.color })
+        }
         pieDataSet.colors = colors
         pieDataSet.setValueTextColors(colors.map { readableTextColor(it) })
         pieDataSet.sliceSpace = 2f
@@ -75,6 +96,8 @@ class Charts {
         chartView.setTransparentCircleAlpha(0)
         chartView.setDrawEntryLabels(false)
         chartView.setUsePercentValues(true)
+        chartView.rotationAngle = TOP_START_ANGLE
+        chartView.isRotationEnabled = false
         chartView.centerText = createCenterText(context, centerAmountText, centerLabelText)
         chartView.setCenterTextSize(if (centerAmountText.length > 14) 19f else 20f)
         chartView.setOnChartValueSelectedListener(object : OnChartValueSelectedListener {
@@ -144,6 +167,23 @@ class Charts {
         val showLabel: Boolean
     )
 
+    private fun addGroupedSmallSlice(
+        entries: MutableList<PieEntry>,
+        items: List<IndexedValue<ReportCategoryItem>>
+    ) {
+        if (items.isEmpty()) return
+        entries.add(
+            PieEntry(
+                items.sumOf { it.value.amount }.toFloat(),
+                "",
+                DonutSliceTarget(
+                    breakdownIndices = items.map { it.index },
+                    showLabel = false
+                )
+            )
+        )
+    }
+
     private fun readableTextColor(backgroundColor: Int): Int {
         val red = Color.red(backgroundColor)
         val green = Color.green(backgroundColor)
@@ -154,5 +194,8 @@ class Charts {
 
     companion object {
         private const val MIN_VISIBLE_PERCENT = 4f
+        private const val TOP_START_ANGLE = 270f
+        private val INCOME_OTHER_COLOR = 0xFF8CEB94.toInt()
+        private val EXPENSE_OTHER_COLOR = 0xFFFFA0A0.toInt()
     }
 }

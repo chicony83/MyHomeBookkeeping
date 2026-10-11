@@ -38,7 +38,8 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Completed: add a two-level donut center with localized total-spending/total-income labels.
 - Completed: refine donut slice labels so amount and percent never visually merge on device.
 - Completed: continue typography and spacing polish from the current reports baseline.
-- Completed: group tiny donut slices into a neutral unlabeled sector, scroll tapped slices to their breakdown rows, highlight the selected rows, and provide a fading return-to-chart button.
+- Completed: aggregate report sectors by parent category and flow type, draw income and expense as green and red paths that diverge from a shared top origin, and group tiny sectors separately for each flow.
+- Completed: scroll tapped donut sectors to their breakdown rows, highlight the selected rows, and provide a fading return-to-chart button.
 - Completed: remove the unused report menu fragment so Reports navigation goes directly to the active report screen.
 - Completed: add the reusable time-period picker to Reports with local-day boundaries, dynamic presets, and an independently stored period mode.
 - Later: add multi-currency report handling instead of assuming a single displayed currency.

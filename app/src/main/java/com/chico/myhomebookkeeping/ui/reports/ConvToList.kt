@@ -11,6 +11,7 @@ import com.chico.myhomebookkeeping.data.reports.ReportsCurrenciesItem
 import com.chico.myhomebookkeeping.helpers.displayName
 import com.chico.myhomebookkeeping.obj.Constants
 import com.chico.myhomebookkeeping.ui.reports.main.ReportCategoryItem
+import kotlin.math.roundToInt
 
 object ConvToList {
 
@@ -43,45 +44,62 @@ object ConvToList {
             .mapValues { it.value.sumOf { it.amount } }
     }
 
-    fun moneyMovementListToReportCategoryItems(list: List<FullMoneyMoving>): List<ReportCategoryItem> {
-        val groupedByCategory = list
+    fun moneyMovementListToReportCategoryItems(
+        list: List<FullMoneyMoving>,
+        noParentCategoryName: String
+    ): List<ReportCategoryItem> {
+        val groupedByParentAndFlow = list
             .filter { it.categoryIdValue != null && it.categoryNameValue != null }
-            .groupBy { it.categoryIdValue ?: 0 }
+            .groupBy {
+                ReportParentFlowKey(
+                    parentName = it.parentCategoryNameValue,
+                    isIncome = it.isIncome
+                )
+            }
 
-        val totalAmount = groupedByCategory.values.sumOf { categoryItems ->
+        val totalAmount = groupedByParentAndFlow.values.sumOf { categoryItems ->
             categoryItems.sumOf { it.amount }
         }
 
         if (totalAmount <= 0.0) return emptyList()
 
-        return groupedByCategory.map { (categoryId, categoryItems) ->
+        return groupedByParentAndFlow.map { (key, categoryItems) ->
             val amount = categoryItems.sumOf { it.amount }
+            val percentage = amount / totalAmount * 100
+            val firstItem = categoryItems.first()
             ReportCategoryItem(
-                categoryId = categoryId,
-                displayName = categoryItems.first().categoryDisplayName.orEmpty(),
-                iconKey = categoryItems.first().categoryIconKeyValue
-                    ?: categoryItems.first().parentCategoryIconKeyValue,
+                categoryId = stableReportGroupId(key),
+                displayName = key.parentName ?: noParentCategoryName,
+                iconKey = firstItem.parentCategoryIconKeyValue
+                    ?: firstItem.categoryIconKeyValue,
+                isIncome = key.isIncome,
                 amount = amount,
-                percentage = amount / totalAmount * 100,
-                color = stableCategoryColor(categoryId)
+                percentage = percentage,
+                color = reportFlowColor(key.isIncome, percentage)
             )
         }.sortedByDescending { it.amount }
     }
 
-    private fun stableCategoryColor(categoryId: Int): Int {
-        val palette = listOf(
-            0xFF176B73.toInt(),
-            0xFFB64A42.toInt(),
-            0xFF5B7CFA.toInt(),
-            0xFF7C5C2E.toInt(),
-            0xFF348A59.toInt(),
-            0xFFC56A2D.toInt(),
-            0xFF7B5EA7.toInt(),
-            0xFF4F7D8A.toInt(),
-            0xFFD69A2D.toInt(),
-            0xFF8C5A5A.toInt()
-        )
-        return palette[Math.floorMod(categoryId, palette.size)]
+    private fun stableReportGroupId(key: ReportParentFlowKey): Int {
+        return 31 * (key.parentName?.hashCode() ?: WITHOUT_PARENT_REPORT_CATEGORY_ID) +
+            key.isIncome.hashCode()
+    }
+
+    private fun reportFlowColor(isIncome: Boolean, percentage: Double): Int {
+        val lightColor = if (isIncome) INCOME_LIGHT_COLOR else EXPENSE_LIGHT_COLOR
+        val darkColor = if (isIncome) INCOME_DARK_COLOR else EXPENSE_DARK_COLOR
+        val strength = (percentage / FULL_SATURATION_PERCENT)
+            .coerceIn(MIN_COLOR_STRENGTH, 1.0)
+        return interpolateColor(lightColor, darkColor, strength)
+    }
+
+    private fun interpolateColor(from: Int, to: Int, fraction: Double): Int {
+        fun channel(color: Int, shift: Int): Int = color shr shift and 0xFF
+        fun mix(shift: Int): Int = (
+            channel(from, shift) +
+                (channel(to, shift) - channel(from, shift)) * fraction
+            ).roundToInt()
+        return (0xFF shl 24) or (mix(16) shl 16) or (mix(8) shl 8) or mix(0)
     }
 
     fun categoriesListToSelectedCategoriesSet(categoriesList: List<Categories>): Set<Int> {
@@ -158,4 +176,15 @@ object ConvToList {
         filter { !it.isIncome }.mapNotNull { it.categoriesId }.toSet()
 
     private const val WITHOUT_PARENT_REPORT_CATEGORY_ID = Int.MIN_VALUE
+    private const val FULL_SATURATION_PERCENT = 25.0
+    private const val MIN_COLOR_STRENGTH = 0.12
+    private val INCOME_LIGHT_COLOR = 0xFF8CEB94.toInt()
+    private val INCOME_DARK_COLOR = 0xFF087523.toInt()
+    private val EXPENSE_LIGHT_COLOR = 0xFFFFA0A0.toInt()
+    private val EXPENSE_DARK_COLOR = 0xFFB11226.toInt()
+
+    private data class ReportParentFlowKey(
+        val parentName: String?,
+        val isIncome: Boolean
+    )
 }

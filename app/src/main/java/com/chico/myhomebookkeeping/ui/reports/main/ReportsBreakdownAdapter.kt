@@ -40,7 +40,10 @@ class ReportsBreakdownAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: ReportCategoryItem, position: Int) {
             with(binding) {
-                categoryNameTextView.text = item.displayName
+                val flowName = root.context.getString(
+                    if (item.isIncome) R.string.report_title_income else R.string.report_title_spending
+                )
+                categoryNameTextView.text = "${item.displayName} · $flowName"
                 amountTextView.text = formatAmount(item.amount, currencyShortName)
                 percentTextView.text = formatPercent(item.percentage)
                 root.setBackgroundColor(
