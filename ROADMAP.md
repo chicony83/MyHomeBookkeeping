@@ -40,6 +40,7 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Completed: continue typography and spacing polish from the current reports baseline.
 - Completed: aggregate report sectors by parent category and flow type, draw income and expense as green and red paths that diverge from a shared top origin, and group tiny sectors separately for each flow.
 - Completed: animate the report donut from the shared top origin in both directions at once, with income revealing clockwise and expenses counter-clockwise.
+- Completed: show separate localized income and expense totals in the donut center, while hiding the absent flow when a report contains only one type.
 - Completed: scroll tapped donut sectors to their breakdown rows, highlight the selected rows, and provide a fading return-to-chart button.
 - Completed: remove the unused report menu fragment so Reports navigation goes directly to the active report screen.
 - Completed: add the reusable time-period picker to Reports with local-day boundaries, dynamic presets, and an independently stored period mode.

@@ -28,7 +28,6 @@ class ReportsMainFragment : Fragment() {
     private lateinit var navControlHelper: NavControlHelper
     private var lastReportItems: List<ReportCategoryItem> = emptyList()
     private var currentCurrencyShortName: String? = null
-    private var currentDonutCenterLabel: String = ""
     private var highlightedBreakdownPositions: Set<Int> = emptySet()
 
     override fun onCreateView(
@@ -45,10 +44,6 @@ class ReportsMainFragment : Fragment() {
         with(reportsMainViewModel) {
             buttonTextOfTimePeriod.observe(viewLifecycleOwner, {
                 binding.periodFilterTextView.text = it
-            })
-            donutCenterLabel.observe(viewLifecycleOwner, {
-                currentDonutCenterLabel = it
-                updateDonutChart()
             })
             totalAmountText.observe(viewLifecycleOwner, {
                 binding.totalAmountTextView.text = it
@@ -133,8 +128,7 @@ class ReportsMainFragment : Fragment() {
             requireContext(),
             chartView = pieChartView,
             items = lastReportItems,
-            centerAmountText = binding.totalAmountTextView.text.toString(),
-            centerLabelText = currentDonutCenterLabel,
+            currencyShortName = currentCurrencyShortName,
             onSliceSelected = ::scrollToBreakdownItems
         )
     }

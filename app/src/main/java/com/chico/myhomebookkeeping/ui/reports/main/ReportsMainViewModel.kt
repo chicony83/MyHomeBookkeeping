@@ -82,10 +82,6 @@ class ReportsMainViewModel(
     val reportTitle: LiveData<String>
         get() = _reportTitle
 
-    private val _donutCenterLabel = MutableLiveData<String>()
-    val donutCenterLabel: LiveData<String>
-        get() = _donutCenterLabel
-
     private val _periodText = MutableLiveData<String>()
     val periodText: LiveData<String>
         get() = _periodText
@@ -154,7 +150,6 @@ class ReportsMainViewModel(
 
     private fun setReportTexts() {
         _reportTitle.postValue(app.getString(com.chico.myhomebookkeeping.R.string.report_menu_title))
-        _donutCenterLabel.postValue(app.getString(com.chico.myhomebookkeeping.R.string.report_total))
     }
 
     private fun getLists(): Boolean {

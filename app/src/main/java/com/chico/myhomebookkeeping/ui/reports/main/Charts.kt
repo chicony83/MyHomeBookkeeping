@@ -31,8 +31,7 @@ class Charts {
         context: Context,
         chartView: PieChart,
         items: List<ReportCategoryItem>,
-        centerAmountText: String,
-        centerLabelText: String,
+        currencyShortName: String?,
         onSliceSelected: (List<Int>) -> Unit
     ) {
         val label = context.getString(R.string.chart_label_report)
@@ -74,8 +73,9 @@ class Charts {
         chartView.setUsePercentValues(true)
         chartView.rotationAngle = TOP_START_ANGLE
         chartView.isRotationEnabled = false
-        chartView.centerText = createCenterText(context, centerAmountText, centerLabelText)
-        chartView.setCenterTextSize(if (centerAmountText.length > 14) 19f else 20f)
+        val centerContent = createCenterContent(context, items, currencyShortName)
+        chartView.centerText = centerContent.text
+        chartView.setCenterTextSize(centerContent.textSize)
         chartView.setOnChartValueSelectedListener(object : OnChartValueSelectedListener {
             override fun onValueSelected(e: Entry?, h: Highlight?) {
                 val target = (e as? PieEntry)?.data as? DonutSliceTarget ?: return
@@ -88,39 +88,76 @@ class Charts {
         startBidirectionalAnimation(chartView, slices, label)
     }
 
-    private fun createCenterText(
+    private fun createCenterContent(
         context: Context,
-        centerAmountText: String,
-        centerLabelText: String
-    ): SpannableString {
-        val centerText = "$centerAmountText\n$centerLabelText"
+        items: List<ReportCategoryItem>,
+        currencyShortName: String?
+    ): DonutCenterContent {
+        val flows = buildList {
+            val incomeAmount = items.filter { it.isIncome }.sumOf { it.amount }
+            val spendingAmount = items.filterNot { it.isIncome }.sumOf { it.amount }
+            if (incomeAmount > 0.0) {
+                add(
+                    DonutCenterFlow(
+                        label = context.getString(R.string.report_title_income),
+                        amount = formatAmount(incomeAmount, currencyShortName),
+                        labelColor = ContextCompat.getColor(context, R.color.incomeTextColor)
+                    )
+                )
+            }
+            if (spendingAmount > 0.0) {
+                add(
+                    DonutCenterFlow(
+                        label = context.getString(R.string.report_title_spending),
+                        amount = formatAmount(spendingAmount, currencyShortName),
+                        labelColor = ContextCompat.getColor(context, R.color.spendingTextColor)
+                    )
+                )
+            }
+        }
+        val centerText = flows.joinToString("\n") { "${it.label}\n${it.amount}" }
         val spannable = SpannableString(centerText)
-        val labelStart = centerAmountText.length + 1
-        spannable.setSpan(
-            RelativeSizeSpan(1f),
-            0,
-            centerAmountText.length,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        )
-        spannable.setSpan(
-            RelativeSizeSpan(0.52f),
-            labelStart,
-            centerText.length,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        )
-        spannable.setSpan(
-            ForegroundColorSpan(ContextCompat.getColor(context, R.color.text_color)),
-            0,
-            centerAmountText.length,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        )
-        spannable.setSpan(
-            ForegroundColorSpan(ContextCompat.getColor(context, R.color.text_second_color)),
-            labelStart,
-            centerText.length,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        )
-        return spannable
+        var offset = 0
+        flows.forEachIndexed { index, flow ->
+            val labelStart = offset
+            val labelEnd = labelStart + flow.label.length
+            val amountStart = labelEnd + 1
+            val amountEnd = amountStart + flow.amount.length
+            spannable.setSpan(
+                RelativeSizeSpan(CENTER_LABEL_RELATIVE_SIZE),
+                labelStart,
+                labelEnd,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            spannable.setSpan(
+                ForegroundColorSpan(flow.labelColor),
+                labelStart,
+                labelEnd,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            spannable.setSpan(
+                ForegroundColorSpan(ContextCompat.getColor(context, R.color.text_color)),
+                amountStart,
+                amountEnd,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            offset = amountEnd + if (index < flows.lastIndex) 1 else 0
+        }
+        val longestAmount = flows.maxOfOrNull { it.amount.length } ?: 0
+        val textSize = when {
+            flows.size > 1 && longestAmount > LONG_CENTER_AMOUNT_LENGTH -> 16f
+            flows.size > 1 -> 17f
+            longestAmount > LONG_CENTER_AMOUNT_LENGTH -> 19f
+            else -> 20f
+        }
+        return DonutCenterContent(spannable, textSize)
+    }
+
+    private fun formatAmount(amount: Double, currencyShortName: String?): String {
+        val formatter = DecimalFormat("#,##0.00", DecimalFormatSymbols(Locale.getDefault()))
+        val formattedAmount = formatter.format(amount)
+        return if (currencyShortName.isNullOrBlank()) formattedAmount
+        else "$formattedAmount $currencyShortName"
     }
 
     private class SmallSliceValueFormatter : ValueFormatter() {
@@ -137,6 +174,17 @@ class Charts {
     private data class DonutSliceTarget(
         val breakdownIndices: List<Int>,
         val showLabel: Boolean
+    )
+
+    private data class DonutCenterFlow(
+        val label: String,
+        val amount: String,
+        val labelColor: Int
+    )
+
+    private data class DonutCenterContent(
+        val text: SpannableString,
+        val textSize: Float
     )
 
     private data class DonutSlice(
@@ -299,6 +347,8 @@ class Charts {
         private const val MIN_VISIBLE_PERCENT = 4f
         private const val TOP_START_ANGLE = 270f
         private const val DONUT_ANIMATION_DURATION_MS = 1000L
+        private const val CENTER_LABEL_RELATIVE_SIZE = 0.62f
+        private const val LONG_CENTER_AMOUNT_LENGTH = 14
         private val INCOME_OTHER_COLOR = 0xFF8CEB94.toInt()
         private val EXPENSE_OTHER_COLOR = 0xFFFFA0A0.toInt()
     }
