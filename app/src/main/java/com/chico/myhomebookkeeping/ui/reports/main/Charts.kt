@@ -1,11 +1,15 @@
 package com.chico.myhomebookkeeping.ui.reports.main
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Color
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
+import android.view.animation.AccelerateDecelerateInterpolator
 import com.chico.myhomebookkeeping.R
 import androidx.core.content.ContextCompat
 import com.github.mikephil.charting.data.Entry
@@ -21,6 +25,8 @@ import java.text.DecimalFormatSymbols
 import java.util.Locale
 
 class Charts {
+    private var donutAnimator: ValueAnimator? = null
+
     fun showDonutChart(
         context: Context,
         chartView: PieChart,
@@ -29,7 +35,6 @@ class Charts {
         centerLabelText: String,
         onSliceSelected: (List<Int>) -> Unit
     ) {
-        val pieEntries: ArrayList<PieEntry> = ArrayList()
         val label = context.getString(R.string.chart_label_report)
         val indexedItems = items.withIndex().toList()
         val incomeItems = indexedItems.filter { it.value.isIncome }
@@ -46,45 +51,16 @@ class Charts {
         // Both flows share the top origin. Income runs clockwise in descending order;
         // expense entries are appended in ascending order so they read as descending
         // when followed counter-clockwise from the same origin.
-        for ((index, item) in visibleIncomeItems) {
-            pieEntries.add(
-                PieEntry(
-                    item.amount.toFloat(),
-                    item.displayName,
-                    DonutSliceTarget(listOf(index), showLabel = true)
-                )
-            )
+        val slices = buildList {
+            visibleIncomeItems.forEach { (index, item) ->
+                add(item.toDonutSlice(index))
+            }
+            addGroupedSmallSlice(smallIncomeItems, INCOME_OTHER_COLOR, isIncome = true)?.let(::add)
+            addGroupedSmallSlice(smallExpenseItems, EXPENSE_OTHER_COLOR, isIncome = false)?.let(::add)
+            visibleExpenseItems.forEach { (index, item) ->
+                add(item.toDonutSlice(index))
+            }
         }
-        addGroupedSmallSlice(
-            pieEntries,
-            smallIncomeItems
-        )
-        addGroupedSmallSlice(
-            pieEntries,
-            smallExpenseItems
-        )
-        for ((index, item) in visibleExpenseItems) {
-            pieEntries.add(
-                PieEntry(
-                    item.amount.toFloat(),
-                    item.displayName,
-                    DonutSliceTarget(listOf(index), showLabel = true)
-                )
-            )
-        }
-
-        val pieDataSet = PieDataSet(pieEntries, label)
-        pieDataSet.valueTextSize = 10f
-        val colors = buildList {
-            addAll(visibleIncomeItems.map { it.value.color })
-            if (smallIncomeItems.isNotEmpty()) add(INCOME_OTHER_COLOR)
-            if (smallExpenseItems.isNotEmpty()) add(EXPENSE_OTHER_COLOR)
-            addAll(visibleExpenseItems.map { it.value.color })
-        }
-        pieDataSet.colors = colors
-        pieDataSet.setValueTextColors(colors.map { readableTextColor(it) })
-        pieDataSet.sliceSpace = 2f
-        pieDataSet.valueFormatter = SmallSliceValueFormatter()
 
         val legend = chartView.legend
         legend.isEnabled = false
@@ -109,11 +85,7 @@ class Charts {
             override fun onNothingSelected() = Unit
         })
 
-        val pieData = PieData(pieDataSet)
-        pieData.setDrawValues(true)
-        chartView.setData(pieData)
-        chartView.animateX(1000)
-        chartView.invalidate()
+        startBidirectionalAnimation(chartView, slices, label)
     }
 
     private fun createCenterText(
@@ -167,21 +139,152 @@ class Charts {
         val showLabel: Boolean
     )
 
+    private data class DonutSlice(
+        val amount: Float,
+        val label: String,
+        val target: DonutSliceTarget,
+        val color: Int,
+        val isIncome: Boolean
+    )
+
+    private data class AnimatedDonutSlice(
+        val slice: DonutSlice,
+        val visibleEntry: PieEntry,
+        val remainingEntry: PieEntry
+    )
+
+    private fun ReportCategoryItem.toDonutSlice(index: Int) = DonutSlice(
+        amount = amount.toFloat(),
+        label = displayName,
+        target = DonutSliceTarget(listOf(index), showLabel = true),
+        color = color,
+        isIncome = isIncome
+    )
+
     private fun addGroupedSmallSlice(
-        entries: MutableList<PieEntry>,
-        items: List<IndexedValue<ReportCategoryItem>>
-    ) {
-        if (items.isEmpty()) return
-        entries.add(
-            PieEntry(
-                items.sumOf { it.value.amount }.toFloat(),
-                "",
-                DonutSliceTarget(
-                    breakdownIndices = items.map { it.index },
-                    showLabel = false
-                )
-            )
+        items: List<IndexedValue<ReportCategoryItem>>,
+        color: Int,
+        isIncome: Boolean
+    ): DonutSlice? {
+        if (items.isEmpty()) return null
+        return DonutSlice(
+            amount = items.sumOf { it.value.amount }.toFloat(),
+            label = "",
+            target = DonutSliceTarget(
+                breakdownIndices = items.map { it.index },
+                showLabel = false
+            ),
+            color = color,
+            isIncome = isIncome
         )
+    }
+
+    private fun startBidirectionalAnimation(
+        chartView: PieChart,
+        slices: List<DonutSlice>,
+        label: String
+    ) {
+        donutAnimator?.removeAllUpdateListeners()
+        donutAnimator?.removeAllListeners()
+        donutAnimator?.cancel()
+
+        val finalData = createPieData(slices, label, drawValues = true, sliceSpace = 2f)
+        val animatedSlices = ArrayList<AnimatedDonutSlice>(slices.size)
+        val animatedEntries = ArrayList<PieEntry>(slices.size * 2)
+        val animatedColors = ArrayList<Int>(slices.size * 2)
+
+        slices.forEach { slice ->
+            val visibleEntry = PieEntry(0f, "")
+            val remainingEntry = PieEntry(slice.amount, "")
+            animatedSlices.add(AnimatedDonutSlice(slice, visibleEntry, remainingEntry))
+            if (slice.isIncome) {
+                animatedEntries.add(visibleEntry)
+                animatedColors.add(slice.color)
+                animatedEntries.add(remainingEntry)
+                animatedColors.add(Color.TRANSPARENT)
+            } else {
+                animatedEntries.add(remainingEntry)
+                animatedColors.add(Color.TRANSPARENT)
+                animatedEntries.add(visibleEntry)
+                animatedColors.add(slice.color)
+            }
+        }
+
+        val animatedDataSet = PieDataSet(animatedEntries, label).apply {
+            colors = animatedColors
+            sliceSpace = 0f
+            setDrawValues(false)
+        }
+        val animatedData = PieData(animatedDataSet).apply { setDrawValues(false) }
+        chartView.setData(animatedData)
+        chartView.setTouchEnabled(false)
+        chartView.invalidate()
+
+        donutAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = DONUT_ANIMATION_DURATION_MS
+            interpolator = AccelerateDecelerateInterpolator()
+            addUpdateListener { animator ->
+                val progress = animator.animatedValue as Float
+                updateAnimatedFlow(animatedSlices, isIncome = true, progress)
+                updateAnimatedFlow(animatedSlices, isIncome = false, progress)
+                chartView.notifyDataSetChanged()
+                chartView.invalidate()
+            }
+            addListener(object : AnimatorListenerAdapter() {
+                private var wasCancelled = false
+
+                override fun onAnimationCancel(animation: Animator) {
+                    wasCancelled = true
+                }
+
+                override fun onAnimationEnd(animation: Animator) {
+                    if (wasCancelled) return
+                    chartView.setData(finalData)
+                    chartView.setTouchEnabled(true)
+                    chartView.invalidate()
+                    donutAnimator = null
+                }
+            })
+            start()
+        }
+    }
+
+    private fun updateAnimatedFlow(
+        animatedSlices: List<AnimatedDonutSlice>,
+        isIncome: Boolean,
+        progress: Float
+    ) {
+        val flowSlices = animatedSlices.filter { it.slice.isIncome == isIncome }
+        var amountToReveal = flowSlices.sumOf { it.slice.amount.toDouble() }.toFloat() * progress
+        val revealOrder = if (isIncome) flowSlices else flowSlices.asReversed()
+
+        revealOrder.forEach { animatedSlice ->
+            val visibleAmount = amountToReveal.coerceIn(0f, animatedSlice.slice.amount)
+            animatedSlice.visibleEntry.y = visibleAmount
+            animatedSlice.remainingEntry.y = animatedSlice.slice.amount - visibleAmount
+            amountToReveal -= visibleAmount
+        }
+    }
+
+    private fun createPieData(
+        slices: List<DonutSlice>,
+        label: String,
+        drawValues: Boolean,
+        sliceSpace: Float
+    ): PieData {
+        val entries = slices.mapTo(ArrayList(slices.size)) { slice ->
+            PieEntry(slice.amount, slice.label, slice.target)
+        }
+        val colors = slices.map { it.color }
+        val dataSet = PieDataSet(entries, label).apply {
+            valueTextSize = 10f
+            this.colors = colors
+            setValueTextColors(colors.map { readableTextColor(it) })
+            this.sliceSpace = sliceSpace
+            valueFormatter = SmallSliceValueFormatter()
+            setDrawValues(drawValues)
+        }
+        return PieData(dataSet).apply { setDrawValues(drawValues) }
     }
 
     private fun readableTextColor(backgroundColor: Int): Int {
@@ -195,6 +298,7 @@ class Charts {
     companion object {
         private const val MIN_VISIBLE_PERCENT = 4f
         private const val TOP_START_ANGLE = 270f
+        private const val DONUT_ANIMATION_DURATION_MS = 1000L
         private val INCOME_OTHER_COLOR = 0xFF8CEB94.toInt()
         private val EXPENSE_OTHER_COLOR = 0xFFFFA0A0.toInt()
     }
