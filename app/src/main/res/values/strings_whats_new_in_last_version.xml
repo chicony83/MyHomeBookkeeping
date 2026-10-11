@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="string_last_version_0_14_6">0.14.6\n- Improved income and expense reports.\n- Updated the report chart.\n- Improved transaction editing.\n- Added the ability to change category group names and icons.\n- Fixed bugs and improved stability.</string>
   <string name="string_last_version_0_14_5">0.14.5\n- Added a choice of mode when launching the app for the first time.\n- Added a quick mode for simple personal finance tracking.\n- The app can now be launched without preset accounts or categories.\n- Improved the initial app setup.\n- Added an option to hide the currency in the journal.\n- Fixed the calculation of transfers between accounts.\n- Fixed bugs and improved stability.</string>
   <string name="string_last_version_0_14_4">0.14.4\n- Added a new tile view for categories.\n- Added German and Belarusian language support.\n- Improved the initial app setup.\n- Fixed bugs and improved stability.</string>
   <string name="string_last_version_0_14_3">0.14.3\n- Updated category icons.\n- Improved app functionality.\n- Redesigned the Settings screen.\n- Improved app stability and appearance.</string>

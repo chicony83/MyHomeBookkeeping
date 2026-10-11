@@ -2,6 +2,25 @@
 
 This file is the full internal release log. Keep all useful development notes here, then copy only the user-facing highlights to the app strings and Play Market notes.
 
+## 0.14.6
+
+### User-facing
+- Improved income and expense reports.
+- Updated the report chart.
+- Improved transaction editing.
+- Added the ability to change category group names and icons.
+- Fixed bugs and improved stability.
+
+### Development
+- Bumped the Play Market release version to 0.14.6 (78).
+- Raised the minimum supported Android version to Android 7.0 (API 24) to meet Google Play requirements.
+- Added localized 0.14.6 version-history strings and Play Market notes for all six supported locales.
+- Grouped report sectors by parent category and flow type, with separate income and expense totals.
+- Added bidirectional report donut animation and separate grouping for small income and expense sectors.
+- Aligned payment editing with payment creation, including quick account and currency selection, calculator input, scroll-wheel amount entry, and parent-aware category labels.
+- Added parent-category name and icon editing from the Categories screen.
+- Added report aggregation and fragment restoration test coverage.
+
 ## 0.14.5
 
 ### User-facing

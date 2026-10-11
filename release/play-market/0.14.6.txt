@@ -1,0 +1,47 @@
+English
+
+- Improved income and expense reports.
+- Updated the report chart.
+- Improved transaction editing.
+- Added the ability to change category group names and icons.
+- Fixed bugs and improved stability.
+
+Русский
+
+- Улучшены отчёты по доходам и расходам.
+- Обновлена диаграмма отчётов.
+- Улучшено редактирование операций.
+- Добавлено изменение названия и иконки групп категорий.
+- Исправлены ошибки и улучшена стабильность.
+
+Polski
+
+- Ulepszono raporty przychodów i wydatków.
+- Zaktualizowano wykres w raportach.
+- Ulepszono edycję transakcji.
+- Dodano możliwość zmiany nazw i ikon grup kategorii.
+- Naprawiono błędy i poprawiono stabilność.
+
+Deutsch
+
+- Berichte zu Einnahmen und Ausgaben verbessert.
+- Diagramm in den Berichten aktualisiert.
+- Bearbeitung von Buchungen verbessert.
+- Möglichkeit hinzugefügt, Namen und Symbole von Kategoriegruppen zu ändern.
+- Fehler behoben und Stabilität verbessert.
+
+Беларуская
+
+- Палепшаны справаздачы па даходах і выдатках.
+- Абноўлена дыяграма ў справаздачах.
+- Палепшана рэдагаванне аперацый.
+- Дададзена магчымасць змяняць назвы і значкі груп катэгорый.
+- Выпраўлены памылкі і палепшана стабільнасць.
+
+Biełaruskaja łacinka
+
+- Paliepšany spravazdačy pa dachodach i vydatkach.
+- Abnoŭliena dyjahrama ŭ spravazdačach.
+- Paliepšana redahavannie apieracyj.
+- Dadadziena mahčymasć źmianiać nazvy i znački hrup katehoryj.
+- Vypraŭlieny pamyłki i paliepšana stabilnaść.
