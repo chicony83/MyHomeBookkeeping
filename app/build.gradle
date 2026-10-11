@@ -17,8 +17,8 @@ android {
         applicationId "com.chico.myhomebookkeeping"
         minSdk 21
         targetSdk 36
-        versionCode 76
-        versionName "0.14.4"
+        versionCode 77
+        versionName "0.14.5"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 

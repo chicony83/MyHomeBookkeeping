@@ -1,0 +1,59 @@
+English
+
+- Added a choice of mode when launching the app for the first time.
+- Added a quick mode for simple personal finance tracking.
+- The app can now be launched without preset accounts or categories.
+- Improved the initial app setup.
+- Added an option to hide the currency in the journal.
+- Fixed the calculation of transfers between accounts.
+- Fixed bugs and improved stability.
+
+Русский
+
+- Добавлен выбор режима работы при первом запуске.
+- Появился быстрый режим для простого учёта финансов.
+- Теперь приложение можно запустить без готовых счетов и категорий.
+- Улучшена первоначальная настройка приложения.
+- Добавлена возможность скрывать валюту в журнале.
+- Исправлен подсчёт переводов между счетами.
+- Исправлены ошибки и улучшена стабильность.
+
+Polski
+
+- Dodano wybór trybu przy pierwszym uruchomieniu aplikacji.
+- Dodano tryb szybki do prostego prowadzenia domowych finansów.
+- Aplikację można teraz uruchomić bez gotowych kont i kategorii.
+- Ulepszono początkową konfigurację aplikacji.
+- Dodano możliwość ukrycia waluty w dzienniku.
+- Poprawiono obliczanie przelewów między kontami.
+- Naprawiono błędy i poprawiono stabilność.
+
+Deutsch
+
+- Beim ersten Start der App kann jetzt ein Modus ausgewählt werden.
+- Ein Schnellmodus für die einfache Verwaltung persönlicher Finanzen wurde hinzugefügt.
+- Die App kann jetzt ohne vorgegebene Konten und Kategorien gestartet werden.
+- Die Ersteinrichtung der App wurde verbessert.
+- Die Währung kann im Journal jetzt ausgeblendet werden.
+- Die Berechnung von Umbuchungen zwischen Konten wurde korrigiert.
+- Fehler wurden behoben und die Stabilität verbessert.
+
+Беларуская
+
+- Дададзены выбар рэжыму пры першым запуску праграмы.
+- Дададзены хуткі рэжым для простага ўліку фінансаў.
+- Цяпер праграму можна запусціць без гатовых рахункаў і катэгорый.
+- Палепшана пачатковая налада праграмы.
+- Дададзена магчымасць хаваць валюту ў журнале.
+- Выпраўлены падлік пераводаў паміж рахункамі.
+- Выпраўлены памылкі і палепшана стабільнасць.
+
+Biełaruskaja łacinka
+
+- Dadadzieny vybar režymu pry pieršym zapusku prahramy.
+- Dadadzieny chutki režym dla prostaha ŭliku finansaŭ.
+- Ciapier prahramu možna zapuścić biez hatovych rachunkaŭ i katehoryj.
+- Palepšana pačatkovaja nałada prahramy.
+- Dadadziena mahčymaść chavać valutu ŭ žurnale.
+- Vypraŭleny padlik pieravodaŭ pamiž rachunkami.
+- Vypraŭleny pamyłki i palepšana stabilnaść.

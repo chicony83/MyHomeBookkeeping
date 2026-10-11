@@ -2,6 +2,26 @@
 
 This file is the full internal release log. Keep all useful development notes here, then copy only the user-facing highlights to the app strings and Play Market notes.
 
+## 0.14.5
+
+### User-facing
+- Added a choice of accounting mode on first launch.
+- Added a quick mode for simple personal finance tracking.
+- Added an option to start with no preset accounts or categories.
+- Improved the initial setup flow and its recovery after interruption.
+- Added an option to hide currencies in the Journal.
+- Fixed transfer totals between accounts.
+- Fixed bugs and improved stability.
+
+### Development
+- Bumped the Play Market release version to 0.14.5 (77).
+- Added localized 0.14.5 version-history strings for English, German, Belarusian, Belarusian Latin, Polish, and Russian.
+- Separated language selection from data setup and added Quick, Full, and Empty first-launch modes.
+- Added a simplified flat category layout and mode-specific defaults and settings.
+- Included accounting mode, Journal currency visibility, and category usage-count settings in backup and restore.
+- Added and expanded tests for first-launch state, default categories, and transfer totals.
+- Built, signed, and verified the 0.14.5 Play Market bundle with the provided release certificate.
+
 ## 0.14.4
 
 ### User-facing
