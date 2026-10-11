@@ -33,6 +33,7 @@ import com.chico.myhomebookkeeping.interfaces.OnClickCreateNewElementCallBack
 import com.chico.myhomebookkeeping.interfaces.categories.OnAddNewCategoryCallBack
 import com.chico.myhomebookkeeping.interfaces.categories.OnChangeCategoryCallBack
 import com.chico.myhomebookkeeping.interfaces.parentCategories.OnAddNewParentCategoryCallBack
+import com.chico.myhomebookkeeping.interfaces.parentCategories.OnChangeParentCategory
 import com.chico.myhomebookkeeping.obj.AppLanguage
 import com.chico.myhomebookkeeping.obj.AccountingMode
 import com.chico.myhomebookkeeping.obj.CategoriesPanelsOrder
@@ -47,6 +48,7 @@ import com.chico.myhomebookkeeping.ui.categories.dialogs.category.ChangeCategory
 import com.chico.myhomebookkeeping.ui.categories.dialogs.category.NewCategoryDialog
 import com.chico.myhomebookkeeping.ui.categories.dialogs.category.SelectCategoryDialog
 import com.chico.myhomebookkeeping.ui.categories.dialogs.parentCategory.NewParentCategoryDialog
+import com.chico.myhomebookkeeping.ui.categories.dialogs.parentCategory.ChangeParentCategoryDialog
 import com.chico.myhomebookkeeping.ui.categories.parentCategory.ParentCategoriesViewModel
 import com.chico.myhomebookkeeping.utils.hideKeyboard
 import com.chico.myhomebookkeeping.utils.launchIo
@@ -377,6 +379,9 @@ class CategoriesFragment : Fragment() {
                 },
                 { category ->
                     toggleCategoryFavorite(category)
+                },
+                { parentCategory ->
+                    showChangeParentCategoryDialog(parentCategory)
                 },
                 object : OnClickCreateNewElementCallBack {
                     override fun onPress() {
@@ -880,19 +885,32 @@ class CategoriesFragment : Fragment() {
         launchUi {
             val dialog = NewParentCategoryDialog(
                 object : OnAddNewParentCategoryCallBack {
-                    override fun add(name: String, icon: Int?) {
+                    override fun add(name: String, iconKey: String) {
                         val parentCategory = ParentCategories(
                             name = name,
-                            icon = icon
+                            icon = R.drawable.no_image,
+                            iconKey = iconKey
                         )
-                        val result: Long =
-                            parentCategoriesViewModel.addNewParentCategory(parentCategory)
+                        parentCategoriesViewModel.addNewParentCategory(parentCategory)
                     }
 
                 }
 
             )
             dialog.show(childFragmentManager, getString(R.string.tag_show_dialog))
+        }
+    }
+
+    private fun showChangeParentCategoryDialog(parentCategory: ParentCategories) {
+        launchUi {
+            ChangeParentCategoryDialog(
+                parentCategory,
+                object : OnChangeParentCategory {
+                    override fun onChange(id: Int, name: String, iconKey: String) {
+                        parentCategoriesViewModel.saveChangedParentCategory(id, name, iconKey)
+                    }
+                }
+            ).show(childFragmentManager, getString(R.string.tag_show_dialog))
         }
     }
 

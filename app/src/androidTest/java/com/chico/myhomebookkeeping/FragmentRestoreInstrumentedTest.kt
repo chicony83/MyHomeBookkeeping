@@ -10,6 +10,7 @@ import com.chico.myhomebookkeeping.ui.categories.dialogs.category.ChangeCategory
 import com.chico.myhomebookkeeping.ui.categories.dialogs.category.NewCategoryDialog
 import com.chico.myhomebookkeeping.ui.categories.dialogs.category.SelectCategoryDialog
 import com.chico.myhomebookkeeping.ui.categories.dialogs.parentCategory.NewParentCategoryDialog
+import com.chico.myhomebookkeeping.ui.categories.dialogs.parentCategory.ChangeParentCategoryDialog
 import com.chico.myhomebookkeeping.ui.bottomSheet.EntryIsAddedBottomSheet
 import com.chico.myhomebookkeeping.ui.calc.CalcDialogFragment
 import com.chico.myhomebookkeeping.ui.currencies.dialogs.ChangeCurrencyDialog
@@ -42,6 +43,7 @@ class FragmentRestoreInstrumentedTest {
             NewCategoryDialog::class,
             SelectCategoryDialog::class,
             NewParentCategoryDialog::class,
+            ChangeParentCategoryDialog::class,
             ChangeCurrencyDialog::class,
             NewCurrencyDialog::class,
             SelectCurrencyDialog::class,

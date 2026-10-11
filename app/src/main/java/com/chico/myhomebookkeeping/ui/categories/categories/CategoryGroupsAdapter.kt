@@ -48,6 +48,7 @@ class CategoryGroupsAdapter(
     private val categoryListener: OnItemViewClickListener,
     private val onPressCreateNewCategory: (ParentCategories?, Boolean?) -> Unit,
     private val onFavoriteClick: (Categories) -> Unit,
+    private val onChangeParentCategory: (ParentCategories) -> Unit,
     private val createNewParentCategoryListener: OnClickCreateNewElementCallBack,
     private val onTopOrderChanged: (List<String>, List<ParentCategories>) -> Unit,
     private val onCategoriesOrderChanged: (List<Categories>) -> Unit,
@@ -327,6 +328,14 @@ class CategoryGroupsAdapter(
                     }
                     rows = buildRows()
                     notifyDataSetChanged()
+                }
+                categoryGroupHeader.setOnLongClickListener {
+                    if (!editMode && parentCategory != null) {
+                        onChangeParentCategory(parentCategory)
+                        true
+                    } else {
+                        false
+                    }
                 }
             }
         }

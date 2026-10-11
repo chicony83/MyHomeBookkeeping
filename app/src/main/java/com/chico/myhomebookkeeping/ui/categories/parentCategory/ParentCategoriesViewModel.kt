@@ -86,4 +86,11 @@ class ParentCategoriesViewModel(
         }
     }
 
+    fun saveChangedParentCategory(id: Int, name: String, iconKey: String) = runBlocking {
+        val change = async {
+            ParentCategoriesUseCase.updateParentCategory(db, id, name, iconKey)
+        }
+        reloadParentCategories(change.await().toLong())
+    }
+
 }

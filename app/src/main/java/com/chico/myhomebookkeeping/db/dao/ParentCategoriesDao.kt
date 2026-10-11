@@ -23,6 +23,17 @@ interface ParentCategoriesDao {
     @Query("UPDATE parent_categories_table SET parent_category_order = :order WHERE id = :id")
     suspend fun updateParentCategoryOrder(id: Int, order: Int): Int
 
+    @Query(
+        "UPDATE parent_categories_table SET " +
+            "parent_category_name_ru = CASE WHEN parent_category_name != :name THEN NULL ELSE parent_category_name_ru END, " +
+            "parent_category_name_pl = CASE WHEN parent_category_name != :name THEN NULL ELSE parent_category_name_pl END, " +
+            "parent_category_name_de = CASE WHEN parent_category_name != :name THEN NULL ELSE parent_category_name_de END, " +
+            "parent_category_name_be = CASE WHEN parent_category_name != :name THEN NULL ELSE parent_category_name_be END, " +
+            "parent_category_name_be_latn = CASE WHEN parent_category_name != :name THEN NULL ELSE parent_category_name_be_latn END, " +
+            "parent_category_name = :name, icon_key = :iconKey WHERE id = :id"
+    )
+    suspend fun updateParentCategory(id: Int, name: String, iconKey: String): Int
+
     @Query("UPDATE parent_categories_table SET parent_category_name_ru = :localizedName WHERE parent_category_name = :canonicalName AND (parent_category_name_ru IS NULL OR TRIM(parent_category_name_ru) = '')")
     suspend fun fillMissingLocalizedName(canonicalName: String, localizedName: String): Int
 }

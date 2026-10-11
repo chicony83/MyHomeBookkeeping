@@ -22,4 +22,13 @@ object ParentCategoriesUseCase {
     suspend fun updateParentCategoryOrder(db: ParentCategoriesDao, id: Int, order: Int): Int {
         return db.updateParentCategoryOrder(id, order)
     }
+
+    suspend fun updateParentCategory(
+        db: ParentCategoriesDao,
+        id: Int,
+        name: String,
+        iconKey: String
+    ): Int {
+        return db.updateParentCategory(id, name, iconKey)
+    }
 }
