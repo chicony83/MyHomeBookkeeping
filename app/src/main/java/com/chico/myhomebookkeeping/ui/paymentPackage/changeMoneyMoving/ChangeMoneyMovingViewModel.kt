@@ -14,15 +14,20 @@ import com.chico.myhomebookkeeping.db.dao.CashAccountDao
 import com.chico.myhomebookkeeping.db.dao.CategoryDao
 import com.chico.myhomebookkeeping.db.dao.CurrenciesDao
 import com.chico.myhomebookkeeping.db.dao.MoneyMovementDao
+import com.chico.myhomebookkeeping.db.dao.ParentCategoriesDao
 import com.chico.myhomebookkeeping.db.dataBase
 import com.chico.myhomebookkeeping.db.entity.CashAccount
 import com.chico.myhomebookkeeping.db.entity.Categories
 import com.chico.myhomebookkeeping.db.entity.Currencies
 import com.chico.myhomebookkeeping.db.entity.MoneyMovement
 import com.chico.myhomebookkeeping.domain.*
+import com.chico.myhomebookkeeping.helpers.displayName
+import com.chico.myhomebookkeeping.helpers.ParentCategoryHelper
+import com.chico.myhomebookkeeping.obj.AppLanguage
 import com.chico.myhomebookkeeping.obj.PaymentTypeIds
 import com.chico.myhomebookkeeping.obj.RecentCategoriesPanel
 import com.chico.myhomebookkeeping.sp.SetSP
+import com.chico.myhomebookkeeping.ui.paymentPackage.newMoneyMoving.QuickPaymentSettings
 import com.chico.myhomebookkeeping.utils.launchIo
 import com.chico.myhomebookkeeping.utils.launchUi
 import com.chico.myhomebookkeeping.utils.parseTimeFromMillis
@@ -72,6 +77,8 @@ class ChangeMoneyMovingViewModel(
         dataBase.getDataBase(app.applicationContext).currenciesDao()
     private val dbCategory: CategoryDao =
         dataBase.getDataBase(app.applicationContext).categoryDao()
+    private val dbParentCategory: ParentCategoriesDao =
+        dataBase.getDataBase(app.applicationContext).parentCategoriesDao()
 
 
     private val _dateTime = MutableLiveData<String>()
@@ -101,7 +108,12 @@ class ChangeMoneyMovingViewModel(
     val descriptionText: LiveData<String?>
         get() = _descriptionText
 
+    private val _quickPaymentSettings = MutableLiveData<QuickPaymentSettings>()
+    val quickPaymentSettings: LiveData<QuickPaymentSettings>
+        get() = _quickPaymentSettings
+
     fun getPaymentForChange() {
+        _quickPaymentSettings.value = getQuickPaymentSettings()
         idMoneyMovingForChangeLong = getIdPaymentForChange()
         if (modelCheck.isPositiveValue(idMoneyMovingForChangeLong)) {
             launchIo {
@@ -233,15 +245,15 @@ class ChangeMoneyMovingViewModel(
         _dateTime.postValue(dateTime)
     }
 
-    fun saveDataToSp() {
+    fun saveDataToSp(amount: Double, description: String) {
         with(setSP) {
             saveToSP(argsIdMoneyMovingForChange, idMoneyMovingForChangeLong)
             saveToSP(argsDateTimeChangeKey, _dateTime.value.toString().parseTimeToMillis())
             saveToSP(argsCashAccountChangeKey, _selectedCashAccount.value?.cashAccountId ?: -1)
             saveToSP(argsCurrencyChangeKey, _selectedCurrency.value?.currencyId ?: -1)
             saveToSP(argsCategoryChangeKey, _selectedCategory.value?.categoriesId ?: -1)
-            saveToSP(argsDescriptionChangeKey, _descriptionText.value.toString())
-            saveToSP(argsAmountChangeKey, _amountMoney.value.toString())
+            saveToSP(argsDescriptionChangeKey, description)
+            saveToSP(argsAmountChangeKey, amount.toString())
         }
     }
 
@@ -252,7 +264,64 @@ class ChangeMoneyMovingViewModel(
         currencySPInt = getSP.getInt(argsCurrencyChangeKey)
         categorySPInt = getSP.getInt(argsCategoryChangeKey)
         descriptionSPString = getSP.getString(argsDescriptionChangeKey).toString()
-//        amountSPDouble = spValues.getString(argsAmountChangeKey)?.toDouble() ?: 0.0
+        amountSPDouble = getSP.getString(argsAmountChangeKey)?.toDoubleOrNull()
+            ?: minusOneInt.toDouble()
+    }
+
+    fun selectCurrency(currency: Currencies) {
+        _selectedCurrency.value = currency
+    }
+
+    fun selectCashAccount(cashAccount: CashAccount) {
+        _selectedCashAccount.value = cashAccount
+    }
+
+    suspend fun getAllCurrencies(): List<Currencies> {
+        return CurrenciesUseCase.getAllCurrenciesSortNameAsc(dbCurrencies)
+    }
+
+    suspend fun getAllCashAccounts(): List<CashAccount> {
+        return CashAccountsUseCase.getAllCashAccountsSortNameAsc(dbCashAccount)
+    }
+
+    suspend fun getSelectedCategoryDisplayName(category: Categories): String {
+        val languageTag = AppLanguage.getSelectedTag(app.applicationContext)
+        val parentCategoryName = category.parentCategoryId
+            ?.takeIf { it > 0 }
+            ?.let {
+                ParentCategoriesUseCase.getSelectedParentCategory(dbParentCategory, it)
+                    .displayName(languageTag)
+            }
+
+        return ParentCategoryHelper.getCategoryDisplayName(
+            parentCategoryName,
+            category.displayName(languageTag)
+        ) ?: category.displayName(languageTag)
+    }
+
+    private fun getQuickPaymentSettings(): QuickPaymentSettings {
+        return QuickPaymentSettings(
+            isCurrencyScrollEnabled = getSP.getBoolean(
+                Constants.QUICK_PAYMENT_CURRENCY_SELECTION_SCROLL,
+                Constants.QUICK_PAYMENT_DEFAULT_CURRENCY_SELECTION_SCROLL
+            ),
+            isCashAccountScrollEnabled = getSP.getBoolean(
+                Constants.QUICK_PAYMENT_CASH_ACCOUNT_SELECTION_SCROLL,
+                Constants.QUICK_PAYMENT_DEFAULT_CASH_ACCOUNT_SELECTION_SCROLL
+            ),
+            isCalculatorButtonVisible = getSP.getBooleanElseReturnTrue(
+                Constants.QUICK_PAYMENT_SHOW_CALCULATOR
+            ),
+            amountInputMode = getSP.getString(Constants.QUICK_PAYMENT_AMOUNT_INPUT_MODE)
+                ?.takeIf { it.isNotBlank() }
+                ?: Constants.QUICK_PAYMENT_AMOUNT_INPUT_DIGITS,
+            amountWholeDigits = getSP.getInt(Constants.QUICK_PAYMENT_AMOUNT_WHOLE_DIGITS)
+                .takeIf { it > 0 }
+                ?: Constants.QUICK_PAYMENT_AMOUNT_DEFAULT_WHOLE_DIGITS,
+            amountFractionDigits = getSP.getInt(Constants.QUICK_PAYMENT_AMOUNT_FRACTION_DIGITS)
+                .takeIf { it >= 0 }
+                ?: Constants.QUICK_PAYMENT_AMOUNT_DEFAULT_FRACTION_DIGITS
+        )
     }
 
     suspend fun changeMoneyMovementInDB(amount: Double, description: String): Int {

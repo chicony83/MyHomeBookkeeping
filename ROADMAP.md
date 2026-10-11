@@ -9,6 +9,7 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Completed: keep source/destination account and currency selectors working from the separate transfer fragment.
 - Completed: fix drawer and quick access navigation for the separate transfer screen.
 - Completed: add a dedicated transfer edit fragment that updates both linked transfer rows as one operation.
+- Completed: keep payment editing in its own fragment while aligning its payment-only layout and behavior with payment creation, including quick account/currency selection, calculator input, scroll-wheel amount entry, and parent-aware category labels.
 - Completed: maintain category usage counts when regular payments are created, changed, or deleted; transfers and transfer fees stay out of the count.
 - Add several ways to create a payment from quick payments.
 - Allow creating a quick payment with changed parameters.

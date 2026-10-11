@@ -179,7 +179,7 @@ class CalcDialogFragment : DialogFragment() {
     private fun submitAmount() {
         val expression = binding.calculatorExpression.text.toString()
         if (expression.isBlank()) {
-            viewModel.setCalcSelectedAmount("", decimalSeparatorSymbol)
+            deliverAmount("")
             dismiss()
             return
         }
@@ -191,8 +191,20 @@ class CalcDialogFragment : DialogFragment() {
         }
         val formattedAmount = formatResult(amount)
         saveHistory(expression, formattedAmount)
-        viewModel.setCalcSelectedAmount(formattedAmount, decimalSeparatorSymbol)
+        deliverAmount(formattedAmount)
         dismiss()
+    }
+
+    private fun deliverAmount(amount: String) {
+        val requestKey = arguments?.getString(RESULT_REQUEST_KEY_ARGUMENT)
+        if (requestKey == null) {
+            viewModel.setCalcSelectedAmount(amount, decimalSeparatorSymbol)
+        } else {
+            parentFragmentManager.setFragmentResult(
+                requestKey,
+                Bundle().apply { putString(RESULT_AMOUNT_KEY, amount) }
+            )
+        }
     }
 
     private fun updatePreview() {
@@ -313,14 +325,21 @@ class CalcDialogFragment : DialogFragment() {
 
     companion object {
         private const val INIT_AMOUNT = "init amount"
+        private const val RESULT_REQUEST_KEY_ARGUMENT = "result request key"
         private const val HISTORY_SIZE = 2
         private const val PREFERENCES_NAME = "payment_calculator"
         private const val HISTORY_KEY = "history"
+        const val RESULT_REQUEST_KEY = "change payment calculator result"
+        const val RESULT_AMOUNT_KEY = "calculator amount"
 
-        fun newInstance(initAmount: String): CalcDialogFragment {
+        fun newInstance(
+            initAmount: String,
+            resultRequestKey: String? = null
+        ): CalcDialogFragment {
             return CalcDialogFragment().apply {
                 arguments = Bundle().apply {
                     putString(INIT_AMOUNT, initAmount)
+                    resultRequestKey?.let { putString(RESULT_REQUEST_KEY_ARGUMENT, it) }
                 }
             }
         }
