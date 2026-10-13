@@ -20,6 +20,7 @@ This file is the full internal release log. Keep all useful development notes he
 - Aligned payment editing with payment creation, including quick account and currency selection, calculator input, scroll-wheel amount entry, and parent-aware category labels.
 - Added parent-category name and icon editing from the Categories screen.
 - Added report aggregation and fragment restoration test coverage.
+- Built, signed, and verified the final 0.14.6 Play Market bundle with the provided release certificate.
 
 ## 0.14.5
 
