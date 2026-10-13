@@ -66,16 +66,27 @@
                     tools:text="42 entries - 8 categories" />
             </androidx.constraintlayout.widget.ConstraintLayout>
 
+            <Button
+                android:id="@+id/reportViewButton"
+                style="@style/ReportFilterButton"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:text="@string/report_view_button_categories"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
             <LinearLayout
                 android:id="@+id/filtersContainer"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/margin_normal"
                 android:baselineAligned="false"
                 android:orientation="horizontal"
                 android:weightSum="2"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
+                app:layout_constraintTop_toBottomOf="@id/reportViewButton">
 
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/periodFilterButton"
@@ -156,16 +167,36 @@
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </LinearLayout>
 
-            <com.github.mikephil.charting.charts.PieChart
-                android:id="@+id/pieChart"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/chartContainer"
                 android:layout_width="0dp"
-                android:layout_height="0dp"
+                android:layout_height="300dp"
                 android:layout_marginTop="@dimen/margin_normal"
-                app:layout_constraintDimensionRatio="1:1"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/filtersContainer"
-                app:layout_constraintWidth_max="300dp" />
+                app:layout_constraintTop_toBottomOf="@id/filtersContainer">
+
+                <com.github.mikephil.charting.charts.PieChart
+                    android:id="@+id/pieChart"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintDimensionRatio="1:1"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintWidth_max="300dp" />
+
+                <com.github.mikephil.charting.charts.LineChart
+                    android:id="@+id/cumulativeChart"
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:visibility="gone"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <TextView
                 android:id="@+id/breakdownTitleTextView"
@@ -176,7 +207,7 @@
                 android:text="@string/report_breakdown_title"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/pieChart" />
+                app:layout_constraintTop_toBottomOf="@id/chartContainer" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/breakdownRecyclerView"
@@ -202,37 +233,18 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/filtersContainer" />
 
-            <Button
-                android:id="@+id/emptyChangePeriodButton"
-                style="@style/DialogButtonLeft.Positive"
-                android:layout_width="0dp"
-                android:layout_marginTop="@dimen/margin_double"
-                android:text="@string/report_empty_change_period"
-                app:layout_constraintEnd_toStartOf="@id/emptySelectCategoriesButton"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/emptyTitleTextView" />
-
-            <Button
-                android:id="@+id/emptySelectCategoriesButton"
-                style="@style/DialogButtonRight.Negative"
-                android:layout_width="0dp"
-                android:text="@string/report_empty_select_categories"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@id/emptyChangePeriodButton"
-                app:layout_constraintTop_toTopOf="@id/emptyChangePeriodButton" />
-
             <androidx.constraintlayout.widget.Group
                 android:id="@+id/reportContentGroup"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:constraint_referenced_ids="pieChart,breakdownTitleTextView,breakdownRecyclerView" />
+                app:constraint_referenced_ids="chartContainer,breakdownTitleTextView,breakdownRecyclerView" />
 
             <androidx.constraintlayout.widget.Group
                 android:id="@+id/emptyStateGroup"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:visibility="gone"
-                app:constraint_referenced_ids="emptyTitleTextView,emptyChangePeriodButton,emptySelectCategoriesButton" />
+                app:constraint_referenced_ids="emptyTitleTextView" />
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
 

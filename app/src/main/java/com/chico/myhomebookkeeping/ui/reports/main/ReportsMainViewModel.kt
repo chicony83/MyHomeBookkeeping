@@ -106,6 +106,14 @@ class ReportsMainViewModel(
     val reportCategoryItems: LiveData<List<ReportCategoryItem>>
         get() = _reportCategoryItems
 
+    private val _cumulativeChartData = MutableLiveData<ReportCumulativeChartData>()
+    val cumulativeChartData: LiveData<ReportCumulativeChartData>
+        get() = _cumulativeChartData
+
+    private val _reportViewMode = MutableLiveData<ReportViewMode>()
+    val reportViewMode: LiveData<ReportViewMode>
+        get() = _reportViewMode
+
     private val _isEmpty = MutableLiveData<Boolean>()
     val isEmpty: LiveData<Boolean>
         get() = _isEmpty
@@ -121,6 +129,9 @@ class ReportsMainViewModel(
     private var numbersOfAllCategories = 0
 
     init {
+        _reportViewMode.value = ReportViewMode.fromPersistedValue(
+            sharedPreferences.getString(Constants.REPORT_VIEW_MODE, null)
+        )
         getTimePeriodsSP()
         setTextOnButtons()
         setReportTexts()
@@ -250,6 +261,13 @@ class ReportsMainViewModel(
             )
             updateSummary(movements, items)
             _reportCategoryItems.postValue(items)
+            _cumulativeChartData.postValue(
+                ReportCumulativeChartDataBuilder.build(
+                    movements = movements,
+                    selectedStartTime = startTimePeriodLongSP,
+                    selectedEndTime = endTimePeriodLongSP
+                )
+            )
             _isEmpty.postValue(items.isEmpty())
             if (items.isEmpty()) {
                 _totalAmountText.postValue(formatAmount(0.0, null))
@@ -278,6 +296,13 @@ class ReportsMainViewModel(
     fun updateSelectedCategories(categoriesSet: Set<Int>): Boolean {
         selectedCategoriesSet = categoriesSet
         return true
+    }
+
+    fun setReportViewMode(mode: ReportViewMode) {
+        sharedPreferences.edit()
+            .putString(Constants.REPORT_VIEW_MODE, mode.persistedValue)
+            .apply()
+        _reportViewMode.value = mode
     }
 
     private fun updateSummary(

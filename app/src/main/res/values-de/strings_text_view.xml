@@ -28,9 +28,15 @@
   <string name="report_filter_selected_categories">Kategorien: %1$d</string>
   <string name="report_breakdown_title">Nach Kategorie</string>
   <string name="report_empty_title">Keine Buchungen im ausgewählten Zeitraum</string>
-  <string name="report_empty_change_period">Zeitraum ändern</string>
-  <string name="report_empty_select_categories">Kategorien auswählen</string>
   <string name="report_scroll_to_chart">Zurück zum Diagramm</string>
+  <string name="report_view_dialog_title">Bericht auswählen</string>
+  <string name="report_view_categories">Nach Kategorie</string>
+  <string name="report_view_cumulative">Kumulatives Diagramm</string>
+  <string name="report_view_button_categories">Berichtsansicht\nNach Kategorie</string>
+  <string name="report_view_button_cumulative">Berichtsansicht\nKumulatives Diagramm</string>
+  <string name="report_chart_marker_period">%1$s – %2$s</string>
+  <string name="report_chart_marker_income">Einnahmen: %1$s</string>
+  <string name="report_chart_marker_spending">Ausgaben: %1$s</string>
   <string name="report_categories_filter_all">Alle</string>
   <string name="report_categories_select_all">Alle auswählen</string>
   <string name="report_categories_clear_all">Auswahl aufheben</string>

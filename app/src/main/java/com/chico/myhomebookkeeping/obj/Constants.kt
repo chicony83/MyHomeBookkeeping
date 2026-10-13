@@ -64,6 +64,7 @@ object Constants {
     const val ARGS_CHANGE_FAST_PAYMENT_DESCRIPTION = "descriptionFastPaymentForChange"
 
     const val FOR_REPORTS_SELECTED_CATEGORIES_LIST_KEY = "reportsSelectedCategoriesList"
+    const val REPORT_VIEW_MODE = "reportViewMode"
 
     const val TIME_PERIOD_MODE_CUSTOM = "custom"
     const val TIME_PERIOD_MODE_ALL_TIME = "all_time"

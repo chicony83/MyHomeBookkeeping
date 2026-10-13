@@ -45,7 +45,12 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Completed: scroll tapped donut sectors to their breakdown rows, highlight the selected rows, and provide a fading return-to-chart button.
 - Completed: remove the unused report menu fragment so Reports navigation goes directly to the active report screen.
 - Completed: add the reusable time-period picker to Reports with local-day boundaries, dynamic presets, and an independently stored period mode.
-- Later: add multi-currency report handling instead of assuming a single displayed currency.
+- Completed: add an extensible report-view selector at the top of Reports, using a radio-button dialog for the existing category view and future visualizations.
+- Completed: add a cumulative income-and-spending chart based only on real journal operations, with local calendar dates and automatic day, week, or month grouping for the selected period.
+- Completed: keep the cumulative chart and category report on the same period and category filters, without generated demo operations or report-only sample data.
+- Next: verify cumulative totals and bucket boundaries with representative real data across short, medium, and multi-year periods.
+- Later: add one shared currency selector and conversion policy for every report instead of solving currency handling separately per visualization.
+- Later: add more selectable report views, starting with a Sankey-style flow report after its category and transfer semantics are defined.
 
 ## First Launch And Defaults
 

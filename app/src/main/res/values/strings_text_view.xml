@@ -30,9 +30,15 @@
   <string name="report_filter_selected_categories">%1$d categories</string>
   <string name="report_breakdown_title">By category</string>
   <string name="report_empty_title">No transactions in the selected period</string>
-  <string name="report_empty_change_period">Change period</string>
-  <string name="report_empty_select_categories">Select categories</string>
   <string name="report_scroll_to_chart">Back to chart</string>
+  <string name="report_view_dialog_title">Select report</string>
+  <string name="report_view_categories">By category</string>
+  <string name="report_view_cumulative">Cumulative chart</string>
+  <string name="report_view_button_categories">Report view\nBy category</string>
+  <string name="report_view_button_cumulative">Report view\nCumulative chart</string>
+  <string name="report_chart_marker_period">%1$s – %2$s</string>
+  <string name="report_chart_marker_income">Income: %1$s</string>
+  <string name="report_chart_marker_spending">Spending: %1$s</string>
   <string name="report_categories_filter_all">All</string>
   <string name="report_categories_select_all">Select all</string>
   <string name="report_categories_clear_all">Clear all</string>

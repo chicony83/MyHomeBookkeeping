@@ -28,9 +28,15 @@
   <string name="report_filter_selected_categories">%1$d катэгорый</string>
   <string name="report_breakdown_title">Па катэгорыях</string>
   <string name="report_empty_title">Няма аперацый за выбраны перыяд</string>
-  <string name="report_empty_change_period">Змяніць перыяд</string>
-  <string name="report_empty_select_categories">Выберыце катэгорыі</string>
   <string name="report_scroll_to_chart">Вярнуцца да дыяграмы</string>
+  <string name="report_view_dialog_title">Выберыце справаздачу</string>
+  <string name="report_view_categories">Па катэгорыях</string>
+  <string name="report_view_cumulative">Назапашвальная дыяграма</string>
+  <string name="report_view_button_categories">Від справаздачы\nПа катэгорыях</string>
+  <string name="report_view_button_cumulative">Від справаздачы\nНазапашвальная дыяграма</string>
+  <string name="report_chart_marker_period">%1$s – %2$s</string>
+  <string name="report_chart_marker_income">Даходы: %1$s</string>
+  <string name="report_chart_marker_spending">Выдаткі: %1$s</string>
   <string name="report_categories_filter_all">Усе</string>
   <string name="report_categories_select_all">Выбраць усе</string>
   <string name="report_categories_clear_all">Зняць усе</string>

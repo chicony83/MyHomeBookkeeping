@@ -28,9 +28,15 @@
   <string name="report_filter_selected_categories">%1$d kategorii</string>
   <string name="report_breakdown_title">Według kategorii</string>
   <string name="report_empty_title">Brak operacji w wybranym okresie</string>
-  <string name="report_empty_change_period">Zmień okres</string>
-  <string name="report_empty_select_categories">Wybierz kategorie</string>
   <string name="report_scroll_to_chart">Wróć do wykresu</string>
+  <string name="report_view_dialog_title">Wybierz raport</string>
+  <string name="report_view_categories">Według kategorii</string>
+  <string name="report_view_cumulative">Wykres skumulowany</string>
+  <string name="report_view_button_categories">Widok raportu\nWedług kategorii</string>
+  <string name="report_view_button_cumulative">Widok raportu\nWykres skumulowany</string>
+  <string name="report_chart_marker_period">%1$s – %2$s</string>
+  <string name="report_chart_marker_income">Przychody: %1$s</string>
+  <string name="report_chart_marker_spending">Wydatki: %1$s</string>
   <string name="report_categories_filter_all">Wszystkie</string>
   <string name="report_categories_select_all">Wybierz wszystkie</string>
   <string name="report_categories_clear_all">Odznacz wszystkie</string>

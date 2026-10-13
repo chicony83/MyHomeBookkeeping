@@ -1,6 +1,7 @@
 package com.chico.myhomebookkeeping.ui.reports.main
 
 import android.animation.ObjectAnimator
+import android.app.AlertDialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -14,6 +15,7 @@ import androidx.navigation.findNavController
 import com.chico.myhomebookkeeping.R
 import com.chico.myhomebookkeeping.databinding.FragmentReportsBinding
 import com.chico.myhomebookkeeping.helpers.NavControlHelper
+import com.github.mikephil.charting.charts.LineChart
 import com.github.mikephil.charting.charts.PieChart
 import kotlinx.coroutines.launch
 
@@ -23,12 +25,19 @@ class ReportsMainFragment : Fragment() {
     private var _binding: FragmentReportsBinding? = null
     private val binding get() = _binding!!
     private lateinit var pieChartView: PieChart
+    private lateinit var cumulativeChartView: LineChart
     private val charts = Charts()
+    private val cumulativeChartRenderer = CumulativeChartRenderer()
     private lateinit var control: NavController
     private lateinit var navControlHelper: NavControlHelper
     private var lastReportItems: List<ReportCategoryItem> = emptyList()
     private var currentCurrencyShortName: String? = null
     private var highlightedBreakdownPositions: Set<Int> = emptySet()
+    private var lastCumulativeChartData = ReportCumulativeChartData(
+        emptyList(),
+        ReportTimeGranularity.DAY
+    )
+    private var currentReportViewMode = ReportViewMode.BY_CATEGORY
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -55,6 +64,7 @@ class ReportsMainFragment : Fragment() {
             currencyShortName.observe(viewLifecycleOwner, {
                 currentCurrencyShortName = it
                 updateBreakdownAdapter()
+                updateCumulativeChart()
             })
             categoriesFilterText.observe(viewLifecycleOwner, {
                 binding.categoryFilterTextView.text = it
@@ -65,10 +75,19 @@ class ReportsMainFragment : Fragment() {
                 updateBreakdownAdapter()
                 updateDonutChart()
             })
+            cumulativeChartData.observe(viewLifecycleOwner) { chartData ->
+                lastCumulativeChartData = chartData
+                updateCumulativeChart()
+            }
+            reportViewMode.observe(viewLifecycleOwner) { mode ->
+                currentReportViewMode = mode
+                updateReportView()
+            }
             isEmpty.observe(viewLifecycleOwner, { isEmpty ->
                 binding.reportContentGroup.visibility = if (isEmpty) View.GONE else View.VISIBLE
                 binding.emptyStateGroup.visibility = if (isEmpty) View.VISIBLE else View.GONE
                 hideScrollToChartButton(animate = false)
+                if (!isEmpty) updateReportView()
             })
         }
         return binding.root
@@ -78,18 +97,14 @@ class ReportsMainFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         pieChartView = binding.pieChart
+        cumulativeChartView = binding.cumulativeChart
         with(binding) {
+            reportViewButton.setOnClickListener { showReportViewDialog() }
             categoryFilterButton.setOnClickListener {
                 navControlHelper.toSelectedFragment(R.id.nav_reports_categories_fragment)
             }
             periodFilterButton.setOnClickListener {
                 navControlHelper.moveToSelectTimePeriod()
-            }
-            emptyChangePeriodButton.setOnClickListener {
-                navControlHelper.moveToSelectTimePeriod()
-            }
-            emptySelectCategoriesButton.setOnClickListener {
-                navControlHelper.toSelectedFragment(R.id.nav_reports_categories_fragment)
             }
             scrollToChartButton.setOnClickListener {
                 highlightedBreakdownPositions = emptySet()
@@ -123,7 +138,11 @@ class ReportsMainFragment : Fragment() {
     }
 
     private fun updateDonutChart() {
-        if (!::pieChartView.isInitialized || lastReportItems.isEmpty()) return
+        if (
+            !::pieChartView.isInitialized ||
+            lastReportItems.isEmpty() ||
+            currentReportViewMode != ReportViewMode.BY_CATEGORY
+        ) return
         charts.showDonutChart(
             requireContext(),
             chartView = pieChartView,
@@ -131,6 +150,49 @@ class ReportsMainFragment : Fragment() {
             currencyShortName = currentCurrencyShortName,
             onSliceSelected = ::scrollToBreakdownItems
         )
+    }
+
+    private fun updateCumulativeChart() {
+        if (
+            !::cumulativeChartView.isInitialized ||
+            lastCumulativeChartData.points.isEmpty() ||
+            currentReportViewMode != ReportViewMode.CUMULATIVE
+        ) return
+        cumulativeChartRenderer.show(
+            context = requireContext(),
+            chartView = cumulativeChartView,
+            chartData = lastCumulativeChartData,
+            currencyShortName = currentCurrencyShortName
+        )
+    }
+
+    private fun updateReportView() {
+        if (_binding == null || !::pieChartView.isInitialized || !::cumulativeChartView.isInitialized) {
+            return
+        }
+        val showCumulative = currentReportViewMode == ReportViewMode.CUMULATIVE
+        binding.reportViewButton.setText(currentReportViewMode.buttonTitleRes)
+        pieChartView.visibility = if (showCumulative) View.GONE else View.VISIBLE
+        cumulativeChartView.visibility = if (showCumulative) View.VISIBLE else View.GONE
+        binding.breakdownTitleTextView.visibility = if (showCumulative) View.GONE else View.VISIBLE
+        binding.breakdownRecyclerView.visibility = if (showCumulative) View.GONE else View.VISIBLE
+        hideScrollToChartButton(animate = false)
+        if (showCumulative) updateCumulativeChart() else updateDonutChart()
+    }
+
+    private fun showReportViewDialog() {
+        val modes = ReportViewMode.entries.toTypedArray()
+        val labels = modes.map { getString(it.titleRes) }.toTypedArray()
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.report_view_dialog_title)
+            .setSingleChoiceItems(
+                labels,
+                modes.indexOf(currentReportViewMode).coerceAtLeast(0)
+            ) { dialog, which ->
+                reportsMainViewModel.setReportViewMode(modes[which])
+                dialog.dismiss()
+            }
+            .show()
     }
 
     private fun scrollToBreakdownItems(indices: List<Int>) {

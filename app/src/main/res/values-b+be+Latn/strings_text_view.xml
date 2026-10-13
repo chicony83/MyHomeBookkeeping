@@ -28,9 +28,15 @@
   <string name="report_filter_selected_categories">Katehoryj: %1$d</string>
   <string name="report_breakdown_title">Pa katehoryjach</string>
   <string name="report_empty_title">Niama zapisaŭ za vybrany pieryjad</string>
-  <string name="report_empty_change_period">Zmianić pieryjad</string>
-  <string name="report_empty_select_categories">Vybrać katehoryi</string>
   <string name="report_scroll_to_chart">Viarnucca da dyjahramy</string>
+  <string name="report_view_dialog_title">Vybierycie spravazdaču</string>
+  <string name="report_view_categories">Pa katehoryjach</string>
+  <string name="report_view_cumulative">Nazapašvalnaja dyjahrama</string>
+  <string name="report_view_button_categories">Vyhlad spravazdačy\nPa katehoryjach</string>
+  <string name="report_view_button_cumulative">Vyhlad spravazdačy\nNazapašvalnaja dyjahrama</string>
+  <string name="report_chart_marker_period">%1$s – %2$s</string>
+  <string name="report_chart_marker_income">Dachody: %1$s</string>
+  <string name="report_chart_marker_spending">Vydatki: %1$s</string>
   <string name="report_categories_filter_all">Usie</string>
   <string name="report_categories_select_all">Vybrać usie</string>
   <string name="report_categories_clear_all">Zniać usie adznaki</string>

@@ -28,9 +28,15 @@
   <string name="report_filter_selected_categories">%1$d категорий</string>
   <string name="report_breakdown_title">По категориям</string>
   <string name="report_empty_title">Нет операций за выбранный период</string>
-  <string name="report_empty_change_period">Изменить период</string>
-  <string name="report_empty_select_categories">Выбрать категории</string>
   <string name="report_scroll_to_chart">Вернуться к диаграмме</string>
+  <string name="report_view_dialog_title">Выберите отчёт</string>
+  <string name="report_view_categories">По категориям</string>
+  <string name="report_view_cumulative">Накопительная диаграмма</string>
+  <string name="report_view_button_categories">Вид отчёта\nПо категориям</string>
+  <string name="report_view_button_cumulative">Вид отчёта\nНакопительная диаграмма</string>
+  <string name="report_chart_marker_period">%1$s – %2$s</string>
+  <string name="report_chart_marker_income">Доходы: %1$s</string>
+  <string name="report_chart_marker_spending">Расходы: %1$s</string>
   <string name="report_categories_filter_all">Все</string>
   <string name="report_categories_select_all">Выбрать все</string>
   <string name="report_categories_clear_all">Снять все</string>
