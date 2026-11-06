@@ -6,4 +6,5 @@
   <string name="quick_access_select_title">Wybierz przycisk</string>
   <string name="quick_access_none">Nic</string>
   <string name="quick_access_already_added">Ten element jest już wybrany</string>
+  <string name="quick_access_categories_plus">+</string>
 </resources>

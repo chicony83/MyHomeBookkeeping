@@ -38,6 +38,12 @@ object QuickAccessPanel {
             iconRes = R.drawable.ic_menu_category
         ),
         Item(
+            key = "categories_plus",
+            destinationId = R.id.nav_categories,
+            titleRes = R.string.quick_access_categories_plus,
+            iconRes = R.drawable.ic_menu_category
+        ),
+        Item(
             key = "currencies",
             destinationId = R.id.nav_currencies,
             titleRes = R.string.bottom_navigation_currencies,

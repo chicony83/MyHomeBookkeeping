@@ -6,4 +6,5 @@
   <string name="quick_access_select_title">Schaltfläche auswählen</string>
   <string name="quick_access_none">Nichts</string>
   <string name="quick_access_already_added">Dieses Element ist bereits ausgewählt</string>
+  <string name="quick_access_categories_plus">+</string>
 </resources>

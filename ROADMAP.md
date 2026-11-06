@@ -81,6 +81,7 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Completed: make Leave app empty finish setup with only technical icon dictionaries, keep currencies, accounts, and categories empty, and offer manual entry or backup restore afterward.
 - Keep built-in currency names as canonical international names; they are intentionally not localized with the surrounding interface.
 - Completed: make Categories, Journal, Reports, and Settings the default quick access panel, replacing Fast Payments with Reports for new installs.
+- Completed: allow the Categories quick access button to use either the localized “Categories” label or “+”.
 - Keep first-launch currency search simple and visible; refine spacing only if the setup screen gets crowded.
 - Allow choosing or entering a custom currency name during first launch.
 - Support opening balance when creating a new account.

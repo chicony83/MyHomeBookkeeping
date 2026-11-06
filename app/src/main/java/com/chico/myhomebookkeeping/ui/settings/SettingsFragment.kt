@@ -674,7 +674,14 @@ class SettingsFragment : Fragment() {
                 }
 
                 val selectedKey = items[which].key
-                if (selectedKey != currentKey && quickAccessItemKeys.contains(selectedKey)) {
+                val selectedDestinationId = items[which].destinationId
+                val destinationAlreadyAdded = quickAccessItemKeys
+                    .withIndex()
+                    .any { (index, key) ->
+                        index != position &&
+                            QuickAccessPanel.findByKey(key)?.destinationId == selectedDestinationId
+                    }
+                if (selectedKey != currentKey && destinationAlreadyAdded) {
                     message(getString(R.string.quick_access_already_added))
                     val alertDialog = dialog as AlertDialog
                     if (selectedIndex >= 0) {
