@@ -13,5 +13,6 @@
     <string name="event_invalid_period">Pačatak pavinien być raniej za zakançańnie.</string>
     <string name="event_filter_all">Usie padziei</string>
     <string name="event_missing_name">Ukážycie nazvu padziei.</string><string name="event_missing_date">Ukážycie datu pačatku, datu zakançańnia albo abiedźvie.</string>
+    <string name="event_duplicate_name">Padzieja z takoj nazvaj užo isnuje.</string>
     <string name="event_choose">Vybrać padziei…</string><string name="event_selected_count">Vybrana padziej: %1$d</string>
 </resources>

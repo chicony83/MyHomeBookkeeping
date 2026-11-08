@@ -13,5 +13,6 @@
     <string name="event_invalid_period">Data rozpoczęcia musi być wcześniejsza niż zakończenia.</string>
     <string name="event_filter_all">Wszystkie wydarzenia</string>
     <string name="event_missing_name">Wpisz nazwę wydarzenia.</string><string name="event_missing_date">Ustaw datę rozpoczęcia, zakończenia lub obie.</string>
+    <string name="event_duplicate_name">Wydarzenie o tej nazwie już istnieje.</string>
     <string name="event_choose">Wybierz wydarzenia…</string><string name="event_selected_count">Wybrane wydarzenia: %1$d</string>
 </resources>

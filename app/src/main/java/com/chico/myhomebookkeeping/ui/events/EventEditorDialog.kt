@@ -122,9 +122,19 @@ object EventEditorDialog {
                 }
                 fragment.lifecycleScope.launch {
                     val dao = dataBase.getDataBase(context).eventDao()
+                    val normalizedName = name.text.toString().trim().replace(Regex("\\s+"), " ")
+                    val currentEventId = existing?.eventId ?: 0L
+                    val duplicateName = dao.getAll().any { event ->
+                        event.eventId != currentEventId && event.name.trim().replace(Regex("\\s+"), " ")
+                            .equals(normalizedName, ignoreCase = true)
+                    }
+                    if (duplicateName) {
+                        Toast.makeText(context, R.string.event_duplicate_name, Toast.LENGTH_SHORT).show()
+                        return@launch
+                    }
                     val event = Event(
                         existing?.eventId ?: 0,
-                        name.text.toString().trim(),
+                        normalizedName,
                         iconKey,
                         startTime,
                         endTime,

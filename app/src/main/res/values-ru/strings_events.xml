@@ -13,5 +13,6 @@
     <string name="event_invalid_period">Начало должно быть раньше окончания.</string>
     <string name="event_filter_all">Все события</string>
     <string name="event_missing_name">Укажите название события.</string><string name="event_missing_date">Укажите дату начала, дату окончания или обе.</string>
+    <string name="event_duplicate_name">Событие с таким названием уже существует.</string>
     <string name="event_choose">Выбрать события…</string><string name="event_selected_count">Выбрано событий: %1$d</string>
 </resources>

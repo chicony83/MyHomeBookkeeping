@@ -27,6 +27,7 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Completed: allow selecting multiple events on payment creation and editing, including an explicit No event choice.
 - Completed: filter the Journal and Reports by event while keeping their other filters available.
 - Completed: style the event editor with the existing dialog fields, icons, colors, switches, and button treatments.
+- Completed: prevent duplicate event names after trimming and collapsing whitespace, comparing case-insensitively while allowing an event to keep its own name when edited.
 
 ## Journal
 

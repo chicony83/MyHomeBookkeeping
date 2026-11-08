@@ -13,5 +13,6 @@
     <string name="event_invalid_period">The start must be before the end.</string>
     <string name="event_filter_all">All events</string>
     <string name="event_missing_name">Enter an event name.</string><string name="event_missing_date">Set a start date, an end date, or both.</string>
+    <string name="event_duplicate_name">An event with this name already exists.</string>
     <string name="event_choose">Choose events…</string><string name="event_selected_count">Selected events: %1$d</string>
 </resources>

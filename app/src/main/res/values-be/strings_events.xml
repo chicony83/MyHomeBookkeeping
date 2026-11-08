@@ -13,5 +13,6 @@
     <string name="event_invalid_period">Пачатак павінен быць раней за заканчэнне.</string>
     <string name="event_filter_all">Усе падзеі</string>
     <string name="event_missing_name">Укажыце назву падзеі.</string><string name="event_missing_date">Укажыце дату пачатку, дату заканчэння або абедзве.</string>
+    <string name="event_duplicate_name">Падзея з такой назвай ужо існуе.</string>
     <string name="event_choose">Выбраць падзеі…</string><string name="event_selected_count">Выбрана падзей: %1$d</string>
 </resources>
