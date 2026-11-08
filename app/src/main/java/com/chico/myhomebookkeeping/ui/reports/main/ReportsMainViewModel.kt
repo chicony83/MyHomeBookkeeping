@@ -14,6 +14,7 @@ import com.chico.myhomebookkeeping.db.dao.CurrenciesDao
 import com.chico.myhomebookkeeping.db.dao.MoneyMovementDao
 import com.chico.myhomebookkeeping.db.dataBase
 import com.chico.myhomebookkeeping.db.entity.Categories
+import com.chico.myhomebookkeeping.db.entity.Event
 import com.chico.myhomebookkeeping.domain.CashAccountsUseCase
 import com.chico.myhomebookkeeping.domain.CategoriesUseCase
 import com.chico.myhomebookkeeping.domain.CurrenciesUseCase
@@ -61,6 +62,11 @@ class ReportsMainViewModel(
         dataBase.getDataBase(app.applicationContext).currenciesDao()
     private val dbCategory: CategoryDao =
         dataBase.getDataBase(app.applicationContext).categoryDao()
+    private val eventDao = dataBase.getDataBase(app.applicationContext).eventDao()
+    private var selectedEventId = sharedPreferences.getLong("reports_event_id", -1)
+    private var selectedEvent: Event? = null
+    private val _eventFilterText = MutableLiveData(app.getString(com.chico.myhomebookkeeping.R.string.event_filter_all))
+    val eventFilterText: LiveData<String> get() = _eventFilterText
 
     private val _buttonTextOfQueryCurrency = MutableLiveData<String>()
     val buttonTextOfQueryCurrency: LiveData<String>
@@ -242,6 +248,8 @@ class ReportsMainViewModel(
             getNumbersOfAllCategories()
             getCategoriesSet()
             updateCategoriesFilterText()
+            selectedEvent = eventDao.getAll().firstOrNull { it.eventId == selectedEventId }
+            _eventFilterText.postValue(selectedEvent?.let { "${it.iconKey} ${it.name}" } ?: app.getString(com.chico.myhomebookkeeping.R.string.event_filter_all))
             val query = createQuery()
 
             listFullMoneyMoving = async(Dispatchers.IO) { getListOfFullMoneyMovements(query) }
@@ -281,8 +289,17 @@ class ReportsMainViewModel(
             endTimePeriodLong = endTimePeriodLongSP,
             setItemsOfCategories = selectedCategoriesSet,
             numbersOfAllCategories = numbersOfAllCategories,
-            languageTag = AppLanguage.getSelectedTag(app.applicationContext)
+            languageTag = AppLanguage.getSelectedTag(app.applicationContext),
+            eventId = selectedEventId
         )
+    }
+
+    suspend fun getEvents(): List<Event> = eventDao.getAll()
+    fun selectEvent(event: Event?) {
+        selectedEventId = event?.eventId ?: -1L
+        sharedPreferences.edit().putLong("reports_event_id", selectedEventId).apply()
+        selectedEvent = event
+        _eventFilterText.postValue(event?.let { "${it.iconKey} ${it.name}" } ?: app.getString(com.chico.myhomebookkeeping.R.string.event_filter_all))
     }
 
     suspend fun getNumbersOfCategories(): Int {

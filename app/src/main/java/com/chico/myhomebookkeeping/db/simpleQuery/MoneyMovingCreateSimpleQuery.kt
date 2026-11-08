@@ -35,6 +35,7 @@ object MoneyMovingCreateSimpleQuery {
         incomeSpendingSP: String,
         startTimePeriodLongSP: Long,
         endTimePeriodLongSP: Long,
+        eventId: Long = -1,
         languageTag: String = Constants.APP_LANGUAGE_ENGLISH
     ): SimpleSQLiteQuery {
 
@@ -50,6 +51,7 @@ object MoneyMovingCreateSimpleQuery {
         queryString = addIsSpendingCategory(incomeSpendingSP, queryString)
         queryString = addCategory(categoryVal, queryString, argsList)
         queryString = addCashAccount(cashAccountVal, queryString, argsList)
+        queryString = addEvent(eventId, queryString, argsList)
 
         queryString = addSortingByTimeStampDesc(queryString)
 
@@ -57,6 +59,12 @@ object MoneyMovingCreateSimpleQuery {
         val args: Array<Any> = argsList.toArray()
 
         return SimpleSQLiteQuery(queryString, args)
+    }
+
+    private fun addEvent(eventId: Long, query: String, args: ArrayList<Any>): String {
+        if (eventId <= 0) return query
+        args.add(eventId)
+        return query + " AND EXISTS (SELECT 1 FROM payment_event_table pe WHERE pe.payment_id = money_moving_table.id AND pe.event_id = ?)"
     }
 
     fun createQueryListForReports(

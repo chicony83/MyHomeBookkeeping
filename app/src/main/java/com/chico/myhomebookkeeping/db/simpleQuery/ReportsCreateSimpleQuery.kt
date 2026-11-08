@@ -75,7 +75,8 @@ object ReportsCreateSimpleQuery {
         endTimePeriodLong: Long,
         setItemsOfCategories: Set<Int>,
         numbersOfAllCategories: Int,
-        languageTag: String = Constants.APP_LANGUAGE_ENGLISH
+        languageTag: String = Constants.APP_LANGUAGE_ENGLISH,
+        eventId: Long = -1
     ): SimpleSQLiteQuery {
         var query = mainQueryFullMoneyMoving(languageTag)
         val argsList: ArrayList<Any> = arrayListOf()
@@ -113,6 +114,10 @@ object ReportsCreateSimpleQuery {
         }
 
         query = checkTimePeriod(startTimePeriodLong, endTimePeriodLong, query, argsList)
+        if (eventId > 0) {
+            query += " AND EXISTS (SELECT 1 FROM payment_event_table pe WHERE pe.payment_id = money_moving_table.id AND pe.event_id = ?)"
+            argsList.add(eventId)
+        }
 
         Message.log(" ARGS ${argsList.joinToString()}")
         Message.log(query)

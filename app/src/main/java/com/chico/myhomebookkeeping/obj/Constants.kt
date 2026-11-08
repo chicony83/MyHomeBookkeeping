@@ -31,6 +31,7 @@ object Constants {
     const val ARGS_QUERY_PAYMENT_CASH_ACCOUNT_KEY = "queryCashAccount"
     const val ARGS_QUERY_PAYMENT_CURRENCY_KEY = "queryCurrency"
     const val ARGS_QUERY_PAYMENT_CATEGORY_KEY = "queryCategory"
+    const val ARGS_QUERY_PAYMENT_EVENT_KEY = "queryEvent"
     const val ARGS_QUERY_PAYMENT_CATEGORIES_INCOME_SPENDING_KEY = "queryCategoryIncomeSpending"
     const val ARGS_QUERY_PAYMENT_INCOME = "income"
     const val ARGS_QUERY_PAYMENT_SPENDING = "spending"

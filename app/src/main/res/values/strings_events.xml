@@ -1,0 +1,16 @@
+<resources>
+    <string name="event_payment_label">Event</string>
+    <string name="event_none">No event</string>
+    <string name="fragment_label_events">Events</string>
+    <string name="event_name">Name</string><string name="event_icon">Icon</string>
+    <string name="event_start">Start date and time</string><string name="event_end">End date and time</string>
+    <string name="event_auto_assign">Automatically assign payments in this period</string>
+    <string name="event_description">Comment</string><string name="event_add">Add event</string>
+    <string name="event_save">Save</string><string name="event_cancel">Cancel</string>
+    <string name="event_delete">Delete</string><string name="event_enabled_days">Event has been active for %1$d days</string>
+    <string name="event_open_end_notice">Without an end date, automatic assignment continues until you turn it off.</string>
+    <string name="event_invalid_period">The start must be before the end.</string>
+    <string name="event_filter_all">All events</string>
+    <string name="event_missing_name">Enter an event name.</string><string name="event_missing_date">Set a start date, an end date, or both.</string>
+    <string name="event_choose">Choose events…</string><string name="event_selected_count">Selected events: %1$d</string>
+</resources>

@@ -66,6 +66,18 @@
             </LinearLayout>
 
             <Button
+                android:id="@+id/selectEvent"
+                style="@style/ButtonsMatchParent_WrapContent"
+                android:text="@string/event_payment_label" />
+
+            <LinearLayout
+                style="@style/MatchParent_WrapContent"
+                android:orientation="horizontal">
+                <TextView style="@style/SelectedParamDescription" android:text="@string/event_payment_label" />
+                <TextView android:id="@+id/nameSelectedEvent" style="@style/SelectedParamName" android:text="@string/text_on_button_all_text" />
+            </LinearLayout>
+
+            <Button
                 android:id="@+id/selectCurrency"
                 style="@style/ButtonsMatchParent_WrapContent"
                 android:text="@string/text_on_button_select_currency" />

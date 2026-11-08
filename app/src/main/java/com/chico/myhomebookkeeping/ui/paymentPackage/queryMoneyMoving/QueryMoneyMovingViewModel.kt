@@ -17,6 +17,7 @@ import com.chico.myhomebookkeeping.db.dataBase
 import com.chico.myhomebookkeeping.db.entity.CashAccount
 import com.chico.myhomebookkeeping.db.entity.Categories
 import com.chico.myhomebookkeeping.db.entity.Currencies
+import com.chico.myhomebookkeeping.db.entity.Event
 import com.chico.myhomebookkeeping.domain.CashAccountsUseCase
 import com.chico.myhomebookkeeping.domain.CurrenciesUseCase
 
@@ -27,6 +28,7 @@ class QueryMoneyMovingViewModel(
     private val argsCashAccountKey = Constants.ARGS_QUERY_PAYMENT_CASH_ACCOUNT_KEY
     private val argsCurrencyKey = Constants.ARGS_QUERY_PAYMENT_CURRENCY_KEY
     private val argsCategoryKey = Constants.ARGS_QUERY_PAYMENT_CATEGORY_KEY
+    private val argsEventKey = Constants.ARGS_QUERY_PAYMENT_EVENT_KEY
     private val argsIncomeSpending = Constants.ARGS_QUERY_PAYMENT_CATEGORIES_INCOME_SPENDING_KEY
     private val argsNone = Constants.FOR_QUERY_NONE
 
@@ -41,6 +43,7 @@ class QueryMoneyMovingViewModel(
         dataBase.getDataBase(app.applicationContext).categoryDao()
     private val db: MoneyMovementDao =
         dataBase.getDataBase(app.applicationContext).moneyMovementDao()
+    private val eventDao = dataBase.getDataBase(app.applicationContext).eventDao()
 
     private val sharedPreferences: SharedPreferences = app.getSharedPreferences(
         spName,
@@ -66,6 +69,8 @@ class QueryMoneyMovingViewModel(
     var currencySP = -1
     var categorySP = -1
     private var incomeSpendingCategories: String = argsNone
+    var eventSP: Long = -1
+    val selectedEvent = MutableLiveData<Event?>()
 
 
 //    var cashAccountIdBundle: Int = -1
@@ -134,12 +139,21 @@ class QueryMoneyMovingViewModel(
         currencySP = spValues.getInt(argsCurrencyKey)
         categorySP = spValues.getInt(argsCategoryKey)
         incomeSpendingCategories = spValues.getString(argsIncomeSpending)?:argsNone
+        eventSP = spValues.getLong(argsEventKey)
+        if (eventSP > 0) kotlinx.coroutines.runBlocking { selectedEvent.postValue(eventDao.getAll().firstOrNull { it.eventId == eventSP }) }
     }
 
     fun reset() {
         _selectedCashAccount.postValue(null)
         _selectedCategory.postValue(null)
         _selectedCurrency.postValue(null)
+        eventSP = -1
+        selectedEvent.postValue(null)
+    }
+
+    fun selectEvent(event: Event?) {
+        eventSP = event?.eventId ?: -1L
+        selectedEvent.postValue(event)
     }
 
     fun saveData() {
@@ -147,6 +161,7 @@ class QueryMoneyMovingViewModel(
         spEditor.putInt(argsCashAccountKey, _selectedCashAccount.value?.cashAccountId ?: -1)
         spEditor.putInt(argsCategoryKey, _selectedCategory.value?.categoriesId ?: -1)
         spEditor.putString(argsIncomeSpending,incomeSpendingCategories)
+        spEditor.putLong(argsEventKey, eventSP)
 
         spEditor.commit()
     }

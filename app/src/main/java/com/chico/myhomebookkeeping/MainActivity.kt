@@ -138,6 +138,7 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_categories,
                 R.id.nav_currencies,
                 R.id.nav_cash_account,
+                R.id.nav_events,
                 R.id.nav_setting
             ),
             drawerLayout

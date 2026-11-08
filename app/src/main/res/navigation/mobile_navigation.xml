@@ -132,6 +132,11 @@
         tools:layout="@layout/fragment_reports" />
 
     <fragment
+        android:id="@+id/nav_events"
+        android:name="com.chico.myhomebookkeeping.ui.events.EventsFragment"
+        android:label="@string/fragment_label_events" />
+
+    <fragment
         android:id="@+id/nav_categories"
         android:name="com.chico.myhomebookkeeping.ui.categories.CategoriesFragment"
         android:label="@string/fragment_label_categories"

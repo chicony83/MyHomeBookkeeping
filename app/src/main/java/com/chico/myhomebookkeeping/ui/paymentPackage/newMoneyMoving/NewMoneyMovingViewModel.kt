@@ -521,6 +521,8 @@ class NewMoneyMovingViewModel(
         _dateTime.postValue(dateTime)
     }
 
+    fun currentPaymentTimestamp(): Long = dataTime.value?.parseTimeToMillis() ?: System.currentTimeMillis()
+
     private fun getTZ(): Int {
         return TimeZone.getDefault().getOffset(System.currentTimeMillis())
     }

@@ -33,6 +33,7 @@ class MoneyMovingViewModel(
     private val argsCashAccountKey = Constants.ARGS_QUERY_PAYMENT_CASH_ACCOUNT_KEY
     private val argsCurrencyKey = Constants.ARGS_QUERY_PAYMENT_CURRENCY_KEY
     private val argsCategoryKey = Constants.ARGS_QUERY_PAYMENT_CATEGORY_KEY
+    private val argsEventKey = Constants.ARGS_QUERY_PAYMENT_EVENT_KEY
     private val argsIncomeSpendingKey = Constants.ARGS_QUERY_PAYMENT_CATEGORIES_INCOME_SPENDING_KEY
     private val argsNone = Constants.FOR_QUERY_NONE
     private val argsIdMoneyMovingForChange = Constants.ARGS_CHANGE_PAYMENT_ID
@@ -53,6 +54,7 @@ class MoneyMovingViewModel(
     private var cashAccountIntSP = -1
     private var currencyIntSP: Int = -1
     private var categoryIntSP = -1
+    private var eventIdSP = -1L
     private var incomeSpendingStringSP: String = argsNone
 
     private val modelCheck = ModelCheck()
@@ -165,6 +167,7 @@ class MoneyMovingViewModel(
         cashAccountIntSP = getSP.getInt(argsCashAccountKey)
         currencyIntSP = getSP.getInt(argsCurrencyKey)
         categoryIntSP = getSP.getInt(argsCategoryKey)
+        eventIdSP = getSP.getLong(argsEventKey)
     }
 
     private suspend fun loadListOfMoneyMoving() = launchForResult {
@@ -175,6 +178,7 @@ class MoneyMovingViewModel(
             incomeSpendingStringSP,
             startTimePeriodLongSP,
             endTimePeriodLongSP,
+            eventIdSP,
             AppLanguage.getSelectedTag(app.applicationContext)
         )
         return@launchForResult getListMoneyMovement(query)

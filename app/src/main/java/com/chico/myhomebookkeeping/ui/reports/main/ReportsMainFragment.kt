@@ -69,6 +69,7 @@ class ReportsMainFragment : Fragment() {
             categoriesFilterText.observe(viewLifecycleOwner, {
                 binding.categoryFilterTextView.text = it
             })
+            eventFilterText.observe(viewLifecycleOwner) { binding.eventFilterTextView.text = it }
             reportCategoryItems.observe(viewLifecycleOwner, { items ->
                 lastReportItems = items
                 highlightedBreakdownPositions = emptySet()
@@ -102,6 +103,17 @@ class ReportsMainFragment : Fragment() {
             reportViewButton.setOnClickListener { showReportViewDialog() }
             categoryFilterButton.setOnClickListener {
                 navControlHelper.toSelectedFragment(R.id.nav_reports_categories_fragment)
+            }
+            eventFilterButton.setOnClickListener {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val events = reportsMainViewModel.getEvents()
+                    val labels = listOf(getString(R.string.event_filter_all)) + events.map { "${it.iconKey}  ${it.name}" }
+                    AlertDialog.Builder(requireContext()).setTitle(R.string.event_payment_label)
+                        .setItems(labels.toTypedArray()) { _, which ->
+                            reportsMainViewModel.selectEvent(events.getOrNull(which - 1))
+                            viewLifecycleOwner.lifecycleScope.launch { reportsMainViewModel.updateReports(true) }
+                        }.show()
+                }
             }
             periodFilterButton.setOnClickListener {
                 navControlHelper.moveToSelectTimePeriod()

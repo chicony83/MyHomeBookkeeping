@@ -83,7 +83,7 @@
                 android:layout_marginTop="@dimen/margin_normal"
                 android:baselineAligned="false"
                 android:orientation="horizontal"
-                android:weightSum="2"
+                android:weightSum="3"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/reportViewButton">
@@ -164,6 +164,22 @@
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toEndOf="@id/categoryFilterIconImageView"
                         app:layout_constraintTop_toTopOf="parent" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
+                <Space android:layout_width="@dimen/margin_double" android:layout_height="1dp" />
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/eventFilterButton"
+                    android:layout_width="0dp" android:layout_height="48dp"
+                    android:layout_weight="1" android:background="@drawable/button_filter_background"
+                    android:clickable="true" android:focusable="true" android:paddingStart="12dp" android:paddingEnd="12dp">
+                    <ImageView android:id="@+id/eventFilterIconImageView" android:layout_width="20dp" android:layout_height="20dp"
+                        android:src="@drawable/journal" android:contentDescription="@null"
+                        app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent" app:tint="@color/text_second_color" />
+                    <TextView android:id="@+id/eventFilterTextView" style="@style/ReportHelperText"
+                        android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="@dimen/margin_normal"
+                        android:gravity="center_vertical" android:maxLines="2" android:text="@string/text_on_button_all_text"
+                        app:layout_constraintStart_toEndOf="@id/eventFilterIconImageView" app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </LinearLayout>
 

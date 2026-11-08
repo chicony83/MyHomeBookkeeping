@@ -20,6 +20,7 @@ import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.Toast
+import android.widget.ArrayAdapter
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -30,6 +31,11 @@ import com.chico.myhomebookkeeping.R
 import com.chico.myhomebookkeeping.databinding.FragmentChangeMoneyMovingBinding
 import com.chico.myhomebookkeeping.db.entity.CashAccount
 import com.chico.myhomebookkeeping.db.entity.Currencies
+import com.chico.myhomebookkeeping.db.entity.Event
+import com.chico.myhomebookkeeping.db.entity.PaymentEvent
+import com.chico.myhomebookkeeping.db.dataBase
+import com.chico.myhomebookkeeping.ui.events.EventDropdownSelection
+import com.chico.myhomebookkeeping.ui.events.EventEditorDialog
 import com.chico.myhomebookkeeping.helpers.Around
 import com.chico.myhomebookkeeping.helpers.NavControlHelper
 import com.chico.myhomebookkeeping.helpers.UiHelper
@@ -66,6 +72,7 @@ class ChangeMoneyMovingFragment : Fragment() {
     private var amountFractionDigitsCount = Constants.QUICK_PAYMENT_AMOUNT_DEFAULT_FRACTION_DIGITS
     private var isSyncingAmountPickers = false
     private var keyboardLayoutListener: ViewTreeObserver.OnGlobalLayoutListener? = null
+    private var eventSelection: EventDropdownSelection? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -93,6 +100,18 @@ class ChangeMoneyMovingFragment : Fragment() {
         }
 
         with(binding) {
+            lifecycleScope.launch {
+                val dao = dataBase.getDataBase(requireContext()).eventDao()
+                val events = dao.getAll()
+                val existingIds = dao.getEventIdsForPayment(viewModel.currentPaymentId())
+                eventSelection = EventDropdownSelection(
+                    requireContext(), eventSpinner, events, existingIds, getString(R.string.event_none)
+                ) {
+                    EventEditorDialog.show(this@ChangeMoneyMovingFragment) { created ->
+                        eventSelection?.addEvent(created)
+                    }
+                }
+            }
             selectDateTimeButton.setOnClickListener { launchDatePicker() }
             selectCashAccountButton.setOnClickListener {
                 pressSelectButton(R.id.nav_cash_account)
@@ -449,6 +468,12 @@ class ChangeMoneyMovingFragment : Fragment() {
             val description = binding.description.text.toString()
             viewModel.saveDataToSp(amount, description)
             if (viewModel.changeMoneyMovementInDB(amount, description) > 0) {
+                val dao = dataBase.getDataBase(requireContext()).eventDao()
+                val paymentId = viewModel.currentPaymentId()
+                val selection = eventSelection
+                val eventIds = selection?.selectedIds.orEmpty().toList()
+                dao.removePaymentLinks(paymentId)
+                if (eventIds.isNotEmpty()) dao.addPaymentEvents(eventIds.map { PaymentEvent(paymentId, it) })
                 view?.hideKeyboard()
                 message(getString(R.string.message_entry_changed))
                 control.navigate(R.id.nav_money_moving)

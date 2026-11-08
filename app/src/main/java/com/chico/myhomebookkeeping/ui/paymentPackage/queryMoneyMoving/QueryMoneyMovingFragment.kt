@@ -5,12 +5,16 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.findNavController
 import com.chico.myhomebookkeeping.R
 import com.chico.myhomebookkeeping.databinding.FragmentMoneyMovingQueryBinding
 import com.chico.myhomebookkeeping.ui.categories.CategoriesFragment
+import com.chico.myhomebookkeeping.db.dataBase
+import kotlinx.coroutines.launch
 
 class QueryMoneyMovingFragment : Fragment() {
 
@@ -52,6 +56,7 @@ class QueryMoneyMovingFragment : Fragment() {
                     CategoriesFragment.openModeArgs(CategoriesFragment.OPEN_MODE_JOURNAL_FILTER)
                 )
             }
+            selectEvent.setOnClickListener { showEventFilter() }
             applyButton.setOnClickListener {
                 pressApplyButton()
             }
@@ -69,10 +74,25 @@ class QueryMoneyMovingFragment : Fragment() {
             selectedCategory.observe(viewLifecycleOwner, {
                 binding.nameSelectedCategory.text = it?.categoryName ?: textAll
             })
+            selectedEvent.observe(viewLifecycleOwner) {
+                binding.nameSelectedEvent.text = it?.let { event -> "${event.iconKey} ${event.name}" } ?: textAll
+            }
         }
 
         queryMoneyMovingViewModel.checkArguments(arguments)
 
+    }
+
+    private fun showEventFilter() = viewLifecycleOwner.lifecycleScope.launch {
+        val events = dataBase.getDataBase(requireContext()).eventDao().getAll()
+        val labels = listOf(textAll) + events.map { "${it.iconKey}  ${it.name}" }
+        val selected = events.indexOfFirst { it.eventId == queryMoneyMovingViewModel.eventSP } + 1
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.event_payment_label)
+            .setSingleChoiceItems(labels.toTypedArray(), selected) { dialog, which ->
+                queryMoneyMovingViewModel.selectEvent(events.getOrNull(which - 1))
+                dialog.dismiss()
+            }.setNegativeButton(R.string.event_cancel, null).show()
     }
 
     private fun pressApplyButton() {

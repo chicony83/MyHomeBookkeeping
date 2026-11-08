@@ -54,6 +54,20 @@
             </LinearLayout>
 
             <TextView
+                style="@style/TextDescriptions"
+                android:layout_marginTop="@dimen/margin_normal"
+                android:textColor="@color/categoryTextSecondary"
+                android:textSize="@dimen/H5"
+                android:text="@string/event_payment_label" />
+
+            <Spinner
+                android:id="@+id/eventSpinner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/input_field_background"
+                android:padding="@dimen/margin_half_normal" />
+
+            <TextView
                 android:id="@+id/sourceCashAccountLabel"
                 style="@style/TextDescriptions"
                 android:layout_marginTop="@dimen/margin_normal"

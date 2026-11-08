@@ -13,7 +13,7 @@ import com.chico.myhomebookkeeping.domain.DefaultBelarusianNames
 import com.chico.myhomebookkeeping.domain.DefaultGermanNames
 import com.chico.myhomebookkeeping.domain.DefaultPolishNames
 
-const val DATABASE_SCHEMA_VERSION = 15
+const val DATABASE_SCHEMA_VERSION = 16
 
 @Database(
     entities = [
@@ -26,7 +26,9 @@ const val DATABASE_SCHEMA_VERSION = 15
         ParentCategories::class,
         IconsResource::class,
         IconCategory::class,
-        PaymentType::class
+        PaymentType::class,
+        Event::class,
+        PaymentEvent::class
     ],
     version = DATABASE_SCHEMA_VERSION,
     exportSchema = true,
@@ -37,6 +39,7 @@ abstract class RoomDataBase : RoomDatabase() {
     abstract fun currenciesDao(): CurrenciesDao
     abstract fun moneyMovementDao(): MoneyMovementDao
     abstract fun fastPaymentsDao(): FastPaymentsDao
+    abstract fun eventDao(): EventDao
 
     //    abstract fun iconsDao(): IconsDao
     abstract fun parentCategoriesDao(): ParentCategoriesDao
@@ -65,8 +68,18 @@ object dataBase {
             .addMigrations(migration_12_to_13)
             .addMigrations(migration_13_to_14)
             .addMigrations(migration_14_to_15)
+            .addMigrations(migration_15_to_16)
             .addCallback(seedPaymentTypesOnCreate)
             .build()
+}
+
+private object migration_15_to_16 : Migration(15, 16) {
+    override fun migrate(database: SupportSQLiteDatabase) {
+        database.execSQL("CREATE TABLE IF NOT EXISTS `event_table` (`event_id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `icon_key` TEXT NOT NULL, `start_time` INTEGER, `end_time` INTEGER, `auto_assign` INTEGER NOT NULL, `comment` TEXT NOT NULL, `coordinates` TEXT)")
+        database.execSQL("CREATE TABLE IF NOT EXISTS `payment_event_table` (`payment_id` INTEGER NOT NULL, `event_id` INTEGER NOT NULL, PRIMARY KEY(`payment_id`, `event_id`), FOREIGN KEY(`payment_id`) REFERENCES `money_moving_table`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE, FOREIGN KEY(`event_id`) REFERENCES `event_table`(`event_id`) ON UPDATE NO ACTION ON DELETE CASCADE)")
+        database.execSQL("CREATE INDEX IF NOT EXISTS `index_payment_event_table_payment_id` ON `payment_event_table` (`payment_id`)")
+        database.execSQL("CREATE INDEX IF NOT EXISTS `index_payment_event_table_event_id` ON `payment_event_table` (`event_id`)")
+    }
 }
 
 private object migration_1_to_2 : Migration(1, 2) {

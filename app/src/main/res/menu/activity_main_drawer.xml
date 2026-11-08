@@ -49,6 +49,11 @@
             android:id="@+id/nav_cash_account"
             android:icon="@drawable/ic_credit_card"
             android:title="@string/fragment_label_cash_account" />
+        <item
+            android:contentDescription="@string/fragment_label_events"
+            android:id="@+id/nav_events"
+            android:icon="@drawable/journal"
+            android:title="@string/fragment_label_events" />
     </group>
     <group android:checkableBehavior="single">
         <item

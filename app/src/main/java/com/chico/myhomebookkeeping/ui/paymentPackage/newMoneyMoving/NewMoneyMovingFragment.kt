@@ -22,6 +22,8 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
+import android.widget.ArrayAdapter
+import android.widget.Spinner
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
@@ -34,6 +36,11 @@ import com.chico.myhomebookkeeping.R
 import com.chico.myhomebookkeeping.databinding.FragmentNewMoneyMovingBinding
 import com.chico.myhomebookkeeping.db.entity.CashAccount
 import com.chico.myhomebookkeeping.db.entity.Currencies
+import com.chico.myhomebookkeeping.db.entity.Event
+import com.chico.myhomebookkeeping.db.entity.PaymentEvent
+import com.chico.myhomebookkeeping.db.dataBase
+import com.chico.myhomebookkeeping.ui.events.EventDropdownSelection
+import com.chico.myhomebookkeeping.ui.events.EventEditorDialog
 import com.chico.myhomebookkeeping.helpers.Around
 import com.chico.myhomebookkeeping.helpers.NavControlHelper
 import com.chico.myhomebookkeeping.helpers.UiHelper
@@ -79,6 +86,7 @@ class NewMoneyMovingFragment : Fragment() {
     private var isSyncingTransferFields = false
     private var isTransferMoreExpanded = false
     private var keyboardLayoutListener: ViewTreeObserver.OnGlobalLayoutListener? = null
+    private var eventSelection: EventDropdownSelection? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -97,6 +105,18 @@ class NewMoneyMovingFragment : Fragment() {
         navControlHelper = NavControlHelper(controller = control)
 
         with(binding) {
+            lifecycleScope.launch {
+                val dao = dataBase.getDataBase(requireContext()).eventDao()
+                val events = dao.getAll()
+                val automatic = dao.getAutoAssigned(viewModel.currentPaymentTimestamp()).map { it.eventId }
+                eventSelection = EventDropdownSelection(
+                    requireContext(), eventSpinner, events, automatic, getString(R.string.event_none)
+                ) {
+                    EventEditorDialog.show(this@NewMoneyMovingFragment) { created ->
+                        eventSelection?.addEvent(created)
+                    }
+                }
+            }
 
             selectDateTimeButton.setOnClickListener {
                 launchDatePicker()
@@ -971,6 +991,7 @@ class NewMoneyMovingFragment : Fragment() {
                 description = description
             )
             if (result > 0) {
+                saveEventsForPayments(listOf(result))
 //                uiHelper.clearUiListEditText(
 //                    listOf(
 //                        binding.amount, binding.description
@@ -1005,6 +1026,7 @@ class NewMoneyMovingFragment : Fragment() {
                 description = description
             )
             if (result.all { it > 0 }) {
+                saveEventsForPayments(result)
                 view?.hideKeyboard()
                 viewModel.saveSPOfNewEntryIsAdded()
                 control.navigate(R.id.nav_money_moving)
@@ -1013,6 +1035,14 @@ class NewMoneyMovingFragment : Fragment() {
                 message(getString(R.string.message_entry_add_failed))
             }
         }
+    }
+
+    private suspend fun saveEventsForPayments(paymentIds: List<Long>) {
+        val dao = dataBase.getDataBase(requireContext()).eventDao()
+        val timestamp = viewModel.currentPaymentTimestamp()
+        val selection = eventSelection
+        val eventIds = (selection?.selectedIds.orEmpty() + if (selection?.suppressAutomaticAssignment == true) emptyList() else dao.getAutoAssigned(timestamp).map { it.eventId }).distinct()
+        if (eventIds.isNotEmpty()) dao.addPaymentEvents(paymentIds.flatMap { paymentId -> eventIds.map { PaymentEvent(paymentId, it) } })
     }
 
 

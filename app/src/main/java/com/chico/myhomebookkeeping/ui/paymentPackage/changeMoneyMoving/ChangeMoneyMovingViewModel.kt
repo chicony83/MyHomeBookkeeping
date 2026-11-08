@@ -227,6 +227,9 @@ class ChangeMoneyMovingViewModel(
         return getSP.getLong(argsIdMoneyMovingForChange)
     }
 
+    fun currentPaymentId(): Long = idMoneyMovingForChangeLong
+    fun currentPaymentTimestamp(): Long = _dateTime.value?.parseTimeToMillis() ?: System.currentTimeMillis()
+
     fun setDate(it: Long?) {
         date = it ?: 0
     }
