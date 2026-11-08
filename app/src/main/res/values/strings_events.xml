@@ -3,8 +3,9 @@
     <string name="event_none">No event</string>
     <string name="fragment_label_events">Events</string>
     <string name="event_name">Name</string><string name="event_icon">Icon</string>
+    <string name="event_form_add">Adding</string><string name="event_form_edit">Editing</string>
     <string name="event_start">Start date and time</string><string name="event_end">End date and time</string>
-    <string name="event_auto_assign">Automatically assign payments in this period</string>
+    <string name="event_auto_assign">Automatically assign payments to this event during the specified period</string>
     <string name="event_description">Comment</string><string name="event_add">Add event</string>
     <string name="event_save">Save</string><string name="event_cancel">Cancel</string>
     <string name="event_delete">Delete</string><string name="event_enabled_days">Event has been active for %1$d days</string>

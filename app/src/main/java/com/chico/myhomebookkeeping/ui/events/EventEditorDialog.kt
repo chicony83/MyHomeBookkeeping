@@ -1,9 +1,13 @@
 package com.chico.myhomebookkeeping.ui.events
 
+import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
-import android.widget.*
-import androidx.appcompat.app.AlertDialog
+import android.view.View
+import android.widget.ImageView
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.widget.SwitchCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.chico.myhomebookkeeping.R
@@ -15,6 +19,8 @@ import com.chico.myhomebookkeeping.icons.CategoryIconCatalog
 import com.chico.myhomebookkeeping.icons.setCategoryIcon
 import com.chico.myhomebookkeeping.interfaces.OnSelectIconCallBack
 import com.chico.myhomebookkeeping.ui.dialogs.SelectIconDialog
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -28,70 +34,112 @@ object EventEditorDialog {
             val database = dataBase.getDataBase(context)
             val icons = IconResourcesUseCase.getIconsList(database.iconResourcesDao())
                 .filter { it.iconName in CategoryIconCatalog.keys }
-            val box = LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(24, 8, 24, 0)
-            }
-            val name = EditText(context).apply { hint = context.getString(R.string.event_name); setText(existing?.name.orEmpty()) }
+            val layout = fragment.layoutInflater.inflate(R.layout.dialog_event_editor, null)
+            val nameLayout = layout.findViewById<TextInputLayout>(R.id.eventNameInputLayout)
+            val name = layout.findViewById<TextInputEditText>(R.id.eventNameEditText)
+            val start = layout.findViewById<View>(R.id.eventStartButton)
+            val end = layout.findViewById<View>(R.id.eventEndButton)
+            val startValue = layout.findViewById<TextView>(R.id.eventStartValueTextView)
+            val endValue = layout.findViewById<TextView>(R.id.eventEndValueTextView)
+            val auto = layout.findViewById<SwitchCompat>(R.id.eventAutoAssignCheckBox)
+            val comment = layout.findViewById<TextInputEditText>(R.id.eventCommentEditText)
+            val headerIcon = layout.findViewById<ImageView>(R.id.eventHeaderIconImageView)
+            val nameIcon = layout.findViewById<ImageView>(R.id.eventNameIconImageView)
+            val nameIconPicker = layout.findViewById<View>(R.id.eventNameIconPicker)
+            val commentIcon = layout.findViewById<ImageView>(R.id.eventCommentIconImageView)
+            val subtitle = layout.findViewById<TextView>(R.id.eventFormSubtitleTextView)
+
+            nameLayout.hint = context.getString(R.string.event_name) + " *"
+            subtitle.setText(if (existing == null) R.string.event_form_add else R.string.event_form_edit)
+            name.setText(existing?.name.orEmpty())
             var iconKey = existing?.iconKey ?: "flight"
-            val iconButton = ImageButton(context).apply {
-                contentDescription = context.getString(R.string.event_icon)
-                setCategoryIcon(iconKey)
-                setOnClickListener {
-                    val dialog = SelectIconDialog(icons, object : OnSelectIconCallBack {
-                        override fun selectIcon(icon: IconsResource) {
-                            iconKey = icon.iconName
-                            setCategoryIcon(iconKey)
-                        }
-                    })
-                    dialog.show(fragment.childFragmentManager, context.getString(R.string.tag_show_dialog))
-                }
-            }
             var startTime = existing?.startTime
             var endTime = existing?.endTime
-            val start = Button(context).apply { text = formatDate(context, startTime, R.string.event_start) }
-            val end = Button(context).apply { text = formatDate(context, endTime, R.string.event_end) }
-            start.setOnClickListener { pickDateTime(fragment, startTime, 0, 0) { startTime = it; start.text = formatDate(context, it, R.string.event_start) } }
-            end.setOnClickListener { pickDateTime(fragment, endTime, 23, 59) { endTime = it; end.text = formatDate(context, it, R.string.event_end) } }
-            start.setOnLongClickListener { startTime = null; start.text = formatDate(context, null, R.string.event_start); true }
-            end.setOnLongClickListener { endTime = null; end.text = formatDate(context, null, R.string.event_end); true }
-            val auto = CheckBox(context).apply { text = context.getString(R.string.event_auto_assign); isChecked = existing?.autoAssign ?: false }
-            val comment = EditText(context).apply { hint = context.getString(R.string.event_description); setText(existing?.comment.orEmpty()); minLines = 2 }
-            box.addView(name)
-            box.addView(iconButton, LinearLayout.LayoutParams(72, 56))
-            box.addView(start)
-            box.addView(end)
-            box.addView(auto)
-            box.addView(comment)
+            auto.isChecked = existing?.autoAssign ?: false
+            comment.setText(existing?.comment.orEmpty())
 
-            AlertDialog.Builder(context).setTitle(existing?.name ?: context.getString(R.string.event_add)).setView(box)
-                .setPositiveButton(R.string.event_save, null).setNegativeButton(R.string.event_cancel, null).create().also { dialog ->
-                    dialog.setOnShowListener {
-                        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                            if (name.text.toString().isBlank()) {
-                                Toast.makeText(context, R.string.event_missing_name, Toast.LENGTH_SHORT).show(); return@setOnClickListener
-                            }
-                            if (startTime == null && endTime == null) {
-                                Toast.makeText(context, R.string.event_missing_date, Toast.LENGTH_SHORT).show(); return@setOnClickListener
-                            }
-                            if (startTime != null && endTime != null && startTime!! > endTime!!) {
-                                Toast.makeText(context, R.string.event_invalid_period, Toast.LENGTH_SHORT).show(); return@setOnClickListener
-                            }
-                            if (auto.isChecked && endTime == null) Toast.makeText(context, R.string.event_open_end_notice, Toast.LENGTH_LONG).show()
-                            fragment.lifecycleScope.launch {
-                                val dao = dataBase.getDataBase(context).eventDao()
-                                val event = Event(existing?.eventId ?: 0, name.text.toString().trim(), iconKey, startTime, endTime, auto.isChecked, comment.text.toString())
-                                val saved = if (existing == null) event.copy(eventId = dao.insert(event)) else {
-                                    dao.update(event)
-                                    event
-                                }
-                                dialog.dismiss()
-                                onSaved(saved)
-                            }
-                        }
+            fun updateIcon() {
+                headerIcon.setCategoryIcon(iconKey)
+                nameIcon.setCategoryIcon(iconKey)
+            }
+            updateIcon()
+            commentIcon.setCategoryIcon("chat")
+            startValue.text = formatDateValue(startTime)
+            endValue.text = formatDateValue(endTime)
+
+            val dialog = AlertDialog.Builder(context).setView(layout).create()
+            fun showIconPicker() {
+                val iconDialog = SelectIconDialog(icons, object : OnSelectIconCallBack {
+                    override fun selectIcon(icon: IconsResource) {
+                        iconKey = icon.iconName
+                        updateIcon()
                     }
-                    dialog.show()
+                })
+                iconDialog.show(fragment.childFragmentManager, context.getString(R.string.tag_show_dialog))
+            }
+
+            nameIconPicker.setOnClickListener { showIconPicker() }
+            headerIcon.setOnClickListener { showIconPicker() }
+            layout.findViewById<View>(R.id.eventCloseButton).setOnClickListener { dialog.dismiss() }
+            start.setOnClickListener {
+                pickDateTime(fragment, startTime, 0, 0) {
+                    startTime = it
+                    startValue.text = formatDateValue(it)
                 }
+            }
+            end.setOnClickListener {
+                pickDateTime(fragment, endTime, 23, 59) {
+                    endTime = it
+                    endValue.text = formatDateValue(it)
+                }
+            }
+            start.setOnLongClickListener {
+                startTime = null
+                startValue.text = formatDateValue(null)
+                true
+            }
+            end.setOnLongClickListener {
+                endTime = null
+                endValue.text = formatDateValue(null)
+                true
+            }
+            layout.findViewById<View>(R.id.eventCancelButton).setOnClickListener { dialog.dismiss() }
+            layout.findViewById<View>(R.id.eventSaveButton).setOnClickListener {
+                if (name.text.isNullOrBlank()) {
+                    Toast.makeText(context, R.string.event_missing_name, Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                if (startTime == null && endTime == null) {
+                    Toast.makeText(context, R.string.event_missing_date, Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                if (startTime != null && endTime != null && startTime!! > endTime!!) {
+                    Toast.makeText(context, R.string.event_invalid_period, Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                if (auto.isChecked && endTime == null) {
+                    Toast.makeText(context, R.string.event_open_end_notice, Toast.LENGTH_LONG).show()
+                }
+                fragment.lifecycleScope.launch {
+                    val dao = dataBase.getDataBase(context).eventDao()
+                    val event = Event(
+                        existing?.eventId ?: 0,
+                        name.text.toString().trim(),
+                        iconKey,
+                        startTime,
+                        endTime,
+                        auto.isChecked,
+                        comment.text?.toString().orEmpty()
+                    )
+                    val saved = if (existing == null) event.copy(eventId = dao.insert(event)) else {
+                        dao.update(event)
+                        event
+                    }
+                    dialog.dismiss()
+                    onSaved(saved)
+                }
+            }
+            dialog.show()
         }
     }
 
@@ -99,7 +147,10 @@ object EventEditorDialog {
         val context = fragment.requireContext()
         val calendar = Calendar.getInstance().apply {
             if (initial != null) timeInMillis = initial else {
-                set(Calendar.HOUR_OF_DAY, defaultHour); set(Calendar.MINUTE, defaultMinute); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+                set(Calendar.HOUR_OF_DAY, defaultHour)
+                set(Calendar.MINUTE, defaultMinute)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
             }
         }
         DatePickerDialog(context, { _, year, month, day ->
@@ -108,12 +159,14 @@ object EventEditorDialog {
                 set(Calendar.MILLISECOND, 0)
             }
             TimePickerDialog(context, { _, hour, minute ->
-                selected.set(Calendar.HOUR_OF_DAY, hour); selected.set(Calendar.MINUTE, minute); onSelected(selected.timeInMillis)
+                selected.set(Calendar.HOUR_OF_DAY, hour)
+                selected.set(Calendar.MINUTE, minute)
+                onSelected(selected.timeInMillis)
             }, calendar.get(Calendar.HOUR_OF_DAY), calendar.get(Calendar.MINUTE), true).show()
         }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show()
     }
 
-    private fun formatDate(context: android.content.Context, value: Long?, label: Int): String = value?.let {
-        context.getString(label) + ": " + SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(it))
-    } ?: (context.getString(label) + " —")
+    private fun formatDateValue(value: Long?): String = value?.let {
+        SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(it))
+    } ?: "—"
 }

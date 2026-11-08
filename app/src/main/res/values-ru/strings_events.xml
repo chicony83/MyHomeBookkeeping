@@ -3,8 +3,9 @@
     <string name="event_none">Без события</string>
     <string name="fragment_label_events">События</string>
     <string name="event_name">Название</string><string name="event_icon">Иконка</string>
+    <string name="event_form_add">Добавление</string><string name="event_form_edit">Редактирование</string>
     <string name="event_start">Дата и время начала</string><string name="event_end">Дата и время окончания</string>
-    <string name="event_auto_assign">Автоматически привязывать платежи в этот период</string>
+    <string name="event_auto_assign">Автоматически привязывать платежи к этому событию в указанный период</string>
     <string name="event_description">Комментарий</string><string name="event_add">Добавить событие</string>
     <string name="event_save">Сохранить</string><string name="event_cancel">Отмена</string>
     <string name="event_delete">Удалить</string><string name="event_enabled_days">Событие активно %1$d дн.</string>

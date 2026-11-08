@@ -3,8 +3,9 @@
     <string name="event_none">Bez wydarzenia</string>
     <string name="fragment_label_events">Wydarzenia</string>
     <string name="event_name">Nazwa</string><string name="event_icon">Ikona</string>
+    <string name="event_form_add">Dodawanie</string><string name="event_form_edit">Edycja</string>
     <string name="event_start">Data i godzina rozpoczęcia</string><string name="event_end">Data i godzina zakończenia</string>
-    <string name="event_auto_assign">Automatycznie przypisuj płatności w tym okresie</string>
+    <string name="event_auto_assign">Automatycznie przypisuj płatności do tego wydarzenia we wskazanym okresie</string>
     <string name="event_description">Komentarz</string><string name="event_add">Dodaj wydarzenie</string>
     <string name="event_save">Zapisz</string><string name="event_cancel">Anuluj</string>
     <string name="event_delete">Usuń</string><string name="event_enabled_days">Wydarzenie trwa %1$d dni</string>

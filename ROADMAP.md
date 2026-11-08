@@ -19,6 +19,15 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Add receipt recognition with AI.
 - Add a home-screen widget for quickly adding a receipt.
 
+## Events
+
+- Completed: add event management with an icon, optional start/end date and time, automatic payment assignment, comment, and a text coordinate field reserved for future map support.
+- Completed: link payments to multiple events through a many-to-many relation and migrate the database for event storage.
+- Completed: assign matching automatic events using the payment date; allow manually removing an event from a payment without deleting the payment.
+- Completed: allow selecting multiple events on payment creation and editing, including an explicit No event choice.
+- Completed: filter the Journal and Reports by event while keeping their other filters available.
+- Completed: style the event editor with the existing dialog fields, icons, colors, switches, and button treatments.
+
 ## Journal
 
 - Completed: include incoming and outgoing transfers in the per-currency `+` and `-` journal totals while keeping the balance calculation unchanged.

@@ -3,8 +3,9 @@
     <string name="event_none">Kein Ereignis</string>
     <string name="fragment_label_events">Ereignisse</string>
     <string name="event_name">Name</string><string name="event_icon">Symbol</string>
+    <string name="event_form_add">Hinzufügen</string><string name="event_form_edit">Bearbeitung</string>
     <string name="event_start">Startdatum und -uhrzeit</string><string name="event_end">Enddatum und -uhrzeit</string>
-    <string name="event_auto_assign">Zahlungen in diesem Zeitraum automatisch zuordnen</string>
+    <string name="event_auto_assign">Zahlungen im angegebenen Zeitraum automatisch diesem Ereignis zuordnen</string>
     <string name="event_description">Kommentar</string><string name="event_add">Ereignis hinzufügen</string>
     <string name="event_save">Speichern</string><string name="event_cancel">Abbrechen</string>
     <string name="event_delete">Löschen</string><string name="event_enabled_days">Ereignis ist seit %1$d Tagen aktiv</string>

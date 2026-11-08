@@ -3,8 +3,9 @@
     <string name="event_none">Biez padziei</string>
     <string name="fragment_label_events">Padziei</string>
     <string name="event_name">Nazwa</string><string name="event_icon">Abrazok</string>
+    <string name="event_form_add">Dadańnie</string><string name="event_form_edit">Redahavannie</string>
     <string name="event_start">Data i čas pačatku</string><string name="event_end">Data i čas zakançańnia</string>
-    <string name="event_auto_assign">Aŭtamatyčna pryviazvać plačiažy ŭ hety pieryjad</string>
+    <string name="event_auto_assign">Aŭtamatyčna pryviazvać plačiažy da hetaj padzei ŭ zadadzieny pieryjad</string>
     <string name="event_description">Kamientaryj</string><string name="event_add">Dadać padzieju</string>
     <string name="event_save">Zachavać</string><string name="event_cancel">Skasavać</string>
     <string name="event_delete">Vydalić</string><string name="event_enabled_days">Padzieja aktyŭnaja %1$d dzion</string>
