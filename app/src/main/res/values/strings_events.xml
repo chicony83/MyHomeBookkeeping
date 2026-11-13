@@ -5,6 +5,7 @@
     <string name="event_name">Name</string><string name="event_icon">Icon</string>
     <string name="event_form_add">Adding</string><string name="event_form_edit">Editing</string>
     <string name="event_start">Start date and time</string><string name="event_end">End date and time</string>
+    <string name="event_add_dates">Add dates</string>
     <string name="event_auto_assign">Automatically assign payments to this event during the specified period</string>
     <string name="event_description">Comment</string><string name="event_add">Add event</string>
     <string name="event_save">Save</string><string name="event_cancel">Cancel</string>
@@ -12,7 +13,7 @@
     <string name="event_open_end_notice">Without an end date, automatic assignment continues until you turn it off.</string>
     <string name="event_invalid_period">The start must be before the end.</string>
     <string name="event_filter_all">All events</string>
-    <string name="event_missing_name">Enter an event name.</string><string name="event_missing_date">Set a start date, an end date, or both.</string>
+    <string name="event_missing_name">Enter an event name.</string>
     <string name="event_duplicate_name">An event with this name already exists.</string>
     <string name="event_choose">Choose events…</string><string name="event_selected_count">Selected events: %1$d</string>
 </resources>

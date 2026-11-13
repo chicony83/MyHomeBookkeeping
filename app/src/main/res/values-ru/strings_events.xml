@@ -5,6 +5,7 @@
     <string name="event_name">Название</string><string name="event_icon">Иконка</string>
     <string name="event_form_add">Добавление</string><string name="event_form_edit">Редактирование</string>
     <string name="event_start">Дата и время начала</string><string name="event_end">Дата и время окончания</string>
+    <string name="event_add_dates">Добавить даты</string>
     <string name="event_auto_assign">Автоматически привязывать платежи к этому событию в указанный период</string>
     <string name="event_description">Комментарий</string><string name="event_add">Добавить событие</string>
     <string name="event_save">Сохранить</string><string name="event_cancel">Отмена</string>
@@ -12,7 +13,7 @@
     <string name="event_open_end_notice">Без даты окончания автоматическая привязка продолжится, пока вы её не отключите.</string>
     <string name="event_invalid_period">Начало должно быть раньше окончания.</string>
     <string name="event_filter_all">Все события</string>
-    <string name="event_missing_name">Укажите название события.</string><string name="event_missing_date">Укажите дату начала, дату окончания или обе.</string>
+    <string name="event_missing_name">Укажите название события.</string>
     <string name="event_duplicate_name">Событие с таким названием уже существует.</string>
     <string name="event_choose">Выбрать события…</string><string name="event_selected_count">Выбрано событий: %1$d</string>
 </resources>

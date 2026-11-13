@@ -5,6 +5,7 @@
     <string name="event_name">Nazwa</string><string name="event_icon">Abrazok</string>
     <string name="event_form_add">Dadańnie</string><string name="event_form_edit">Redahavannie</string>
     <string name="event_start">Data i čas pačatku</string><string name="event_end">Data i čas zakançańnia</string>
+    <string name="event_add_dates">Dadać daty</string>
     <string name="event_auto_assign">Aŭtamatyčna pryviazvać plačiažy da hetaj padzei ŭ zadadzieny pieryjad</string>
     <string name="event_description">Kamientaryj</string><string name="event_add">Dadać padzieju</string>
     <string name="event_save">Zachavać</string><string name="event_cancel">Skasavać</string>
@@ -12,7 +13,7 @@
     <string name="event_open_end_notice">Biez daty zakançańnia aŭtamatyčnaja pryviazka praciahniecca, pakul vy jaje nie vyklučycie.</string>
     <string name="event_invalid_period">Pačatak pavinien być raniej za zakançańnie.</string>
     <string name="event_filter_all">Usie padziei</string>
-    <string name="event_missing_name">Ukážycie nazvu padziei.</string><string name="event_missing_date">Ukážycie datu pačatku, datu zakançańnia albo abiedźvie.</string>
+    <string name="event_missing_name">Ukážycie nazvu padziei.</string>
     <string name="event_duplicate_name">Padzieja z takoj nazvaj užo isnuje.</string>
     <string name="event_choose">Vybrać padziei…</string><string name="event_selected_count">Vybrana padziej: %1$d</string>
 </resources>

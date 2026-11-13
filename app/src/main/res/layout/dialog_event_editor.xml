@@ -116,6 +116,44 @@
         </FrameLayout>
 
         <LinearLayout
+            android:id="@+id/eventDatesHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_normal"
+            android:background="@drawable/category_child_background"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:minHeight="56dp"
+            android:orientation="horizontal"
+            android:padding="@dimen/margin_normal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/event_add_dates"
+                android:textColor="@color/inputText"
+                android:textSize="@dimen/H5"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/eventDatesExpandIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/category_arrow_drop_down"
+                android:tint="@color/text_second_color" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/eventDatesContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+        <LinearLayout
             android:id="@+id/eventStartButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -227,6 +265,8 @@
             android:text="@string/event_auto_assign"
             android:textColor="@color/inputText"
             android:textSize="@dimen/H5" />
+
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"

@@ -5,6 +5,7 @@
     <string name="event_name">Name</string><string name="event_icon">Symbol</string>
     <string name="event_form_add">Hinzufügen</string><string name="event_form_edit">Bearbeitung</string>
     <string name="event_start">Startdatum und -uhrzeit</string><string name="event_end">Enddatum und -uhrzeit</string>
+    <string name="event_add_dates">Daten hinzufügen</string>
     <string name="event_auto_assign">Zahlungen im angegebenen Zeitraum automatisch diesem Ereignis zuordnen</string>
     <string name="event_description">Kommentar</string><string name="event_add">Ereignis hinzufügen</string>
     <string name="event_save">Speichern</string><string name="event_cancel">Abbrechen</string>
@@ -12,7 +13,7 @@
     <string name="event_open_end_notice">Ohne Enddatum läuft die automatische Zuordnung weiter, bis du sie ausschaltest.</string>
     <string name="event_invalid_period">Der Start muss vor dem Ende liegen.</string>
     <string name="event_filter_all">Alle Ereignisse</string>
-    <string name="event_missing_name">Gib einen Ereignisnamen ein.</string><string name="event_missing_date">Lege ein Startdatum, ein Enddatum oder beide fest.</string>
+    <string name="event_missing_name">Gib einen Ereignisnamen ein.</string>
     <string name="event_duplicate_name">Ein Ereignis mit diesem Namen existiert bereits.</string>
     <string name="event_choose">Ereignisse auswählen…</string><string name="event_selected_count">Ausgewählte Ereignisse: %1$d</string>
 </resources>

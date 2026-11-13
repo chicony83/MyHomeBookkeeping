@@ -5,6 +5,7 @@
     <string name="event_name">Назва</string><string name="event_icon">Абразок</string>
     <string name="event_form_add">Даданне</string><string name="event_form_edit">Рэдагаванне</string>
     <string name="event_start">Дата і час пачатку</string><string name="event_end">Дата і час заканчэння</string>
+    <string name="event_add_dates">Дадаць даты</string>
     <string name="event_auto_assign">Аўтаматычна прывязваць плацяжы да гэтай падзеі ў зададзены перыяд</string>
     <string name="event_description">Каментарый</string><string name="event_add">Дадаць падзею</string>
     <string name="event_save">Захаваць</string><string name="event_cancel">Скасаваць</string>
@@ -12,7 +13,7 @@
     <string name="event_open_end_notice">Без даты заканчэння аўтаматычная прывязка будзе працягвацца, пакуль вы яе не выключыце.</string>
     <string name="event_invalid_period">Пачатак павінен быць раней за заканчэнне.</string>
     <string name="event_filter_all">Усе падзеі</string>
-    <string name="event_missing_name">Укажыце назву падзеі.</string><string name="event_missing_date">Укажыце дату пачатку, дату заканчэння або абедзве.</string>
+    <string name="event_missing_name">Укажыце назву падзеі.</string>
     <string name="event_duplicate_name">Падзея з такой назвай ужо існуе.</string>
     <string name="event_choose">Выбраць падзеі…</string><string name="event_selected_count">Выбрана падзей: %1$d</string>
 </resources>

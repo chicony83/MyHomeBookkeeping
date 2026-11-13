@@ -5,6 +5,7 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.view.View
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.widget.SwitchCompat
@@ -42,6 +43,9 @@ object EventEditorDialog {
             val startValue = layout.findViewById<TextView>(R.id.eventStartValueTextView)
             val endValue = layout.findViewById<TextView>(R.id.eventEndValueTextView)
             val auto = layout.findViewById<SwitchCompat>(R.id.eventAutoAssignCheckBox)
+            val datesHeader = layout.findViewById<View>(R.id.eventDatesHeader)
+            val datesContent = layout.findViewById<LinearLayout>(R.id.eventDatesContent)
+            val datesExpandIcon = layout.findViewById<ImageView>(R.id.eventDatesExpandIcon)
             val comment = layout.findViewById<TextInputEditText>(R.id.eventCommentEditText)
             val headerIcon = layout.findViewById<ImageView>(R.id.eventHeaderIconImageView)
             val nameIcon = layout.findViewById<ImageView>(R.id.eventNameIconImageView)
@@ -66,6 +70,15 @@ object EventEditorDialog {
             commentIcon.setCategoryIcon("chat")
             startValue.text = formatDateValue(startTime)
             endValue.text = formatDateValue(endTime)
+
+            fun setDatesExpanded(expanded: Boolean) {
+                datesContent.visibility = if (expanded) View.VISIBLE else View.GONE
+                datesExpandIcon.rotation = if (expanded) 180f else 0f
+            }
+            setDatesExpanded(false)
+            datesHeader.setOnClickListener {
+                setDatesExpanded(datesContent.visibility != View.VISIBLE)
+            }
 
             val dialog = AlertDialog.Builder(context).setView(layout).create()
             fun showIconPicker() {
@@ -107,10 +120,6 @@ object EventEditorDialog {
             layout.findViewById<View>(R.id.eventSaveButton).setOnClickListener {
                 if (name.text.isNullOrBlank()) {
                     Toast.makeText(context, R.string.event_missing_name, Toast.LENGTH_SHORT).show()
-                    return@setOnClickListener
-                }
-                if (startTime == null && endTime == null) {
-                    Toast.makeText(context, R.string.event_missing_date, Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
                 if (startTime != null && endTime != null && startTime!! > endTime!!) {

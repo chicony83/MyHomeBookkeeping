@@ -28,6 +28,7 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Completed: filter the Journal and Reports by event while keeping their other filters available.
 - Completed: style the event editor with the existing dialog fields, icons, colors, switches, and button treatments.
 - Completed: prevent duplicate event names after trimming and collapsing whitespace, comparing case-insensitively while allowing an event to keep its own name when edited.
+- Completed: make event dates optional and place the date fields and automatic payment assignment switch inside a collapsed “Add dates” section.
 
 ## Journal
 
