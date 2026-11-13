@@ -160,6 +160,7 @@ object Constants {
     const val START_FRAGMENT_JOURNAL = "journal"
 
     const val QUICK_ACCESS_PANEL_ITEMS = "quick_access_panel_items"
+    const val QUICK_ACCESS_CATEGORIES_PLUS_ENABLED = "quick_access_categories_plus_enabled"
 
     const val JOURNAL_CURRENCY_DISPLAY_MODE = "journal_currency_display_mode"
     const val JOURNAL_CURRENCY_DISPLAY_NAME = "name"

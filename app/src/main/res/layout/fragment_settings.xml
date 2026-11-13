@@ -172,6 +172,21 @@
                     android:textStyle="bold" />
 
                 <LinearLayout
+                    android:id="@+id/quickAccessCategoriesPlusRow"
+                    style="@style/SettingsToggleRow">
+
+                    <TextView
+                        style="@style/SettingsValueLabel"
+                        android:text="@string/quick_access_categories_plus_toggle" />
+
+                    <CheckBox
+                        android:id="@+id/quickAccessCategoriesPlusCheckBox"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:contentDescription="@string/quick_access_categories_plus_toggle" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/quickAccessButtonsContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

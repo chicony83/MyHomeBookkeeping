@@ -41,7 +41,7 @@ object QuickAccessPanel {
             key = "categories_plus",
             destinationId = R.id.nav_categories,
             titleRes = R.string.quick_access_categories_plus,
-            iconRes = R.drawable.ic_menu_category
+            iconRes = R.drawable.add
         ),
         Item(
             key = "currencies",
@@ -76,7 +76,7 @@ object QuickAccessPanel {
     )
 
     private val defaultKeys = listOf(
-        "categories",
+        "categories_plus",
         "journal",
         "reports",
         "settings"
@@ -89,13 +89,41 @@ object QuickAccessPanel {
 
     fun getKeys(sharedPreferences: SharedPreferences): List<String> {
         val savedValue = sharedPreferences.getString(Constants.QUICK_ACCESS_PANEL_ITEMS, null)
-        val keys = savedValue
+        val storedKeys = savedValue
             ?.split(SEPARATOR)
             ?.map { it.trim() }
             ?.filter { it.isNotBlank() }
             ?: defaultKeys
+        val categoriesPlusEnabled = isCategoriesPlusEnabled(sharedPreferences)
+        val keys = storedKeys.map { key ->
+            when (key) {
+                "categories", "categories_plus" ->
+                    if (categoriesPlusEnabled) "categories_plus" else "categories"
+                else -> key
+            }
+        }
+
+        if (savedValue != null && keys != storedKeys) {
+            saveKeys(sharedPreferences, keys)
+        }
 
         return normalizeKeys(keys)
+    }
+
+    fun isCategoriesPlusEnabled(sharedPreferences: SharedPreferences): Boolean =
+        sharedPreferences.getBoolean(Constants.QUICK_ACCESS_CATEGORIES_PLUS_ENABLED, true)
+
+    fun setCategoriesPlusEnabled(sharedPreferences: SharedPreferences, enabled: Boolean) {
+        sharedPreferences.edit()
+            .putBoolean(Constants.QUICK_ACCESS_CATEGORIES_PLUS_ENABLED, enabled)
+            .apply()
+        val categoryKey = if (enabled) "categories_plus" else "categories"
+        saveKeys(
+            sharedPreferences,
+            getKeys(sharedPreferences).map { key ->
+                if (key == "categories" || key == "categories_plus") categoryKey else key
+            }
+        )
     }
 
     fun saveKeys(sharedPreferences: SharedPreferences, keys: List<String>) {

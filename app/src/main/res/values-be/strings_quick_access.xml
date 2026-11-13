@@ -7,4 +7,5 @@
   <string name="quick_access_none">Нічога</string>
   <string name="quick_access_already_added">Гэты элемент ужо выбраны</string>
   <string name="quick_access_categories_plus">+</string>
+  <string name="quick_access_categories_plus_toggle">Паказваць «+» замест «Катэгорыі»</string>
 </resources>

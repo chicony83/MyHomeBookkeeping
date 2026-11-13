@@ -192,6 +192,9 @@ class SettingsFragment : Fragment() {
                 isCalculatorButtonVisible = isChecked
                 if (!isBindingSettings) saveQuickPaymentSettings()
             }
+            quickAccessCategoriesPlusCheckBox.setOnCheckedChangeListener { _, isChecked ->
+                if (!isBindingSettings) settingsViewModel.saveCategoriesPlusEnabled(isChecked)
+            }
             amountInputModeRow.setOnClickListener {
                 showChoiceDialog(
                     title = getString(R.string.quick_payment_amount_input),
@@ -350,6 +353,7 @@ class SettingsFragment : Fragment() {
                 }
             }
             bindToggleRow(calculatorRow, calculatorCheckBox)
+            bindToggleRow(quickAccessCategoriesPlusRow, quickAccessCategoriesPlusCheckBox)
             bindToggleRow(categoryUsageCountRow, categoryUsageCountCheckBox)
             bindToggleRow(recentCategoriesPanelRow, recentCategoriesPanelCheckBox)
             bindToggleRow(recentCategoriesPanelTitleRow, recentCategoriesPanelTitleCheckBox)
@@ -391,6 +395,11 @@ class SettingsFragment : Fragment() {
             quickAccessItems.observe(viewLifecycleOwner) {
                 quickAccessItemKeys = it
                 bindQuickAccessSettings()
+            }
+            categoriesPlusEnabled.observe(viewLifecycleOwner) {
+                isBindingSettings = true
+                binding.quickAccessCategoriesPlusCheckBox.isChecked = it
+                isBindingSettings = false
             }
             appLanguage.observe(viewLifecycleOwner) {
                 selectedAppLanguageTag = it

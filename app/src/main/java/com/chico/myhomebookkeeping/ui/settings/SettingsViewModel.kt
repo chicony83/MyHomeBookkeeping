@@ -48,6 +48,10 @@ class SettingsViewModel(
     val quickAccessItems: LiveData<List<String>>
         get() = _quickAccessItems
 
+    private val _categoriesPlusEnabled = MutableLiveData<Boolean>()
+    val categoriesPlusEnabled: LiveData<Boolean>
+        get() = _categoriesPlusEnabled
+
     private val _appLanguage = MutableLiveData<String>()
     val appLanguage: LiveData<String>
         get() = _appLanguage
@@ -116,6 +120,7 @@ class SettingsViewModel(
         _quickPaymentSettings.value = getQuickPaymentSettings()
         _startFragment.value = getStartFragment()
         _quickAccessItems.value = QuickAccessPanel.getKeys(sharedPreferences)
+        _categoriesPlusEnabled.value = QuickAccessPanel.isCategoriesPlusEnabled(sharedPreferences)
         _appLanguage.value = AppLanguage.getSelectedTag(app.applicationContext)
         _journalCurrencyDisplayMode.value = getJournalCurrencyDisplayMode()
         _journalShowCurrency.value = getJournalShowCurrency()
@@ -166,7 +171,20 @@ class SettingsViewModel(
     }
 
     fun saveQuickAccessItems(items: List<String>) {
+        items.firstOrNull { it == "categories" || it == "categories_plus" }?.let { categoryKey ->
+            val enabled = categoryKey == "categories_plus"
+            sharedPreferences.edit()
+                .putBoolean(Constants.QUICK_ACCESS_CATEGORIES_PLUS_ENABLED, enabled)
+                .apply()
+            _categoriesPlusEnabled.value = enabled
+        }
         QuickAccessPanel.saveKeys(sharedPreferences, items)
+        _quickAccessItems.value = QuickAccessPanel.getKeys(sharedPreferences)
+    }
+
+    fun saveCategoriesPlusEnabled(enabled: Boolean) {
+        QuickAccessPanel.setCategoriesPlusEnabled(sharedPreferences, enabled)
+        _categoriesPlusEnabled.value = QuickAccessPanel.isCategoriesPlusEnabled(sharedPreferences)
         _quickAccessItems.value = QuickAccessPanel.getKeys(sharedPreferences)
     }
 

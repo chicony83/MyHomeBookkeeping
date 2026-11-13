@@ -23,6 +23,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.MenuItemCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.updatePadding
 import androidx.lifecycle.ViewModelProvider
@@ -461,8 +462,18 @@ class MainActivity : AppCompatActivity() {
             menu.removeItem(menu.getItem(0).itemId)
         }
         QuickAccessPanel.getItems(sharedPreferences).forEachIndexed { index, item ->
-            menu.add(Menu.NONE, item.destinationId, index, item.titleRes)
-                .setIcon(item.iconRes)
+            val isCategoriesPlus = item.key == "categories_plus"
+            val menuItem = menu.add(
+                Menu.NONE,
+                item.destinationId,
+                index,
+                if (isCategoriesPlus) "" else getString(item.titleRes)
+            ).setIcon(item.iconRes)
+            if (isCategoriesPlus) {
+                val categoriesLabel = getString(R.string.bottom_navigation_categories)
+                MenuItemCompat.setContentDescription(menuItem, categoriesLabel)
+                MenuItemCompat.setTooltipText(menuItem, categoriesLabel)
+            }
         }
         selectedDestinationId?.let {
             if (menu.findItem(it) != null) bottomNavigationView.selectedItemId = it

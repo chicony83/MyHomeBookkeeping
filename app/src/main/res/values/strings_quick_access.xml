@@ -7,4 +7,5 @@
   <string name="quick_access_none">Nothing</string>
   <string name="quick_access_already_added">This item is already selected</string>
   <string name="quick_access_categories_plus">+</string>
+  <string name="quick_access_categories_plus_toggle">Show “+” instead of “Categories”</string>
 </resources>
