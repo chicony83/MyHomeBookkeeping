@@ -110,7 +110,7 @@ class NewMoneyMovingFragment : Fragment() {
                 val events = dao.getAll()
                 val automatic = dao.getAutoAssigned(viewModel.currentPaymentTimestamp()).map { it.eventId }
                 eventSelection = EventDropdownSelection(
-                    requireContext(), eventSpinner, events, automatic, getString(R.string.event_none)
+                    requireContext(), eventSelectorButton, events, automatic, getString(R.string.event_none)
                 ) {
                     EventEditorDialog.show(this@NewMoneyMovingFragment) { created ->
                         eventSelection?.addEvent(created)

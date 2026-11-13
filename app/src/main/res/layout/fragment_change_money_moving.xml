@@ -41,12 +41,10 @@
                 android:textSize="@dimen/H5"
                 android:text="@string/event_payment_label" />
 
-            <Spinner
-                android:id="@+id/eventSpinner"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/input_field_background"
-                android:padding="@dimen/margin_half_normal" />
+            <Button
+                android:id="@+id/eventSelectorButton"
+                style="@style/ButtonFullWidth"
+                android:text="@string/event_none" />
 
             <TextView
                 style="@style/TextDescriptions"
