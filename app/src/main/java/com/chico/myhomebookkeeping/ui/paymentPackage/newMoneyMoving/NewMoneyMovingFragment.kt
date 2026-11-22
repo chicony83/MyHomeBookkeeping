@@ -87,6 +87,7 @@ class NewMoneyMovingFragment : Fragment() {
     private var isTransferMoreExpanded = false
     private var keyboardLayoutListener: ViewTreeObserver.OnGlobalLayoutListener? = null
     private var eventSelection: EventDropdownSelection? = null
+    private var isShowingEventSettings = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -104,20 +105,33 @@ class NewMoneyMovingFragment : Fragment() {
         control = activity?.findNavController(R.id.nav_host_fragment)!!
         navControlHelper = NavControlHelper(controller = control)
 
-        with(binding) {
-            lifecycleScope.launch {
-                val dao = dataBase.getDataBase(requireContext()).eventDao()
-                val events = dao.getAll()
-                val automatic = dao.getAutoAssigned(viewModel.currentPaymentTimestamp()).map { it.eventId }
-                eventSelection = EventDropdownSelection(
-                    requireContext(), eventSelectorButton, events, automatic, getString(R.string.event_none)
-                ) {
-                    EventEditorDialog.show(this@NewMoneyMovingFragment) { created ->
-                        eventSelection?.addEvent(created)
+        val eventSettingsFragment = (childFragmentManager.findFragmentById(R.id.eventSettingsPage)
+            as? EventSettingsFragment) ?: EventSettingsFragment().also {
+            childFragmentManager.beginTransaction()
+                .add(R.id.eventSettingsPage, it)
+                .commitNow()
+        }
+        binding.root.onSwipeLeft = { showEventSettings() }
+        binding.root.onSwipeRight = { showMainPaymentPage() }
+        eventSettingsFragment.viewLifecycleOwnerLiveData.observe(viewLifecycleOwner) { eventViewLifecycleOwner ->
+            if (eventViewLifecycleOwner != null) {
+                val eventButton = eventSettingsFragment.eventSelectorButton
+                eventViewLifecycleOwner.lifecycleScope.launch {
+                    val dao = dataBase.getDataBase(requireContext()).eventDao()
+                    val events = dao.getAll()
+                    val automatic = dao.getAutoAssigned(viewModel.currentPaymentTimestamp()).map { it.eventId }
+                    eventSelection = EventDropdownSelection(
+                        requireContext(), eventButton, events, automatic, getString(R.string.event_none)
+                    ) {
+                        EventEditorDialog.show(this@NewMoneyMovingFragment) { created ->
+                            eventSelection?.addEvent(created)
+                        }
                     }
                 }
             }
+        }
 
+        with(binding) {
             selectDateTimeButton.setOnClickListener {
                 launchDatePicker()
             }
@@ -288,6 +302,20 @@ class NewMoneyMovingFragment : Fragment() {
         }
 
         showHideEraseButton(binding.amountEditText, binding.eraseButton)
+    }
+
+    private fun showEventSettings() {
+        if (isShowingEventSettings) return
+        isShowingEventSettings = true
+        binding.mainPaymentPage.visibility = View.GONE
+        binding.eventSettingsPage.visibility = View.VISIBLE
+    }
+
+    private fun showMainPaymentPage() {
+        if (!isShowingEventSettings) return
+        isShowingEventSettings = false
+        binding.mainPaymentPage.visibility = View.VISIBLE
+        binding.eventSettingsPage.visibility = View.GONE
     }
 
     private fun applyQuickPaymentSettings(settings: QuickPaymentSettings) {

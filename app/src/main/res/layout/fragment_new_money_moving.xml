@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.chico.myhomebookkeeping.ui.paymentPackage.newMoneyMoving.HorizontalSwipeFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/Fragment.paddingBottom"
     android:background="@color/categoryScreenBackground"
     tools:context=".ui.paymentPackage.newMoneyMoving.NewMoneyMovingFragment">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/mainPaymentPage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/categoryScreenBackground">
 
     <ScrollView
         android:id="@+id/newMoneyMovingScrollView"
@@ -52,18 +58,6 @@
                     android:minWidth="96dp"
                     android:text="@string/text_on_button_payment" />
             </LinearLayout>
-
-            <TextView
-                style="@style/TextDescriptions"
-                android:layout_marginTop="@dimen/margin_normal"
-                android:textColor="@color/categoryTextSecondary"
-                android:textSize="@dimen/H5"
-                android:text="@string/event_payment_label" />
-
-            <Button
-                android:id="@+id/eventSelectorButton"
-                style="@style/ButtonFullWidth"
-                android:text="@string/event_none" />
 
             <TextView
                 android:id="@+id/sourceCashAccountLabel"
@@ -487,3 +481,12 @@
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/eventSettingsPage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="fill"
+        android:visibility="gone" />
+
+</com.chico.myhomebookkeeping.ui.paymentPackage.newMoneyMoving.HorizontalSwipeFrameLayout>
