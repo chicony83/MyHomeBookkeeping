@@ -11,7 +11,7 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Completed: add a dedicated transfer edit fragment that updates both linked transfer rows as one operation.
 - Completed: keep payment editing in its own fragment while aligning its payment-only layout and behavior with payment creation, including quick account/currency selection, calculator input, scroll-wheel amount entry, and parent-aware category labels.
 - Completed: maintain category usage counts when regular payments are created, changed, or deleted; transfers and transfer fees stay out of the count.
-- In progress: move event selection from payment entry to a full-height secondary page opened and closed with horizontal swipes.
+- Completed: move event selection from payment entry to a full-height secondary page opened and closed with horizontal swipes across both pages, including blank areas of the event settings page.
 - Add animated transitions between the payment entry and event settings pages.
 - Add several ways to create a payment from quick payments.
 - Allow creating a quick payment with changed parameters.
