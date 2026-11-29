@@ -2,6 +2,23 @@
 
 This file is the full internal release log. Keep all useful development notes here, then copy only the user-facing highlights to the app strings and Play Market notes.
 
+## 0.15.0
+
+### User-facing
+- Added events for transactions and event filters.
+- Added a cumulative income and expense chart.
+- Improved quick category selection and navigation to the default category.
+- Localized the app name.
+
+### Development
+- Bumped the Play Market release version to 0.15.0 (79).
+- Added localized version-history entries for all six supported locales.
+- Added event management, optional event dates, duplicate-name prevention, event selection, and event filters for the Journal and Reports.
+- Added the cumulative income and expense report chart.
+- Added category quick-access label choices and a default category destination for the add-category button.
+- Added release signing configuration driven by environment variables so signing credentials are not stored in the project.
+- Built and signed the 0.15.0 (79) release bundle, verified its signature and version, and passed all 44 release unit tests.
+
 ## 0.14.6
 
 ### User-facing

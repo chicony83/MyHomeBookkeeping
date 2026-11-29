@@ -1,0 +1,41 @@
+English
+
+- Added events for transactions and event filters.
+- Added a cumulative income and expense chart.
+- Improved quick category selection and navigation to the default category.
+- Localized the app name.
+
+Русский
+
+- Добавлены события для операций и фильтры по событиям.
+- Появился накопительный график доходов и расходов.
+- Улучшены быстрый выбор категории и переход к категории по умолчанию.
+- Название приложения локализовано.
+
+Polski
+
+- Dodano wydarzenia dla transakcji oraz filtrowanie według wydarzeń.
+- Dodano wykres narastający przychodów i wydatków.
+- Ulepszono szybki wybór kategorii oraz przechodzenie do kategorii domyślnej.
+- Nazwa aplikacji została przetłumaczona na obsługiwane języki.
+
+Deutsch
+
+- Ereignisse für Buchungen und Ereignisfilter hinzugefügt.
+- Kumulatives Diagramm für Einnahmen und Ausgaben hinzugefügt.
+- Schnellauswahl von Kategorien und Wechsel zur Standardkategorie verbessert.
+- App-Name lokalisiert.
+
+Беларуская
+
+- Дададзены падзеі для аперацый і фільтры па падзеях.
+- Дададзены назапашвальны графік даходаў і выдаткаў.
+- Палепшаны хуткі выбар катэгорыі і пераход да катэгорыі па змаўчанні.
+- Назва праграмы лакалізавана.
+
+Biełaruskaja łacinka
+
+- Dadadzieny padziei dla aperacyj i filtry pa padziejach.
+- Dadadzieny nakapialny hrafik dachodau i vydatkau.
+- Palepšany chutki vybar katehoryi i pierachod da katehoryi pa zmaŭčanni.
+- Nazva prahramy lakalizavanaja.

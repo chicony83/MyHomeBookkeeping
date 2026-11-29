@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="string_last_version_0_15_0">0.15.0\n- Dodano wydarzenia dla transakcji oraz filtrowanie według wydarzeń.\n- Dodano wykres narastający przychodów i wydatków.\n- Ulepszono szybki wybór kategorii oraz przechodzenie do kategorii domyślnej.\n- Nazwa aplikacji została przetłumaczona na obsługiwane języki.</string>
   <string name="string_last_version_0_14_6">0.14.6\n- Ulepszono raporty przychodów i wydatków.\n- Zaktualizowano wykres w raportach.\n- Ulepszono edycję transakcji.\n- Dodano możliwość zmiany nazw i ikon grup kategorii.\n- Naprawiono błędy i poprawiono stabilność.</string>
   <string name="string_last_version_0_14_5">0.14.5\n- Dodano wybór trybu przy pierwszym uruchomieniu aplikacji.\n- Dodano tryb szybki do prostego prowadzenia domowych finansów.\n- Aplikację można teraz uruchomić bez gotowych kont i kategorii.\n- Ulepszono początkową konfigurację aplikacji.\n- Dodano możliwość ukrycia waluty w dzienniku.\n- Poprawiono obliczanie przelewów między kontami.\n- Naprawiono błędy i poprawiono stabilność.</string>
   <string name="string_last_version_0_14_4">0.14.4\n- Dodano nowy widok kategorii — kafelki.\n- Dodano języki niemiecki i białoruski.\n- Ulepszono początkową konfigurację aplikacji.\n- Naprawiono błędy i poprawiono stabilność.</string>

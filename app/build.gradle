@@ -5,6 +5,12 @@ plugins {
     id "kotlin-parcelize"
 }
 
+def releaseStoreFile = providers.environmentVariable("RELEASE_STORE_FILE").orNull
+def releaseStorePassword = providers.environmentVariable("RELEASE_STORE_PASSWORD").orNull
+def releaseKeyAlias = providers.environmentVariable("RELEASE_KEY_ALIAS").orNull
+def releaseKeyPassword = providers.environmentVariable("RELEASE_KEY_PASSWORD").orNull
+def hasReleaseSigning = [releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword].every { it }
+
 android {
     namespace "com.chico.myhomebookkeeping"
 
@@ -17,8 +23,8 @@ android {
         applicationId "com.chico.myhomebookkeeping"
         minSdk 24
         targetSdk 36
-        versionCode 78
-        versionName "0.14.6"
+        versionCode 79
+        versionName "0.15.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -27,9 +33,23 @@ android {
         viewBinding true
     }
 
+    signingConfigs {
+        release {
+            if (hasReleaseSigning) {
+                storeFile file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         debug { applicationIdSuffix ".debug" }
         release {
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
