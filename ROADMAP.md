@@ -120,7 +120,7 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 
 ## Repository Hygiene
 
-- Completed: prepare and verify 0.15.0 builds 79 and 80 with version-history strings for all six supported locales, changelog, Play Market notes, signed bundles, and passing release unit tests.
+- Completed: prepare and verify 0.15.0 builds 79 and 80 with version-history strings for all six supported locales, changelog, Play Market notes, and signed bundles; fix the startup crash caused by quick-access preference migration; pass all 44 release unit tests.
 - Completed: prepare the 0.14.6 release version, localized version-history strings, changelog entry, and Play Market notes; raise the minimum supported version to Android 7.0 (API 24) for Google Play automatic protection; build, sign, and verify the final Play Market bundle.
 - Completed: prepare the 0.14.5 release version, localized version-history strings, changelog entry, Play Market notes, signed Play Market bundle, and verification.
 - Completed: prepare the 0.14.4 release version, localized version-history strings, changelog entry, signed Play Market bundle, and verification.
