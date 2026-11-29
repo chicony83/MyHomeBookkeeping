@@ -103,10 +103,6 @@ object QuickAccessPanel {
             }
         }
 
-        if (savedValue != null && keys != storedKeys) {
-            saveKeys(sharedPreferences, keys)
-        }
-
         return normalizeKeys(keys)
     }
 

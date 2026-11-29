@@ -19,6 +19,11 @@ This file is the full internal release log. Keep all useful development notes he
 - Added release signing configuration driven by environment variables so signing credentials are not stored in the project.
 - Built and signed the 0.15.0 (79) release bundle, verified its signature and version, and passed all 44 release unit tests.
 
+### Hotfix build 80
+- Fixed a startup crash when an existing quick-access preference is normalized from `categories` to `categories_plus`.
+- Kept `versionName` at 0.15.0 and raised `versionCode` from 79 to 80.
+- Built and signed the 0.15.0 (80) bundle, verified its version and signing certificate, and passed all 44 release unit tests.
+
 ## 0.14.6
 
 ### User-facing

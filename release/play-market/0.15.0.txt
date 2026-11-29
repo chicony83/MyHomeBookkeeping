@@ -4,6 +4,7 @@ English
 - Added a cumulative income and expense chart.
 - Improved quick category selection and navigation to the default category.
 - Localized the app name.
+- Fixed a startup crash after updating the app.
 
 Русский
 
@@ -11,6 +12,7 @@ English
 - Появился накопительный график доходов и расходов.
 - Улучшены быстрый выбор категории и переход к категории по умолчанию.
 - Название приложения локализовано.
+- Исправлено падение приложения при запуске после обновления.
 
 Polski
 
@@ -18,6 +20,7 @@ Polski
 - Dodano wykres narastający przychodów i wydatków.
 - Ulepszono szybki wybór kategorii oraz przechodzenie do kategorii domyślnej.
 - Nazwa aplikacji została przetłumaczona na obsługiwane języki.
+- Naprawiono awarię aplikacji przy uruchamianiu po aktualizacji.
 
 Deutsch
 
@@ -25,6 +28,7 @@ Deutsch
 - Kumulatives Diagramm für Einnahmen und Ausgaben hinzugefügt.
 - Schnellauswahl von Kategorien und Wechsel zur Standardkategorie verbessert.
 - App-Name lokalisiert.
+- Absturz beim Starten nach einem Update behoben.
 
 Беларуская
 
@@ -32,6 +36,7 @@ Deutsch
 - Дададзены назапашвальны графік даходаў і выдаткаў.
 - Палепшаны хуткі выбар катэгорыі і пераход да катэгорыі па змаўчанні.
 - Назва праграмы лакалізавана.
+- Выпраўлена аварыйнае завяршэнне праграмы пры запуску пасля абнаўлення.
 
 Biełaruskaja łacinka
 
@@ -39,3 +44,4 @@ Biełaruskaja łacinka
 - Dadadzieny nakapialny hrafik dachodau i vydatkau.
 - Palepšany chutki vybar katehoryi i pierachod da katehoryi pa zmaŭčanni.
 - Nazva prahramy lakalizavanaja.
+- Vypraŭliena avaryjnaje završennie prahramy pry zapusku paslia abnaŭliennia.
