@@ -95,7 +95,8 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Keep built-in currency names as canonical international names; they are intentionally not localized with the surrounding interface.
 - Completed: make Categories, Journal, Reports, and Settings the default quick access panel, replacing Fast Payments with Reports for new installs.
 - Completed: allow the Categories quick access button to use either the localized “Categories” label or “+”.
-- Later: revisit the bottom-navigation “+” icon positioning; keep its label slot reserved with no visible text until a stable per-item layout is chosen.
+- Completed: add a localized “Add” label to the Categories “+” quick access button, using “Neu” in German.
+- Later: revisit the bottom-navigation “+” icon positioning.
 - Keep first-launch currency search simple and visible; refine spacing only if the setup screen gets crowded.
 - Allow choosing or entering a custom currency name during first launch.
 - Support opening balance when creating a new account.

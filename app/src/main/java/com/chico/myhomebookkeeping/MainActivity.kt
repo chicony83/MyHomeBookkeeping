@@ -467,7 +467,7 @@ class MainActivity : AppCompatActivity() {
                 Menu.NONE,
                 item.destinationId,
                 index,
-                if (isCategoriesPlus) "" else getString(item.titleRes)
+                if (isCategoriesPlus) getString(R.string.quick_access_categories_add) else getString(item.titleRes)
             ).setIcon(item.iconRes)
             if (isCategoriesPlus) {
                 val categoriesLabel = getString(R.string.bottom_navigation_categories)
