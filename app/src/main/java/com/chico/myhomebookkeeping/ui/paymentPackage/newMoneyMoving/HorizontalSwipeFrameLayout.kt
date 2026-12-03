@@ -11,7 +11,6 @@ import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import com.chico.myhomebookkeeping.R
 import kotlin.math.abs
-import kotlin.math.max
 
 class HorizontalSwipeFrameLayout @JvmOverloads constructor(
     context: Context,
@@ -23,9 +22,10 @@ class HorizontalSwipeFrameLayout @JvmOverloads constructor(
     var onSwipeRight: (() -> Unit)? = null
 
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
-    private val longSwipeDistance get() = max(width * 0.25f, touchSlop * 4f)
-    private val fastSwipeVelocity = max(1000f * resources.displayMetrics.density,
-        ViewConfiguration.get(context).scaledMinimumFlingVelocity * 4f)
+    private val fastSwipeVelocity = maxOf(
+        1000f * resources.displayMetrics.density,
+        ViewConfiguration.get(context).scaledMinimumFlingVelocity * 4f
+    )
     private var downX = 0f
     private var downY = 0f
     private var interceptedSwipe = false
@@ -54,10 +54,11 @@ class HorizontalSwipeFrameLayout @JvmOverloads constructor(
                 val dy = event.y - downY
                 val isHorizontalDrag = abs(dx) > touchSlop * 2 && abs(dx) > abs(dy)
                 if (isHorizontalDrag) {
+                    if (!isFastSwipe()) return false
+
                     val direction = if (dx > 0) -1 else 1
                     val childCanScroll = childCanScrollHorizontallyAt(downX, downY, direction)
-                    val isDecisiveQuickSelectSwipe = startedInQuickSelect &&
-                        (abs(dx) >= longSwipeDistance || isFastSwipe())
+                    val isDecisiveQuickSelectSwipe = startedInQuickSelect
                     if (childCanScroll && !isDecisiveQuickSelectSwipe) {
                         interceptedSwipe = false
                         return false

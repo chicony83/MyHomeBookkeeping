@@ -88,6 +88,7 @@ class NewMoneyMovingFragment : Fragment() {
     private var keyboardLayoutListener: ViewTreeObserver.OnGlobalLayoutListener? = null
     private var eventSelection: EventDropdownSelection? = null
     private var isShowingEventSettings = false
+    private var isPageTransitionRunning = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -305,17 +306,55 @@ class NewMoneyMovingFragment : Fragment() {
     }
 
     private fun showEventSettings() {
-        if (isShowingEventSettings) return
+        if (isShowingEventSettings || isPageTransitionRunning) return
         isShowingEventSettings = true
-        binding.mainPaymentPage.visibility = View.GONE
-        binding.eventSettingsPage.visibility = View.VISIBLE
+        animatePageTransition(
+            outgoingPage = binding.mainPaymentPage,
+            incomingPage = binding.eventSettingsPage,
+            enterFromRight = true
+        )
     }
 
     private fun showMainPaymentPage() {
-        if (!isShowingEventSettings) return
+        if (!isShowingEventSettings || isPageTransitionRunning) return
         isShowingEventSettings = false
-        binding.mainPaymentPage.visibility = View.VISIBLE
-        binding.eventSettingsPage.visibility = View.GONE
+        animatePageTransition(
+            outgoingPage = binding.eventSettingsPage,
+            incomingPage = binding.mainPaymentPage,
+            enterFromRight = false
+        )
+    }
+
+    private fun animatePageTransition(
+        outgoingPage: View,
+        incomingPage: View,
+        enterFromRight: Boolean
+    ) {
+        val pageWidth = binding.root.width.toFloat()
+        if (pageWidth <= 0f) {
+            outgoingPage.visibility = View.GONE
+            incomingPage.visibility = View.VISIBLE
+            return
+        }
+
+        isPageTransitionRunning = true
+        val enterOffset = if (enterFromRight) pageWidth else -pageWidth
+        incomingPage.translationX = enterOffset
+        incomingPage.visibility = View.VISIBLE
+
+        outgoingPage.animate()
+            .translationX(-enterOffset)
+            .setDuration(PAGE_TRANSITION_DURATION_MS)
+            .withEndAction {
+                outgoingPage.visibility = View.GONE
+                outgoingPage.translationX = 0f
+                isPageTransitionRunning = false
+            }
+            .start()
+        incomingPage.animate()
+            .translationX(0f)
+            .setDuration(PAGE_TRANSITION_DURATION_MS)
+            .start()
     }
 
     private fun applyQuickPaymentSettings(settings: QuickPaymentSettings) {
@@ -1435,3 +1474,4 @@ private class DigitWheelView(
 private const val KEYBOARD_SCROLL_DELAY_MS = 250L
 private const val TRANSFER_MORE_ANIMATION_DURATION_MS = 180L
 private const val TRANSFER_MORE_FOCUS_DELAY_MS = 190L
+private const val PAGE_TRANSITION_DURATION_MS = 220L
