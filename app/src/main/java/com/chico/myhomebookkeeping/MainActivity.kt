@@ -364,7 +364,8 @@ class MainActivity : AppCompatActivity() {
                     navController.currentDestination?.id == R.id.nav_new_transfer
         searchMenuItem?.isVisible = isCategoriesDestination
         favoriteCategoriesMenuItem?.isVisible = isCategoriesDestination
-        categorySettingsMenuItem?.isVisible = isSectionSettingsDestination
+        categorySettingsMenuItem?.isVisible =
+            isSectionSettingsDestination && !isNewMoneyMovingDestination
         updateFavoriteCategoriesMenuIcon(false)
         quickPaymentSettingsMenuItem?.isVisible = isNewMoneyMovingDestination
         return true
@@ -433,7 +434,8 @@ class MainActivity : AppCompatActivity() {
                 destination.id == R.id.nav_new_money_moving || destination.id == R.id.nav_new_transfer
             searchMenuItem?.isVisible = isCategoriesDestination
             favoriteCategoriesMenuItem?.isVisible = isCategoriesDestination
-            categorySettingsMenuItem?.isVisible = isSectionSettingsDestination
+            categorySettingsMenuItem?.isVisible =
+                isSectionSettingsDestination && !isNewMoneyMovingDestination
             updateFavoriteCategoriesMenuIcon(false)
             quickPaymentSettingsMenuItem?.isVisible = isNewMoneyMovingDestination
             updateCategoriesTitle(destination.id, arguments)

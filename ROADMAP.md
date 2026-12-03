@@ -12,6 +12,7 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Completed: keep payment editing in its own fragment while aligning its payment-only layout and behavior with payment creation, including quick account/currency selection, calculator input, scroll-wheel amount entry, and parent-aware category labels.
 - Completed: maintain category usage counts when regular payments are created, changed, or deleted; transfers and transfer fees stay out of the count.
 - Completed: move event selection from payment entry to a full-height secondary page opened and closed with horizontal swipes across both pages, including blank areas and quick account/currency selectors; short drags scroll selector rows while long or fast swipes change pages.
+- Completed: show only the quick payment settings action on payment and transfer entry screens, preventing a duplicate settings icon.
 - Add animated transitions between the payment entry and event settings pages.
 - Add several ways to create a payment from quick payments.
 - Allow creating a quick payment with changed parameters.
