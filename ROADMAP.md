@@ -14,7 +14,7 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Completed: place event selection and transfer-specific rate and fee settings in an animated, expandable “More” section beneath the payment description, and remove the separate event settings page.
 - Completed: show only the quick payment settings action on payment and transfer entry screens, preventing a duplicate settings icon.
 - Completed: allow swiping through the configured quick access destinations and keep an unfinished payment available after Categories as a red-labeled draft until it is saved.
-- Completed: animate swipe navigation with a direction-aware horizontal transition and use a short fade when opening destinations from the quick access panel.
+- Completed: make swipe navigation follow the finger and settle the transition on release, while using a short fade when opening destinations from the quick access panel.
 - Add several ways to create a payment from quick payments.
 - Allow creating a quick payment with changed parameters.
 - Add a shopping-list style helper for entering several purchases inside one payment.

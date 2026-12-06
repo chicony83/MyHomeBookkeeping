@@ -489,8 +489,7 @@ class MainActivity : AppCompatActivity() {
             true
         }
         val swipeFrame = findViewById<MainContentSwipeFrameLayout>(R.id.nav_host_swipe_frame)
-        swipeFrame.onSwipeLeft = { navigateBySwipe(1) }
-        swipeFrame.onSwipeRight = { navigateBySwipe(-1) }
+        swipeFrame.onSwipeStarted = { direction -> navigateBySwipe(direction) }
         if (!isQuickAccessDestinationListenerAdded) {
             isQuickAccessDestinationListenerAdded = true
             navController.addOnDestinationChangedListener { _, destination, _ ->
@@ -501,7 +500,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun navigateBySwipe(direction: Int) {
+    private fun navigateBySwipe(direction: Int): Boolean {
         saveDraftBeforeLeavingPayment()
         val destinations = QuickAccessPanel.getItems(sharedPreferences)
             .map { it.destinationId }
@@ -516,9 +515,10 @@ class MainActivity : AppCompatActivity() {
 
         val currentIndex = destinations.indexOf(navController.currentDestination?.id)
         val nextIndex = currentIndex + direction
-        if (currentIndex !in destinations.indices || nextIndex !in destinations.indices) return
+        if (currentIndex !in destinations.indices || nextIndex !in destinations.indices) return false
 
-        navigateToTopLevelDestination(destinations[nextIndex], swipeDirection = direction)
+        navigateToTopLevelDestination(destinations[nextIndex], interactiveSwipe = true)
+        return true
     }
 
     private fun saveDraftBeforeLeavingPayment() {
@@ -543,34 +543,26 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun navigateToTopLevelDestination(destinationId: Int, swipeDirection: Int? = null) {
-        val (enterAnim, exitAnim, popEnterAnim, popExitAnim) = when (swipeDirection) {
-            1 -> listOf(
-                R.anim.slide_in_from_right,
-                R.anim.slide_out_to_left,
-                R.anim.slide_in_from_left,
-                R.anim.slide_out_to_right
-            )
-            -1 -> listOf(
-                R.anim.slide_in_from_left,
-                R.anim.slide_out_to_right,
-                R.anim.slide_in_from_right,
-                R.anim.slide_out_to_left
-            )
-            else -> listOf(
-                R.anim.fade_in,
-                R.anim.fade_out,
-                R.anim.fade_in,
-                R.anim.fade_out
-            )
-        }
-        val navOptions = NavOptions.Builder()
+    private fun navigateToTopLevelDestination(
+        destinationId: Int,
+        interactiveSwipe: Boolean = false
+    ) {
+        val optionsBuilder = NavOptions.Builder()
             .setLaunchSingleTop(true)
-            .setEnterAnim(enterAnim)
-            .setExitAnim(exitAnim)
-            .setPopEnterAnim(popEnterAnim)
-            .setPopExitAnim(popExitAnim)
-            .build()
+        if (interactiveSwipe) {
+            optionsBuilder
+                .setEnterAnim(0)
+                .setExitAnim(0)
+                .setPopEnterAnim(0)
+                .setPopExitAnim(0)
+        } else {
+            optionsBuilder
+                .setEnterAnim(R.anim.fade_in)
+                .setExitAnim(R.anim.fade_out)
+                .setPopEnterAnim(R.anim.fade_in)
+                .setPopExitAnim(R.anim.fade_out)
+        }
+        val navOptions = optionsBuilder.build()
         if (destinationId == R.id.nav_categories) {
             navController.navigate(
                 R.id.nav_categories,
