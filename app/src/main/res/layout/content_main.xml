@@ -7,7 +7,7 @@
     app:layout_behavior="@string/appbar_scrolling_view_behavior"
     tools:showIn="@layout/app_bar_main">
 
-    <com.chico.myhomebookkeeping.MainContentSwipeFrameLayout
+    <FrameLayout
         android:id="@+id/nav_host_swipe_frame"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -23,7 +23,7 @@
             android:clipToPadding="false"
             app:defaultNavHost="true"
             app:navGraph="@navigation/mobile_navigation" />
-    </com.chico.myhomebookkeeping.MainContentSwipeFrameLayout>
+    </FrameLayout>
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_navigation"

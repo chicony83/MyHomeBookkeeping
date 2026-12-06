@@ -21,7 +21,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavController
-import androidx.navigation.fragment.findNavController
+import androidx.navigation.findNavController
 import com.chico.myhomebookkeeping.R
 import com.chico.myhomebookkeeping.backup.DatabaseBackupManager
 import com.chico.myhomebookkeeping.backup.DatabaseRestoreManager
@@ -95,6 +95,7 @@ class SettingsFragment : Fragment() {
     private var frequentCategoriesSettingsExpanded = false
     private var quickAccessItemKeys = emptyList<String>()
     private var isBindingSettings = false
+    private var isRestoringSettingsViewState = true
     private var pendingBackupPassword: CharArray? = null
     private var pendingRestoreUri: Uri? = null
     private val updateLauncher = registerForActivityResult(
@@ -145,7 +146,7 @@ class SettingsFragment : Fragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        control = findNavController()
+        control = requireActivity().findNavController(R.id.nav_host_fragment)
         navControlHelper = NavControlHelper(control)
         _binding = FragmentSettingsBinding.inflate(inflater, container, false)
         settingsViewModel = ViewModelProvider(this).get(SettingsViewModel::class.java)
@@ -209,7 +210,9 @@ class SettingsFragment : Fragment() {
                 if (!isBindingSettings) saveQuickPaymentSettings()
             }
             quickAccessCategoriesPlusCheckBox.setOnCheckedChangeListener { _, isChecked ->
-                if (!isBindingSettings) settingsViewModel.saveCategoriesPlusEnabled(isChecked)
+                if (!isBindingSettings && !isRestoringSettingsViewState) {
+                    settingsViewModel.saveCategoriesPlusEnabled(isChecked)
+                }
             }
             amountInputModeRow.setOnClickListener {
                 showChoiceDialog(
@@ -1175,6 +1178,11 @@ class SettingsFragment : Fragment() {
                 binding.settingsScroll.smoothScrollTo(0, section.top)
             }
         }
+    }
+
+    override fun onViewStateRestored(savedInstanceState: Bundle?) {
+        super.onViewStateRestored(savedInstanceState)
+        isRestoringSettingsViewState = false
     }
 
     override fun onResume() {

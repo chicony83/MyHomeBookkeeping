@@ -47,6 +47,7 @@ import com.chico.myhomebookkeeping.ui.dialogs.WhatNewInLastVersionDialog
 import com.chico.myhomebookkeeping.ui.fastPaymentsPackage.fastPayments.UpdateViewModel
 import com.chico.myhomebookkeeping.ui.firstLaunch.FirstLaunchStateManager
 import com.chico.myhomebookkeeping.ui.settings.SettingsFragment
+import com.chico.myhomebookkeeping.ui.quickAccess.QuickAccessPagerFragment
 import com.chico.myhomebookkeeping.update.CriticalStartupUpdates
 import com.chico.myhomebookkeeping.utils.launchUi
 import kotlinx.coroutines.runBlocking
@@ -72,11 +73,14 @@ class MainActivity : AppCompatActivity() {
     private var navHostInitialPadding = ViewPadding()
     private lateinit var sharedPreferences: SharedPreferences
     private var isQuickAccessDestinationListenerAdded = false
+    private var isUpdatingQuickAccessSelection = false
     private var latestSystemBarInsets = InsetsState()
     private val quickAccessSettingsListener =
         SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == Constants.QUICK_ACCESS_PANEL_ITEMS && ::bottomNavigationView.isInitialized) {
                 setupQuickAccessPanel()
+            } else if (key == Constants.ARGS_NEW_PAYMENT_DRAFT_ACTIVE && ::bottomNavigationView.isInitialized) {
+                pagerFragment()?.refreshPages()
             } else if (key == Constants.PAGE_SWIPE_SPEED_LEVEL && ::bottomNavigationView.isInitialized) {
                 updatePageSwipeSpeedThreshold()
             }
@@ -84,6 +88,8 @@ class MainActivity : AppCompatActivity() {
     private val uiHelper = UiHelper()
     lateinit var mainActivityViewModel: MainActivityViewModel
     private var hasCheckedWhatsNewThisSession = false
+    var currentQuickAccessDestination: Int? = null
+        private set
 
     override fun attachBaseContext(newBase: Context) {
         // Apply the saved AppCompat locale before fragments are restored.
@@ -135,6 +141,7 @@ class MainActivity : AppCompatActivity() {
         appBarConfiguration = AppBarConfiguration(
             setOf(
                 R.id.nav_money_moving,
+                R.id.nav_quick_access_pager,
                 R.id.nav_reports,
                 R.id.nav_fast_payments_fragment,
                 R.id.nav_new_money_moving,
@@ -167,7 +174,7 @@ class MainActivity : AppCompatActivity() {
                 navController.navigate(R.id.nav_first_launch_setup_fragment)
             } else {
                 val startDestinationId = mainActivityViewModel.getStartDestinationId()
-                if (startDestinationId != R.id.nav_fast_payments_fragment) {
+                if (QuickAccessPanel.getItems(sharedPreferences).any { it.destinationId == startDestinationId }) {
                     navigateToTopLevelDestination(startDestinationId)
                 }
             }
@@ -359,12 +366,13 @@ class MainActivity : AppCompatActivity() {
         favoriteCategoriesMenuItem = menu.findItem(R.id.favorite_categories_button)
         categorySettingsMenuItem = menu.findItem(R.id.category_settings_button)
         quickPaymentSettingsMenuItem = menu.findItem(R.id.quick_payment_settings_button)
-        val isCategoriesDestination = navController.currentDestination?.id == R.id.nav_categories
+        val effectiveDestinationId = effectiveDestinationId()
+        val isCategoriesDestination = effectiveDestinationId == R.id.nav_categories
         val isSectionSettingsDestination =
-            isSectionSettingsDestination(navController.currentDestination?.id)
+            isSectionSettingsDestination(effectiveDestinationId)
         val isNewMoneyMovingDestination =
-            navController.currentDestination?.id == R.id.nav_new_money_moving ||
-                    navController.currentDestination?.id == R.id.nav_new_transfer
+            effectiveDestinationId == R.id.nav_new_money_moving ||
+                    effectiveDestinationId == R.id.nav_new_transfer
         searchMenuItem?.isVisible = isCategoriesDestination
         favoriteCategoriesMenuItem?.isVisible = isCategoriesDestination
         categorySettingsMenuItem?.isVisible =
@@ -400,7 +408,7 @@ class MainActivity : AppCompatActivity() {
             }
             R.id.category_settings_button -> {
                 openSettingsSection(
-                    settingsSectionForDestination(navController.currentDestination?.id)
+                    settingsSectionForDestination(effectiveDestinationId())
                         ?: SettingsFragment.SECTION_CATEGORIES
                 )
                 true
@@ -431,10 +439,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupSearchMenuVisibility() {
         navController.addOnDestinationChangedListener { _, destination, arguments ->
-            val isCategoriesDestination = destination.id == R.id.nav_categories
-            val isSectionSettingsDestination = isSectionSettingsDestination(destination.id)
+            val effectiveId = if (destination.id == R.id.nav_quick_access_pager) currentQuickAccessDestination else destination.id
+            val isCategoriesDestination = effectiveId == R.id.nav_categories
+            val isSectionSettingsDestination = isSectionSettingsDestination(effectiveId)
             val isNewMoneyMovingDestination =
-                destination.id == R.id.nav_new_money_moving || destination.id == R.id.nav_new_transfer
+                effectiveId == R.id.nav_new_money_moving || effectiveId == R.id.nav_new_transfer
             searchMenuItem?.isVisible = isCategoriesDestination
             favoriteCategoriesMenuItem?.isVisible = isCategoriesDestination
             categorySettingsMenuItem?.isVisible =
@@ -462,7 +471,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupQuickAccessPanel() {
         val menu = bottomNavigationView.menu
-        val selectedDestinationId = navController.currentDestination?.id
         while (menu.size() > 0) {
             menu.removeItem(menu.getItem(0).itemId)
         }
@@ -480,23 +488,25 @@ class MainActivity : AppCompatActivity() {
                 MenuItemCompat.setTooltipText(menuItem, categoriesLabel)
             }
         }
-        selectedDestinationId?.let {
-            if (menu.findItem(it) != null) bottomNavigationView.selectedItemId = it
-        }
+        pagerFragment()?.refreshPages()
+        currentQuickAccessDestination?.let { if (menu.findItem(it) != null) bottomNavigationView.selectedItemId = it }
         bottomNavigationView.setOnItemSelectedListener { item ->
-            if (navController.currentDestination?.id != item.itemId) {
+            if (isUpdatingQuickAccessSelection) {
+                true
+            } else if (navController.currentDestination?.id == R.id.nav_quick_access_pager) {
+                saveDraftBeforeLeavingPayment()
+                pagerFragment()?.showDestination(item.itemId)
+            } else if (navController.currentDestination?.id != item.itemId) {
                 saveDraftBeforeLeavingPayment()
                 navigateToTopLevelDestination(item.itemId)
             }
             true
         }
-        val swipeFrame = findViewById<MainContentSwipeFrameLayout>(R.id.nav_host_swipe_frame)
-        swipeFrame.onSwipeStarted = { direction -> navigateBySwipe(direction) }
         updatePageSwipeSpeedThreshold()
         if (!isQuickAccessDestinationListenerAdded) {
             isQuickAccessDestinationListenerAdded = true
             navController.addOnDestinationChangedListener { _, destination, _ ->
-                if (bottomNavigationView.menu.findItem(destination.id) != null) {
+                if (destination.id != R.id.nav_quick_access_pager && bottomNavigationView.menu.findItem(destination.id) != null) {
                     bottomNavigationView.selectedItemId = destination.id
                 }
             }
@@ -508,32 +518,59 @@ class MainActivity : AppCompatActivity() {
             Constants.PAGE_SWIPE_SPEED_LEVEL,
             Constants.PAGE_SWIPE_SPEED_DEFAULT_LEVEL
         )
-        findViewById<MainContentSwipeFrameLayout>(R.id.nav_host_swipe_frame)
-            .minimumSwipeVelocityDpPerSecond = Constants.pageSwipeSpeedDpPerSecond(level).toFloat()
-    }
-
-    private fun navigateBySwipe(direction: Int): Boolean {
-        saveDraftBeforeLeavingPayment()
-        val destinations = QuickAccessPanel.getItems(sharedPreferences)
-            .map { it.destinationId }
-            .distinct()
-            .toMutableList()
-        val draftActive = sharedPreferences.getBoolean(Constants.ARGS_NEW_PAYMENT_DRAFT_ACTIVE, false)
-        if (draftActive && destinations.contains(R.id.nav_categories)) {
-            destinations.remove(R.id.nav_new_money_moving)
-            val categoryIndex = destinations.indexOf(R.id.nav_categories)
-            destinations.add(categoryIndex + 1, R.id.nav_new_money_moving)
+        val recycler = pagerFragment()?.view?.let { (it as? androidx.viewpager2.widget.ViewPager2)?.getChildAt(0) as? androidx.recyclerview.widget.RecyclerView }
+        recycler?.let {
+            runCatching {
+                val field = androidx.recyclerview.widget.RecyclerView::class.java.getDeclaredField("mMinFlingVelocity")
+                field.isAccessible = true
+                field.setInt(it, (Constants.pageSwipeSpeedDpPerSecond(level) * resources.displayMetrics.density).toInt())
+            }
         }
-
-        val currentIndex = destinations.indexOf(navController.currentDestination?.id)
-        val nextIndex = currentIndex + direction
-        if (currentIndex !in destinations.indices || nextIndex !in destinations.indices) return false
-
-        navigateToTopLevelDestination(destinations[nextIndex], interactiveSwipe = true)
-        return true
     }
+
+    fun onQuickAccessPageSelected(destinationId: Int) {
+        currentQuickAccessDestination = destinationId
+        if (::bottomNavigationView.isInitialized && bottomNavigationView.menu.findItem(destinationId) != null) {
+            if (bottomNavigationView.selectedItemId != destinationId) {
+                isUpdatingQuickAccessSelection = true
+                try {
+                    bottomNavigationView.selectedItemId = destinationId
+                } finally {
+                    isUpdatingQuickAccessSelection = false
+                }
+            }
+        }
+        navController.graph.findNode(destinationId)?.label?.let { supportActionBar?.title = it }
+        val categories = destinationId == R.id.nav_categories
+        searchMenuItem?.isVisible = categories
+        favoriteCategoriesMenuItem?.isVisible = categories
+        val sectionSettings = isSectionSettingsDestination(destinationId)
+        categorySettingsMenuItem?.isVisible = sectionSettings
+        quickPaymentSettingsMenuItem?.isVisible = destinationId == R.id.nav_new_money_moving || destinationId == R.id.nav_new_transfer
+        updatePageSwipeSpeedThreshold()
+        updateCategoriesTitle(destinationId, if (destinationId == R.id.nav_categories) CategoriesFragment.openModeArgs(CategoriesFragment.OPEN_MODE_STANDALONE) else null)
+        invalidateOptionsMenu()
+    }
+
+    fun onQuickAccessSwipeStarted() {
+        if (currentQuickAccessDestination == R.id.nav_new_money_moving) {
+            pagerFragment()?.savePaymentDraft()
+        }
+    }
+
+    private fun effectiveDestinationId(): Int? =
+        if (navController.currentDestination?.id == R.id.nav_quick_access_pager) currentQuickAccessDestination
+        else navController.currentDestination?.id
+
+    private fun pagerFragment(): QuickAccessPagerFragment? =
+        (supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as? NavHostFragment)
+            ?.childFragmentManager?.primaryNavigationFragment as? QuickAccessPagerFragment
 
     private fun saveDraftBeforeLeavingPayment() {
+        if (navController.currentDestination?.id == R.id.nav_quick_access_pager) {
+            pagerFragment()?.savePaymentDraft()
+            return
+        }
         if (navController.currentDestination?.id != R.id.nav_new_money_moving) return
         val navHostFragment = supportFragmentManager
             .findFragmentById(R.id.nav_host_fragment) as? NavHostFragment ?: return
@@ -555,25 +592,24 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun navigateToTopLevelDestination(
-        destinationId: Int,
-        interactiveSwipe: Boolean = false
-    ) {
+    private fun navigateToTopLevelDestination(destinationId: Int) {
+        val selectedKeys = QuickAccessPanel.getItems(sharedPreferences).map { it.destinationId }
+        val draftPage = sharedPreferences.getBoolean(Constants.ARGS_NEW_PAYMENT_DRAFT_ACTIVE, false) &&
+                selectedKeys.contains(R.id.nav_categories)
+        if (navController.currentDestination?.id == R.id.nav_quick_access_pager &&
+            (destinationId in selectedKeys || destinationId == R.id.nav_new_money_moving && draftPage)
+        ) {
+            saveDraftBeforeLeavingPayment()
+            pagerFragment()?.showDestination(destinationId)
+            return
+        }
         val optionsBuilder = NavOptions.Builder()
             .setLaunchSingleTop(true)
-        if (interactiveSwipe) {
-            optionsBuilder
-                .setEnterAnim(0)
-                .setExitAnim(0)
-                .setPopEnterAnim(0)
-                .setPopExitAnim(0)
-        } else {
-            optionsBuilder
-                .setEnterAnim(R.anim.fade_in)
-                .setExitAnim(R.anim.fade_out)
-                .setPopEnterAnim(R.anim.fade_in)
-                .setPopExitAnim(R.anim.fade_out)
-        }
+        optionsBuilder
+            .setEnterAnim(R.anim.fade_in)
+            .setExitAnim(R.anim.fade_out)
+            .setPopEnterAnim(R.anim.fade_in)
+            .setPopExitAnim(R.anim.fade_out)
         val navOptions = optionsBuilder.build()
         if (destinationId == R.id.nav_categories) {
             navController.navigate(
@@ -617,9 +653,10 @@ class MainActivity : AppCompatActivity() {
     private inline fun <reified T> getCurrentFragment(): T? {
         val navHostFragment = supportFragmentManager
             .findFragmentById(R.id.nav_host_fragment) as? NavHostFragment
-        return navHostFragment
-            ?.childFragmentManager
-            ?.primaryNavigationFragment as? T
+        val current = navHostFragment?.childFragmentManager?.primaryNavigationFragment
+        if (current is T) return current
+        val pager = current as? QuickAccessPagerFragment ?: return null
+        return pager.childFragmentManager.fragments.firstOrNull { it.isVisible } as? T
     }
 
     override fun onDestroy() {

@@ -29,7 +29,7 @@ class FastPaymentsFragment : Fragment() {
     private var _binding: FragmentFastPaymentsBinding? = null
     private val binding get() = _binding!!
 
-     private val control by lazy { findNavController() }
+     private val control by lazy { requireActivity().findNavController(R.id.nav_host_fragment) }
      private val navControlHelper by lazy { NavControlHelper(control) }
 
     private lateinit var fastPaymentsViewModel: FastPaymentsViewModel

@@ -14,7 +14,8 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Completed: place event selection and transfer-specific rate and fee settings in an animated, expandable “More” section beneath the payment description, and remove the separate event settings page.
 - Completed: show only the quick payment settings action on payment and transfer entry screens, preventing a duplicate settings icon.
 - Completed: allow swiping through the configured quick access destinations and keep an unfinished payment available after Categories as a red-labeled draft until it is saved.
-- Completed: make swipe navigation follow the finger and settle the transition on release, while using a short fade when opening destinations from the quick access panel.
+- Completed: move configured quick access pages to ViewPager2 so the neighboring fragment follows the finger and AndroidX handles the release fling and page snap; avoid interrupting settling with redundant bottom-navigation selection, and defer page-list updates until scrolling is idle.
+- Later: if device testing shows ViewPager2 settling still differs from the home-screen feel, replace its release snap with a Launcher3-style velocity-and-distance calculation for the destination page and animation duration.
 - Add several ways to create a payment from quick payments.
 - Allow creating a quick payment with changed parameters.
 - Add a shopping-list style helper for entering several purchases inside one payment.
