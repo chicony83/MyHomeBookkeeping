@@ -339,6 +339,18 @@
                 tools:text="100.00"
                 tools:visibility="visible" />
 
+            <TextView
+                android:id="@+id/descriptionLabel"
+                style="@style/TextDescriptions"
+                android:layout_marginTop="@dimen/margin_normal"
+                android:textColor="@color/categoryTextSecondary"
+                android:textSize="@dimen/H5"
+                android:text="@string/description_description" />
+
+            <EditText
+                android:id="@+id/description"
+                style="@style/EditTextDescription" />
+
             <LinearLayout
                 android:id="@+id/transferMoreSheet"
                 android:layout_width="match_parent"
@@ -427,16 +439,17 @@
                 tools:visibility="visible" />
 
             <TextView
-                android:id="@+id/descriptionLabel"
+                android:id="@+id/eventLabel"
                 style="@style/TextDescriptions"
                 android:layout_marginTop="@dimen/margin_normal"
+                android:text="@string/event_payment_label"
                 android:textColor="@color/categoryTextSecondary"
-                android:textSize="@dimen/H5"
-                android:text="@string/description_description" />
+                android:textSize="@dimen/H5" />
 
-            <EditText
-                android:id="@+id/description"
-                style="@style/EditTextDescription" />
+            <Button
+                android:id="@+id/eventSelectorButton"
+                style="@style/ButtonFullWidth"
+                android:text="@string/event_none" />
 
             </LinearLayout>
 
@@ -481,12 +494,5 @@
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/eventSettingsPage"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_gravity="fill"
-        android:visibility="gone" />
 
 </com.chico.myhomebookkeeping.ui.paymentPackage.newMoneyMoving.HorizontalSwipeFrameLayout>

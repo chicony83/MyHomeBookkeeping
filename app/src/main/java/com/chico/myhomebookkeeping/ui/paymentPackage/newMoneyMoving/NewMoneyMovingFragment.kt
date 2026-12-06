@@ -87,8 +87,6 @@ class NewMoneyMovingFragment : Fragment() {
     private var isTransferMoreExpanded = false
     private var keyboardLayoutListener: ViewTreeObserver.OnGlobalLayoutListener? = null
     private var eventSelection: EventDropdownSelection? = null
-    private var isShowingEventSettings = false
-    private var isPageTransitionRunning = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -106,28 +104,15 @@ class NewMoneyMovingFragment : Fragment() {
         control = activity?.findNavController(R.id.nav_host_fragment)!!
         navControlHelper = NavControlHelper(controller = control)
 
-        val eventSettingsFragment = (childFragmentManager.findFragmentById(R.id.eventSettingsPage)
-            as? EventSettingsFragment) ?: EventSettingsFragment().also {
-            childFragmentManager.beginTransaction()
-                .add(R.id.eventSettingsPage, it)
-                .commitNow()
-        }
-        binding.root.onSwipeLeft = { showEventSettings() }
-        binding.root.onSwipeRight = { showMainPaymentPage() }
-        eventSettingsFragment.viewLifecycleOwnerLiveData.observe(viewLifecycleOwner) { eventViewLifecycleOwner ->
-            if (eventViewLifecycleOwner != null) {
-                val eventButton = eventSettingsFragment.eventSelectorButton
-                eventViewLifecycleOwner.lifecycleScope.launch {
-                    val dao = dataBase.getDataBase(requireContext()).eventDao()
-                    val events = dao.getAll()
-                    val automatic = dao.getAutoAssigned(viewModel.currentPaymentTimestamp()).map { it.eventId }
-                    eventSelection = EventDropdownSelection(
-                        requireContext(), eventButton, events, automatic, getString(R.string.event_none)
-                    ) {
-                        EventEditorDialog.show(this@NewMoneyMovingFragment) { created ->
-                            eventSelection?.addEvent(created)
-                        }
-                    }
+        viewLifecycleOwner.lifecycleScope.launch {
+            val dao = dataBase.getDataBase(requireContext()).eventDao()
+            val events = dao.getAll()
+            val automatic = dao.getAutoAssigned(viewModel.currentPaymentTimestamp()).map { it.eventId }
+            eventSelection = EventDropdownSelection(
+                requireContext(), binding.eventSelectorButton, events, automatic, getString(R.string.event_none)
+            ) {
+                EventEditorDialog.show(this@NewMoneyMovingFragment) { created ->
+                    eventSelection?.addEvent(created)
                 }
             }
         }
@@ -303,58 +288,6 @@ class NewMoneyMovingFragment : Fragment() {
         }
 
         showHideEraseButton(binding.amountEditText, binding.eraseButton)
-    }
-
-    private fun showEventSettings() {
-        if (isShowingEventSettings || isPageTransitionRunning) return
-        isShowingEventSettings = true
-        animatePageTransition(
-            outgoingPage = binding.mainPaymentPage,
-            incomingPage = binding.eventSettingsPage,
-            enterFromRight = true
-        )
-    }
-
-    private fun showMainPaymentPage() {
-        if (!isShowingEventSettings || isPageTransitionRunning) return
-        isShowingEventSettings = false
-        animatePageTransition(
-            outgoingPage = binding.eventSettingsPage,
-            incomingPage = binding.mainPaymentPage,
-            enterFromRight = false
-        )
-    }
-
-    private fun animatePageTransition(
-        outgoingPage: View,
-        incomingPage: View,
-        enterFromRight: Boolean
-    ) {
-        val pageWidth = binding.root.width.toFloat()
-        if (pageWidth <= 0f) {
-            outgoingPage.visibility = View.GONE
-            incomingPage.visibility = View.VISIBLE
-            return
-        }
-
-        isPageTransitionRunning = true
-        val enterOffset = if (enterFromRight) pageWidth else -pageWidth
-        incomingPage.translationX = enterOffset
-        incomingPage.visibility = View.VISIBLE
-
-        outgoingPage.animate()
-            .translationX(-enterOffset)
-            .setDuration(PAGE_TRANSITION_DURATION_MS)
-            .withEndAction {
-                outgoingPage.visibility = View.GONE
-                outgoingPage.translationX = 0f
-                isPageTransitionRunning = false
-            }
-            .start()
-        incomingPage.animate()
-            .translationX(0f)
-            .setDuration(PAGE_TRANSITION_DURATION_MS)
-            .start()
     }
 
     private fun applyQuickPaymentSettings(settings: QuickPaymentSettings) {
@@ -1168,8 +1101,8 @@ class NewMoneyMovingFragment : Fragment() {
         binding.transferAmountLabel.visibility = if (isTransfer) View.VISIBLE else View.GONE
         binding.transferAmountEditText.visibility = if (isTransfer) View.VISIBLE else View.GONE
         binding.transferMoreSheet.visibility = View.VISIBLE
-        binding.transferMoreButton.visibility = if (isTransfer) View.VISIBLE else View.GONE
-        updateTransferMoreSheetStyle(isTransfer)
+        binding.transferMoreButton.visibility = View.VISIBLE
+        updateTransferMoreSheetStyle()
         updateTransferMoreVisibility(isTransfer)
         if (isTransfer && binding.transferFeeEditText.text.isNullOrBlank()) {
             binding.transferFeeEditText.setText("0")
@@ -1197,25 +1130,14 @@ class NewMoneyMovingFragment : Fragment() {
             )
         }
         val showTransferMore = isTransfer && isTransferMoreExpanded
-        binding.transferMoreContainer.visibility = if (!isTransfer || showTransferMore) {
-            View.VISIBLE
-        } else {
-            View.GONE
-        }
+        val showMoreContent = isTransferMoreExpanded
+        binding.transferMoreContainer.visibility = if (showMoreContent) View.VISIBLE else View.GONE
         binding.transferRateLabel.visibility = if (showTransferMore) View.VISIBLE else View.GONE
         binding.transferRateEditText.visibility = if (showTransferMore) View.VISIBLE else View.GONE
         binding.transferFeeLabel.visibility = if (showTransferMore) View.VISIBLE else View.GONE
         binding.transferFeeEditText.visibility = if (showTransferMore) View.VISIBLE else View.GONE
-        binding.descriptionLabel.visibility = if (!isTransfer || showTransferMore) {
-            View.VISIBLE
-        } else {
-            View.GONE
-        }
-        binding.description.visibility = if (!isTransfer || showTransferMore) {
-            View.VISIBLE
-        } else {
-            View.GONE
-        }
+        binding.eventLabel.visibility = if (showMoreContent) View.VISIBLE else View.GONE
+        binding.eventSelectorButton.visibility = if (showMoreContent) View.VISIBLE else View.GONE
         binding.transferMoreText.text = getString(
             if (isTransferMoreExpanded) R.string.text_on_button_less
             else R.string.text_on_button_more
@@ -1226,20 +1148,15 @@ class NewMoneyMovingFragment : Fragment() {
         )
     }
 
-    private fun updateTransferMoreSheetStyle(isTransfer: Boolean) {
+    private fun updateTransferMoreSheetStyle() {
         val normalPadding = resources.getDimensionPixelSize(R.dimen.margin_normal)
-        if (isTransfer) {
-            binding.transferMoreSheet.setBackgroundResource(R.drawable.button_neutral_background)
-            binding.transferMoreContainer.setPadding(
-                normalPadding,
-                0,
-                normalPadding,
-                normalPadding
-            )
-        } else {
-            binding.transferMoreSheet.background = null
-            binding.transferMoreContainer.setPadding(0, 0, 0, 0)
-        }
+        binding.transferMoreSheet.setBackgroundResource(R.drawable.button_neutral_background)
+        binding.transferMoreContainer.setPadding(
+            normalPadding,
+            0,
+            normalPadding,
+            normalPadding
+        )
     }
 
     private fun scrollToTransferMore() {
@@ -1474,4 +1391,3 @@ private class DigitWheelView(
 private const val KEYBOARD_SCROLL_DELAY_MS = 250L
 private const val TRANSFER_MORE_ANIMATION_DURATION_MS = 180L
 private const val TRANSFER_MORE_FOCUS_DELAY_MS = 190L
-private const val PAGE_TRANSITION_DURATION_MS = 220L
