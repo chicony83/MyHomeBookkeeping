@@ -211,6 +211,13 @@ object DatabaseRestoreManager {
                     Constants.QUICK_PAYMENT_AMOUNT_DEFAULT_FRACTION_DIGITS
                 )
             )
+            putInt(
+                Constants.PAGE_SWIPE_SPEED_LEVEL,
+                settings.optInt(
+                    "pageSwipeSpeedLevel",
+                    Constants.PAGE_SWIPE_SPEED_DEFAULT_LEVEL
+                ).coerceIn(1, Constants.PAGE_SWIPE_SPEED_LEVEL_COUNT)
+            )
             settings.optString("appLanguage", Constants.APP_LANGUAGE_SYSTEM)
                 .takeIf { AppLanguage.supportedTags.contains(it) }
                 ?.let { putString(Constants.APP_LANGUAGE, it) }

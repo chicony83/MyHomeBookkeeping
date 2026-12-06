@@ -10,10 +10,12 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.VelocityTracker
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
+import android.widget.SeekBar
 import kotlin.math.abs
 
 class MainContentSwipeFrameLayout @JvmOverloads constructor(
@@ -23,16 +25,19 @@ class MainContentSwipeFrameLayout @JvmOverloads constructor(
 ) : FrameLayout(context, attrs, defStyleAttr) {
 
     var onSwipeStarted: ((direction: Int) -> Boolean)? = null
+    var minimumSwipeVelocityDpPerSecond: Float = 1000f
 
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop * 2
     private var startX = 0f
     private var startY = 0f
+    private var transitionStartX = 0f
     private var trackingSwipe = false
     private var swipeTriggered = false
     private var activeSwipeDirection = 0
     private var outgoingSnapshot: ImageView? = null
     private var incomingPage: View? = null
     private var finishingTransition = false
+    private var velocityTracker: VelocityTracker? = null
 
     override fun requestDisallowInterceptTouchEvent(disallowIntercept: Boolean) {
         // Keep horizontal page swipes available while allowing child scroll views to handle
@@ -46,12 +51,16 @@ class MainContentSwipeFrameLayout @JvmOverloads constructor(
                 startY = event.y
                 trackingSwipe = false
                 swipeTriggered = false
+                velocityTracker?.recycle()
+                velocityTracker = null
                 if (finishingTransition) return true
+                velocityTracker = VelocityTracker.obtain().also { it.addMovement(event) }
             }
             MotionEvent.ACTION_MOVE -> {
+                velocityTracker?.addMovement(event)
                 val dx = event.x - startX
                 val dy = event.y - startY
-                if (abs(dx) > touchSlop && abs(dx) > abs(dy)) {
+                if (abs(dx) > touchSlop && abs(dx) > abs(dy) && hasReachedSwipeVelocity(dx)) {
                     val direction = if (dx > 0) -1 else 1
                     if (!childCanScrollHorizontallyAt(startX, startY, direction)) {
                         trackingSwipe = true
@@ -59,13 +68,16 @@ class MainContentSwipeFrameLayout @JvmOverloads constructor(
                         if (!swipeTriggered) {
                             swipeTriggered = true
                             val direction = if (dx < 0) 1 else -1
-                            beginInteractiveTransition(direction, dx)
+                            beginInteractiveTransition(direction, event.x)
                         }
                         return true
                     }
                 }
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> trackingSwipe = false
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                trackingSwipe = false
+                recycleVelocityTracker()
+            }
         }
         return false
     }
@@ -74,7 +86,7 @@ class MainContentSwipeFrameLayout @JvmOverloads constructor(
         when (event.actionMasked) {
             MotionEvent.ACTION_MOVE -> {
                 if (trackingSwipe && outgoingSnapshot != null) {
-                    updateInteractiveTransition(event.x - startX)
+                    updateInteractiveTransition(event.x - transitionStartX)
                 }
                 return trackingSwipe || finishingTransition
             }
@@ -82,19 +94,21 @@ class MainContentSwipeFrameLayout @JvmOverloads constructor(
                 if (outgoingSnapshot != null && !finishingTransition) finishInteractiveTransition()
                 trackingSwipe = false
                 swipeTriggered = false
+                recycleVelocityTracker()
                 return true
             }
             MotionEvent.ACTION_CANCEL -> {
                 if (outgoingSnapshot != null && !finishingTransition) finishInteractiveTransition()
                 trackingSwipe = false
                 swipeTriggered = false
+                recycleVelocityTracker()
                 return true
             }
             else -> return trackingSwipe || finishingTransition
         }
     }
 
-    private fun beginInteractiveTransition(direction: Int, initialDx: Float) {
+    private fun beginInteractiveTransition(direction: Int, recognitionX: Float) {
         val page = getChildAt(0) ?: return
         if (page.width <= 0 || page.height <= 0) return
 
@@ -115,9 +129,10 @@ class MainContentSwipeFrameLayout @JvmOverloads constructor(
         }
 
         activeSwipeDirection = direction
+        transitionStartX = recognitionX
         outgoingSnapshot = snapshot
         incomingPage = page
-        updateInteractiveTransition(initialDx)
+        updateInteractiveTransition(0f)
     }
 
     private fun updateInteractiveTransition(dx: Float) {
@@ -164,7 +179,22 @@ class MainContentSwipeFrameLayout @JvmOverloads constructor(
         outgoingSnapshot = null
         incomingPage = null
         activeSwipeDirection = 0
+        transitionStartX = 0f
         finishingTransition = false
+    }
+
+    private fun hasReachedSwipeVelocity(dx: Float): Boolean {
+        val tracker = velocityTracker ?: return false
+        tracker.computeCurrentVelocity(1000)
+        val direction = if (dx < 0f) -1f else 1f
+        val directionalVelocity = tracker.xVelocity * direction
+        val minimumVelocity = minimumSwipeVelocityDpPerSecond * resources.displayMetrics.density
+        return directionalVelocity >= minimumVelocity
+    }
+
+    private fun recycleVelocityTracker() {
+        velocityTracker?.recycle()
+        velocityTracker = null
     }
 
     private fun childCanScrollHorizontallyAt(x: Float, y: Float, direction: Int): Boolean =
@@ -178,6 +208,7 @@ class MainContentSwipeFrameLayout @JvmOverloads constructor(
             val childY = y + parent.scrollY - child.top - child.translationY
             if (childX < 0f || childX >= child.width || childY < 0f || childY >= child.height) continue
             if (child is HorizontalScrollView && child.canScrollHorizontally(direction)) return true
+            if (child is SeekBar) return true
             val nested = child as? ViewGroup
             if (nested != null && canScrollWithin(nested, childX, childY, direction)) return true
         }

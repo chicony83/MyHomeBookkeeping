@@ -218,6 +218,50 @@
                         android:id="@+id/appLanguageValue"
                         style="@style/SettingsValueText" />
                 </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/margin_normal"
+                    android:paddingTop="@dimen/margin_half_normal"
+                    android:paddingBottom="@dimen/margin_normal">
+
+                    <TextView
+                        style="@style/SettingsValueLabel"
+                        android:text="@string/settings_page_swipe_speed" />
+
+                    <TextView
+                        style="@style/TextDescriptions"
+                        android:layout_marginTop="@dimen/margin_half_normal"
+                        android:text="@string/settings_page_swipe_speed_description"
+                        android:textColor="@color/categoryTextSecondary" />
+
+                    <SeekBar
+                        android:id="@+id/pageSwipeSpeedSeekBar"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="@dimen/margin_half_normal"
+                        android:contentDescription="@string/settings_page_swipe_speed"
+                        android:max="6"
+                        android:progress="3" />
+
+                    <LinearLayout
+                        android:id="@+id/pageSwipeSpeedTickRow"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="16dp">
+
+                        <TextView style="@style/TextDescriptions" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="1" android:textColor="@color/categoryTextSecondary" android:textSize="12sp" />
+                        <TextView style="@style/TextDescriptions" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="2" android:textColor="@color/categoryTextSecondary" android:textSize="12sp" />
+                        <TextView style="@style/TextDescriptions" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="3" android:textColor="@color/categoryTextSecondary" android:textSize="12sp" />
+                        <TextView style="@style/TextDescriptions" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="4" android:textColor="@color/categoryTextSecondary" android:textSize="12sp" />
+                        <TextView style="@style/TextDescriptions" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="5" android:textColor="@color/categoryTextSecondary" android:textSize="12sp" />
+                        <TextView style="@style/TextDescriptions" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="6" android:textColor="@color/categoryTextSecondary" android:textSize="12sp" />
+                        <TextView style="@style/TextDescriptions" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="7" android:textColor="@color/categoryTextSecondary" android:textSize="12sp" />
+                    </LinearLayout>
+                </LinearLayout>
             </LinearLayout>
 
             <LinearLayout

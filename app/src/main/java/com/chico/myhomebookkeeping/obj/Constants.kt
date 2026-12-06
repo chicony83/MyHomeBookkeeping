@@ -149,6 +149,15 @@ object Constants {
     const val QUICK_PAYMENT_AMOUNT_FRACTION_DIGITS = "quick_payment_amount_fraction_digits"
     const val QUICK_PAYMENT_AMOUNT_DEFAULT_WHOLE_DIGITS = 4
     const val QUICK_PAYMENT_AMOUNT_DEFAULT_FRACTION_DIGITS = 2
+    const val PAGE_SWIPE_SPEED_LEVEL = "page_swipe_speed_level"
+    const val PAGE_SWIPE_SPEED_LEVEL_COUNT = 7
+    const val PAGE_SWIPE_SPEED_DEFAULT_LEVEL = 4
+    const val PAGE_SWIPE_SPEED_MIN_DP_PER_SECOND = 400
+    const val PAGE_SWIPE_SPEED_STEP_DP_PER_SECOND = 200
+
+    fun pageSwipeSpeedDpPerSecond(level: Int): Int =
+        PAGE_SWIPE_SPEED_MIN_DP_PER_SECOND +
+            (level.coerceIn(1, PAGE_SWIPE_SPEED_LEVEL_COUNT) - 1) * PAGE_SWIPE_SPEED_STEP_DP_PER_SECOND
 
     const val CASH_ACCOUNT_SELECT_MODE_SOURCE = "source"
     const val CASH_ACCOUNT_SELECT_MODE_DESTINATION = "destination"

@@ -13,6 +13,8 @@
   <string name="message_settings_saved">Settings saved</string>
   <string name="settings_application_section_title">Application</string>
   <string name="settings_app_language_title">Language</string>
+  <string name="settings_page_swipe_speed">Swipe speed between screens</string>
+  <string name="settings_page_swipe_speed_description">Higher values require a faster swipe to change screens.</string>
   <string name="settings_app_language_system">System default</string>
   <string name="settings_app_language_belarusian_latin">Biełaruskaja mova</string>
   <string name="settings_app_language_english">🇬🇧 English</string>

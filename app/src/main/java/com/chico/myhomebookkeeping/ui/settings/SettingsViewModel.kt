@@ -163,6 +163,20 @@ class SettingsViewModel(
         _quickPaymentSettings.value = settings
     }
 
+    fun getPageSwipeSpeedLevel(): Int = sharedPreferences.getInt(
+        Constants.PAGE_SWIPE_SPEED_LEVEL,
+        Constants.PAGE_SWIPE_SPEED_DEFAULT_LEVEL
+    ).coerceIn(1, Constants.PAGE_SWIPE_SPEED_LEVEL_COUNT)
+
+    fun savePageSwipeSpeedLevel(level: Int) {
+        sharedPreferences.edit()
+            .putInt(
+                Constants.PAGE_SWIPE_SPEED_LEVEL,
+                level.coerceIn(1, Constants.PAGE_SWIPE_SPEED_LEVEL_COUNT)
+            )
+            .apply()
+    }
+
     fun saveStartFragment(startFragment: String) {
         sharedPreferences.edit()
             .putString(Constants.START_FRAGMENT, startFragment)

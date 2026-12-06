@@ -13,6 +13,8 @@
   <string name="message_settings_saved">Nałady zachavany</string>
   <string name="settings_application_section_title">Prahrama</string>
   <string name="settings_app_language_title">Mova</string>
+  <string name="settings_page_swipe_speed">Hutkasc sviapa pamiž ekranami</string>
+  <string name="settings_page_swipe_speed_description">Čym vyšejšaje značeńnie, tym chutčej treba pravieści palcam, kab pieraklučyć ekran.</string>
   <string name="settings_app_language_system">Mova sistemy</string>
   <string name="settings_app_language_belarusian_latin">Biełaruskaja mova</string>
   <string name="settings_app_language_english">🇬🇧 English</string>

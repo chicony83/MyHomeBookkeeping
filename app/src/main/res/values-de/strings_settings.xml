@@ -13,6 +13,8 @@
   <string name="message_settings_saved">Einstellungen gespeichert</string>
   <string name="settings_application_section_title">App</string>
   <string name="settings_app_language_title">Sprache</string>
+  <string name="settings_page_swipe_speed">Wischgeschwindigkeit zwischen Bildschirmen</string>
+  <string name="settings_page_swipe_speed_description">Bei höheren Werten muss zum Wechseln schneller gewischt werden.</string>
   <string name="settings_app_language_system">Systemsprache</string>
   <string name="settings_app_language_belarusian_latin">Biełaruskaja mova</string>
   <string name="settings_app_language_english">🇬🇧 Englisch</string>

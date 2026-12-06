@@ -14,6 +14,7 @@ import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.NumberPicker
+import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -72,6 +73,7 @@ class SettingsFragment : Fragment() {
     private var amountInputMode = Constants.QUICK_PAYMENT_AMOUNT_INPUT_DIGITS
     private var amountWholeDigits = 6
     private var amountFractionDigits = 2
+    private var pageSwipeSpeedLevel = Constants.PAGE_SWIPE_SPEED_DEFAULT_LEVEL
     private var selectedStartFragmentValue = Constants.START_FRAGMENT_FAST_PAYMENTS
     private var selectedAppLanguageTag = Constants.APP_LANGUAGE_SYSTEM
     private var selectedJournalCurrencyDisplayMode = Constants.JOURNAL_CURRENCY_DISPLAY_NAME
@@ -147,6 +149,7 @@ class SettingsFragment : Fragment() {
         navControlHelper = NavControlHelper(control)
         _binding = FragmentSettingsBinding.inflate(inflater, container, false)
         settingsViewModel = ViewModelProvider(this).get(SettingsViewModel::class.java)
+        pageSwipeSpeedLevel = settingsViewModel.getPageSwipeSpeedLevel()
         getVersionCode = GetVersionCode(requireActivity(), updateLauncher)
         if (AccountingMode.get(requireContext()) == AccountingMode.SIMPLE) {
             binding.changeCategoryOrderRow.visibility = View.GONE
@@ -155,6 +158,19 @@ class SettingsFragment : Fragment() {
         }
 
         with(binding) {
+            pageSwipeSpeedSeekBar.max = Constants.PAGE_SWIPE_SPEED_LEVEL_COUNT - 1
+            pageSwipeSpeedSeekBar.progress = pageSwipeSpeedLevel - 1
+            pageSwipeSpeedSeekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                    pageSwipeSpeedLevel = progress + 1
+                    updatePageSwipeSpeedTicks()
+                    if (fromUser) settingsViewModel.savePageSwipeSpeedLevel(pageSwipeSpeedLevel)
+                }
+
+                override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
+
+                override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
+            })
 //            changePasswordButton.setOnClickListener {
 //                navControlHelper.moveToSelectedFragment(R.id.nav_select_password)
 //            }
@@ -555,6 +571,8 @@ class SettingsFragment : Fragment() {
     }
 
     private fun updateSettingsValues() {
+        binding.pageSwipeSpeedSeekBar.progress = pageSwipeSpeedLevel - 1
+        updatePageSwipeSpeedTicks()
         binding.currencySelectionModeValue.text = selectionModeTitle(isCurrencyScrollEnabled)
         binding.cashAccountSelectionModeValue.text = selectionModeTitle(isCashAccountScrollEnabled)
         binding.calculatorCheckBox.isChecked = isCalculatorButtonVisible
@@ -585,6 +603,16 @@ class SettingsFragment : Fragment() {
             } else {
                 View.GONE
             }
+    }
+
+    private fun updatePageSwipeSpeedTicks() {
+        val tickRow = _binding?.pageSwipeSpeedTickRow ?: return
+        for (index in 0 until tickRow.childCount) {
+            val tick = tickRow.getChildAt(index) as? TextView ?: continue
+            val isSelected = index + 1 == pageSwipeSpeedLevel
+            tick.alpha = if (isSelected) 1f else 0.6f
+            tick.setTypeface(null, if (isSelected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+        }
     }
 
     private fun updateCategoryOrderAvailability() {

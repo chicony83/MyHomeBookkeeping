@@ -77,6 +77,8 @@ class MainActivity : AppCompatActivity() {
         SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == Constants.QUICK_ACCESS_PANEL_ITEMS && ::bottomNavigationView.isInitialized) {
                 setupQuickAccessPanel()
+            } else if (key == Constants.PAGE_SWIPE_SPEED_LEVEL && ::bottomNavigationView.isInitialized) {
+                updatePageSwipeSpeedThreshold()
             }
         }
     private val uiHelper = UiHelper()
@@ -490,6 +492,7 @@ class MainActivity : AppCompatActivity() {
         }
         val swipeFrame = findViewById<MainContentSwipeFrameLayout>(R.id.nav_host_swipe_frame)
         swipeFrame.onSwipeStarted = { direction -> navigateBySwipe(direction) }
+        updatePageSwipeSpeedThreshold()
         if (!isQuickAccessDestinationListenerAdded) {
             isQuickAccessDestinationListenerAdded = true
             navController.addOnDestinationChangedListener { _, destination, _ ->
@@ -498,6 +501,15 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun updatePageSwipeSpeedThreshold() {
+        val level = sharedPreferences.getInt(
+            Constants.PAGE_SWIPE_SPEED_LEVEL,
+            Constants.PAGE_SWIPE_SPEED_DEFAULT_LEVEL
+        )
+        findViewById<MainContentSwipeFrameLayout>(R.id.nav_host_swipe_frame)
+            .minimumSwipeVelocityDpPerSecond = Constants.pageSwipeSpeedDpPerSecond(level).toFloat()
     }
 
     private fun navigateBySwipe(direction: Int): Boolean {

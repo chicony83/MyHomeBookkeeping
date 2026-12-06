@@ -142,6 +142,13 @@ object DatabaseBackupManager {
                 )
             )
             .put(
+                "pageSwipeSpeedLevel",
+                appPreferences.getInt(
+                    Constants.PAGE_SWIPE_SPEED_LEVEL,
+                    Constants.PAGE_SWIPE_SPEED_DEFAULT_LEVEL
+                )
+            )
+            .put(
                 "appLanguage",
                 appPreferences.getString(Constants.APP_LANGUAGE, Constants.APP_LANGUAGE_SYSTEM)
             )
