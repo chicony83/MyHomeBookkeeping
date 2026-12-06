@@ -361,6 +361,7 @@ class NewMoneyMovingViewModel(
         transferRate: Double = 0.0,
         transferFee: Double = 0.0
     ) {
+        setSP.saveToSP(Constants.ARGS_NEW_PAYMENT_DRAFT_ACTIVE, true)
         with(setSP) {
             saveToSP(argsDateTimeCreateKey, _dateTime.value?.parseTimeToMillis())
 
@@ -561,6 +562,7 @@ class NewMoneyMovingViewModel(
 
     fun clearSPAfterSave() {
         with(setSP) {
+            saveToSP(Constants.ARGS_NEW_PAYMENT_DRAFT_ACTIVE, false)
             saveToSP(argsDateTimeCreateKey, minusOneLong)
             saveToSP(argsAmountCreateKey, "")
             saveToSP(argsTransferAmountCreateKey, "")
@@ -571,6 +573,13 @@ class NewMoneyMovingViewModel(
             saveToSP(argsCashAccountSelectModeCreateKey, Constants.CASH_ACCOUNT_SELECT_MODE_SOURCE)
             saveToSP(argsCurrencySelectModeCreateKey, Constants.CURRENCY_SELECT_MODE_SOURCE)
         }
+    }
+
+    fun isDraftActive(): Boolean =
+        getSP.getBooleanElseReturnFalse(Constants.ARGS_NEW_PAYMENT_DRAFT_ACTIVE)
+
+    fun markDraftActive() {
+        setSP.saveToSP(Constants.ARGS_NEW_PAYMENT_DRAFT_ACTIVE, true)
     }
 
     fun saveSPOfNewEntryIsAdded() {

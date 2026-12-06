@@ -5,6 +5,7 @@
   <string name="description_balance">Balance</string>
   <string name="description_selected_entry">Selected entry No.</string>
   <string name="description_date_time_text">Date/time</string>
+  <string name="description_draft">Draft</string>
   <string name="description_cash_account">Account</string>
   <string name="description_cash_account_from">From account</string>
   <string name="description_cash_account_to">To account</string>

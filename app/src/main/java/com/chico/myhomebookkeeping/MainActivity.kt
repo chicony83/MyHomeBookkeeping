@@ -42,6 +42,7 @@ import com.chico.myhomebookkeeping.obj.DayNightMode
 import com.chico.myhomebookkeeping.sp.EraseSP
 import com.chico.myhomebookkeeping.obj.QuickAccessPanel
 import com.chico.myhomebookkeeping.ui.categories.CategoriesFragment
+import com.chico.myhomebookkeeping.ui.paymentPackage.newMoneyMoving.NewMoneyMovingFragment
 import com.chico.myhomebookkeeping.ui.dialogs.WhatNewInLastVersionDialog
 import com.chico.myhomebookkeeping.ui.fastPaymentsPackage.fastPayments.UpdateViewModel
 import com.chico.myhomebookkeeping.ui.firstLaunch.FirstLaunchStateManager
@@ -482,10 +483,14 @@ class MainActivity : AppCompatActivity() {
         }
         bottomNavigationView.setOnItemSelectedListener { item ->
             if (navController.currentDestination?.id != item.itemId) {
+                saveDraftBeforeLeavingPayment()
                 navigateToTopLevelDestination(item.itemId)
             }
             true
         }
+        val swipeFrame = findViewById<MainContentSwipeFrameLayout>(R.id.nav_host_swipe_frame)
+        swipeFrame.onSwipeLeft = { navigateBySwipe(1) }
+        swipeFrame.onSwipeRight = { navigateBySwipe(-1) }
         if (!isQuickAccessDestinationListenerAdded) {
             isQuickAccessDestinationListenerAdded = true
             navController.addOnDestinationChangedListener { _, destination, _ ->
@@ -494,6 +499,34 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun navigateBySwipe(direction: Int) {
+        saveDraftBeforeLeavingPayment()
+        val destinations = QuickAccessPanel.getItems(sharedPreferences)
+            .map { it.destinationId }
+            .distinct()
+            .toMutableList()
+        val draftActive = sharedPreferences.getBoolean(Constants.ARGS_NEW_PAYMENT_DRAFT_ACTIVE, false)
+        if (draftActive && destinations.contains(R.id.nav_categories)) {
+            destinations.remove(R.id.nav_new_money_moving)
+            val categoryIndex = destinations.indexOf(R.id.nav_categories)
+            destinations.add(categoryIndex + 1, R.id.nav_new_money_moving)
+        }
+
+        val currentIndex = destinations.indexOf(navController.currentDestination?.id)
+        val nextIndex = currentIndex + direction
+        if (currentIndex !in destinations.indices || nextIndex !in destinations.indices) return
+
+        navigateToTopLevelDestination(destinations[nextIndex], swipeDirection = direction)
+    }
+
+    private fun saveDraftBeforeLeavingPayment() {
+        if (navController.currentDestination?.id != R.id.nav_new_money_moving) return
+        val navHostFragment = supportFragmentManager
+            .findFragmentById(R.id.nav_host_fragment) as? NavHostFragment ?: return
+        (navHostFragment.childFragmentManager.primaryNavigationFragment as? NewMoneyMovingFragment)
+            ?.saveDraftIfStarted()
     }
 
     private fun updateFavoriteCategoriesMenuIcon(showingFavorites: Boolean) {
@@ -510,9 +543,33 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun navigateToTopLevelDestination(destinationId: Int) {
+    private fun navigateToTopLevelDestination(destinationId: Int, swipeDirection: Int? = null) {
+        val (enterAnim, exitAnim, popEnterAnim, popExitAnim) = when (swipeDirection) {
+            1 -> listOf(
+                R.anim.slide_in_from_right,
+                R.anim.slide_out_to_left,
+                R.anim.slide_in_from_left,
+                R.anim.slide_out_to_right
+            )
+            -1 -> listOf(
+                R.anim.slide_in_from_left,
+                R.anim.slide_out_to_right,
+                R.anim.slide_in_from_right,
+                R.anim.slide_out_to_left
+            )
+            else -> listOf(
+                R.anim.fade_in,
+                R.anim.fade_out,
+                R.anim.fade_in,
+                R.anim.fade_out
+            )
+        }
         val navOptions = NavOptions.Builder()
             .setLaunchSingleTop(true)
+            .setEnterAnim(enterAnim)
+            .setExitAnim(exitAnim)
+            .setPopEnterAnim(popEnterAnim)
+            .setPopExitAnim(popExitAnim)
             .build()
         if (destinationId == R.id.nav_categories) {
             navController.navigate(

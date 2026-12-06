@@ -5,6 +5,7 @@
   <string name="description_balance">Bałans</string>
   <string name="description_selected_entry">Vybrany zapis №</string>
   <string name="description_date_time_text">Data/čas</string>
+  <string name="description_draft">Čarnavik</string>
   <string name="description_cash_account">Rachunak</string>
   <string name="description_cash_account_from">Z rachunku</string>
   <string name="description_cash_account_to">Na rachunak</string>

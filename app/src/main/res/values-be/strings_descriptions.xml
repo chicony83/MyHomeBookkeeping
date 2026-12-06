@@ -5,6 +5,7 @@
   <string name="description_balance">Баланс</string>
   <string name="description_selected_entry">Выбраны запіс №</string>
   <string name="description_date_time_text">Дата/час</string>
+  <string name="description_draft">Чарнавік</string>
   <string name="description_cash_account">Рахунак</string>
   <string name="description_cash_account_from">З рахунку</string>
   <string name="description_cash_account_to">На рахунак</string>

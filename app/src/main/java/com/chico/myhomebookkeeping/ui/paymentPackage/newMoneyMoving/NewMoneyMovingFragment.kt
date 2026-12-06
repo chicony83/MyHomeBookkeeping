@@ -276,6 +276,7 @@ class NewMoneyMovingFragment : Fragment() {
             }
         }
         viewModel.getAndCheckArgsSp()
+        binding.draftLabel.visibility = if (viewModel.isDraftActive()) View.VISIBLE else View.GONE
         viewModel.setTransferMode(false)
         updateTransferModeUi(false)
 
@@ -723,6 +724,8 @@ class NewMoneyMovingFragment : Fragment() {
                 )
                 setDateTimeOnButton()
             }
+            viewModel.markDraftActive()
+            binding.draftLabel.visibility = View.VISIBLE
         }
         timePicker.show(childFragmentManager, "TAG")
     }
@@ -1069,8 +1072,24 @@ class NewMoneyMovingFragment : Fragment() {
             transferRate = getTransferRate(),
             transferFee = getTransferFee()
         )
+        binding.draftLabel.visibility = View.VISIBLE
         navControlHelper.toSelectedFragment(fragment, args)
 //        control.navigate(fragment)
+    }
+
+    fun saveDraftIfStarted() {
+        if (viewModel.isDraftActive() || getAmount() > 0.0 || getDescription().isNotBlank() ||
+            viewModel.isCategoryNotNull() || viewModel.isTransferMode()
+        ) {
+            viewModel.saveDataToSP(
+                amount = getAmount(),
+                description = getDescription(),
+                transferAmount = getTransferAmount() ?: 0.0,
+                transferRate = getTransferRate(),
+                transferFee = getTransferFee()
+            )
+            if (_binding != null) binding.draftLabel.visibility = View.VISIBLE
+        }
     }
 
     private fun updateTransferModeUi(isTransfer: Boolean) {

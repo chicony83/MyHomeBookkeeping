@@ -5,6 +5,7 @@
   <string name="description_balance">Saldo</string>
   <string name="description_selected_entry">Wybrany wpis nr</string>
   <string name="description_date_time_text">Data/godzina</string>
+  <string name="description_draft">Wersja robocza</string>
   <string name="description_cash_account">Konto</string>
   <string name="description_cash_account_from">Z konta</string>
   <string name="description_cash_account_to">Na konto</string>

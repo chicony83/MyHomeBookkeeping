@@ -5,6 +5,7 @@
   <string name="description_balance">Saldo</string>
   <string name="description_selected_entry">Ausgewählte Buchung Nr.</string>
   <string name="description_date_time_text">Datum/Uhrzeit</string>
+  <string name="description_draft">Entwurf</string>
   <string name="description_cash_account">Konto</string>
   <string name="description_cash_account_from">Quellkonto</string>
   <string name="description_cash_account_to">Zielkonto</string>
