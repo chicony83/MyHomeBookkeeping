@@ -30,6 +30,12 @@ class QuickAccessPagerFragment : Fragment() {
     private var refreshPending = false
     private var pendingDestinationId: Int? = null
 
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        pendingDestinationId = arguments?.getInt(ARG_START_DESTINATION_ID)
+            ?.takeIf { it != 0 }
+    }
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View =
         ViewPager2(requireContext()).apply {
             id = R.id.quick_access_pager
@@ -147,6 +153,7 @@ class QuickAccessPagerFragment : Fragment() {
     private data class PageSpec(val key: String, val destinationId: Int)
 
     companion object {
+        const val ARG_START_DESTINATION_ID = "quick_access_start_destination_id"
         private const val DRAFT_KEY = "__active_payment_draft__"
     }
 }

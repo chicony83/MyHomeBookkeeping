@@ -178,6 +178,20 @@ class MainActivity : AppCompatActivity() {
                     navigateToTopLevelDestination(startDestinationId)
                 }
             }
+        } else {
+            val restoredDestinationId = navController.currentDestination?.id
+            val quickAccessDestinationIds = QuickAccessPanel.getItems(sharedPreferences)
+                .map { it.destinationId }
+            val hasActiveDraftPage = sharedPreferences.getBoolean(
+                Constants.ARGS_NEW_PAYMENT_DRAFT_ACTIVE,
+                false
+            ) && R.id.nav_categories in quickAccessDestinationIds
+            if (restoredDestinationId != null &&
+                (restoredDestinationId in quickAccessDestinationIds ||
+                    restoredDestinationId == R.id.nav_new_money_moving && hasActiveDraftPage)
+            ) {
+                navigateToTopLevelDestination(restoredDestinationId)
+            }
         }
 //        if (mainActivityViewModel.checkIsFirstLaunch()) navController.navigate(R.id.nav_first_launch_fragment)
     }
@@ -596,11 +610,22 @@ class MainActivity : AppCompatActivity() {
         val selectedKeys = QuickAccessPanel.getItems(sharedPreferences).map { it.destinationId }
         val draftPage = sharedPreferences.getBoolean(Constants.ARGS_NEW_PAYMENT_DRAFT_ACTIVE, false) &&
                 selectedKeys.contains(R.id.nav_categories)
-        if (navController.currentDestination?.id == R.id.nav_quick_access_pager &&
-            (destinationId in selectedKeys || destinationId == R.id.nav_new_money_moving && draftPage)
-        ) {
+        val isQuickAccessDestination = destinationId in selectedKeys ||
+                destinationId == R.id.nav_new_money_moving && draftPage
+        if (isQuickAccessDestination) {
             saveDraftBeforeLeavingPayment()
-            pagerFragment()?.showDestination(destinationId)
+            if (navController.currentDestination?.id == R.id.nav_quick_access_pager) {
+                pagerFragment()?.showDestination(destinationId)
+            } else {
+                val args = Bundle().apply {
+                    putInt(QuickAccessPagerFragment.ARG_START_DESTINATION_ID, destinationId)
+                }
+                val navOptions = NavOptions.Builder()
+                    .setLaunchSingleTop(true)
+                    .setPopUpTo(navController.graph.id, true)
+                    .build()
+                navController.navigate(R.id.nav_quick_access_pager, args, navOptions)
+            }
             return
         }
         val optionsBuilder = NavOptions.Builder()
