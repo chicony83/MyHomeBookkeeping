@@ -988,6 +988,7 @@ class NewMoneyMovingFragment : Fragment() {
         val description = binding.description.text.toString()
         viewModel.saveDataToSP(amount, description)
         runBlocking {
+            val draftId = viewModel.getCurrentPaymentDraftId()
             val result = viewModel.addNewMoneyMoving(
                 amount = amount,
                 description = description
@@ -1005,8 +1006,8 @@ class NewMoneyMovingFragment : Fragment() {
 //                Toast(context).showCustomToastWhitsButton(requireActivity())
 //                message(getString(R.string.message_entry_added))
                 viewModel.saveSPOfNewEntryIsAdded()
+                viewModel.clearDraftAfterSave(draftId)
                 control.navigate(R.id.nav_money_moving)
-                viewModel.clearSPAfterSave()
             } else {
                 message(getString(R.string.message_entry_add_failed))
             }
@@ -1021,6 +1022,7 @@ class NewMoneyMovingFragment : Fragment() {
         val description = binding.description.text.toString()
         viewModel.saveDataToSP(amount, description, transferAmount, transferRate, transferFee)
         runBlocking {
+            val draftId = viewModel.getCurrentPaymentDraftId()
             val result = viewModel.addNewTransfer(
                 amount = amount,
                 transferAmount = transferAmount,
@@ -1031,8 +1033,8 @@ class NewMoneyMovingFragment : Fragment() {
                 saveEventsForPayments(result)
                 view?.hideKeyboard()
                 viewModel.saveSPOfNewEntryIsAdded()
+                viewModel.clearDraftAfterSave(draftId)
                 control.navigate(R.id.nav_money_moving)
-                viewModel.clearSPAfterSave()
             } else {
                 message(getString(R.string.message_entry_add_failed))
             }
@@ -1078,7 +1080,7 @@ class NewMoneyMovingFragment : Fragment() {
         val amount = amountText.takeIf { it.isNotEmpty() }?.let(::parseAmountOrNull)
         val description = getDescription()
         val hasContent = amount != null || description.isNotBlank() ||
-            viewModel.isCategoryNotNull() || viewModel.hasUserSelectedDateTime()
+            viewModel.hasUserSelectedDateTime()
         if (!hasContent) return
         viewModel.saveDataToSP(
             amount = amount ?: 0.0,
@@ -1097,7 +1099,10 @@ class NewMoneyMovingFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        if (_binding != null) viewModel.refreshDraftForSelectedCategory()
+        if (_binding != null) {
+            skipNextStopDraftSave = false
+            viewModel.refreshDraftForSelectedCategory()
+        }
     }
 
     private fun updateTransferModeUi(isTransfer: Boolean) {

@@ -19,4 +19,5 @@ interface PaymentDraftDao {
 
     @Query("DELETE FROM payment_draft_table WHERE id = :id")
     suspend fun deleteDraft(id: Long)
+
 }

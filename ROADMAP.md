@@ -13,7 +13,10 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Completed: maintain category usage counts when regular payments are created, changed, or deleted; transfers and transfer fees stay out of the count.
 - Completed: place event selection and transfer-specific rate and fee settings in an animated, expandable “More” section beneath the payment description, and remove the separate event settings page.
 - Completed: show only the quick payment settings action on payment and transfer entry screens, preventing a duplicate settings icon.
-- Completed: allow swiping through the configured quick access destinations and keep an unfinished payment available after Categories as a red-labeled draft until it is saved.
+- Completed: store unfinished payment drafts in one nullable Room table with migration 16 to 17, instead of SharedPreferences.
+- Completed: save a payment draft only when the user has entered an amount, description, or manually selected date; a preselected category alone does not create an empty draft.
+- Completed: show a red dot for categories that have a payment draft in both tile and row views, and remove that draft by its ID only after the payment is added successfully.
+- Completed: keep draft saving synchronous before leaving the payment screen so the category indicator sees the committed database row.
 - Completed: move configured quick access pages to ViewPager2 so the neighboring fragment follows the finger and AndroidX handles the release fling and page snap; avoid interrupting settling with redundant bottom-navigation selection, and defer page-list updates until scrolling is idle.
 - Completed: keep configured quick-access destinations inside the swipe pager when navigating from a restored standalone screen, and restore the pager after Android recreates a top-level destination; this prevents bottom-navigation navigation from leaving the app without swipe navigation.
 - Later: if device testing shows ViewPager2 settling still differs from the home-screen feel, replace its release snap with a Launcher3-style velocity-and-distance calculation for the destination page and animation duration.

@@ -33,6 +33,7 @@ import com.chico.myhomebookkeeping.sp.SetSP
 import com.chico.myhomebookkeeping.utils.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.*
@@ -544,19 +545,27 @@ class NewMoneyMovingViewModel(
         return _selectedCashAccount.value?.cashAccountId != _selectedTransferCashAccount.value?.cashAccountId
     }
 
-    fun clearSPAfterSave() {
+    suspend fun clearDraftAfterSave(draftId: Long?) {
         shouldPersistPaymentDraft = false
-        viewModelScope.launch {
-            paymentDraftMutex.withLock {
-                if (shouldPersistPaymentDraft) return@withLock
-                currentPaymentDraftId?.let { dbPaymentDraft.deleteDraft(it) }
-                currentPaymentDraftId = null
-            }
+        paymentDraftMutex.withLock {
+            if (shouldPersistPaymentDraft) return@withLock
+            draftId?.let { dbPaymentDraft.deleteDraft(it) }
+            if (currentPaymentDraftId == draftId) currentPaymentDraftId = null
         }
         with(setSP) {
             saveToSP(argsIsTransferCreateKey, false)
             saveToSP(argsCashAccountSelectModeCreateKey, Constants.CASH_ACCOUNT_SELECT_MODE_SOURCE)
             saveToSP(argsCurrencySelectModeCreateKey, Constants.CURRENCY_SELECT_MODE_SOURCE)
+        }
+    }
+
+    suspend fun getCurrentPaymentDraftId(): Long? {
+        return paymentDraftMutex.withLock {
+            if (currentPaymentDraftId == null) {
+                val categoryId = _selectedCategory.value?.categoriesId
+                currentPaymentDraftId = categoryId?.let { dbPaymentDraft.getDraftForCategory(it)?.id }
+            }
+            currentPaymentDraftId
         }
     }
 
@@ -567,7 +576,7 @@ class NewMoneyMovingViewModel(
         if (isTransferMode() || !shouldPersistPaymentDraft) return
         val categoryId = _selectedCategory.value?.categoriesId ?: return
 
-        viewModelScope.launch {
+        runBlocking {
             paymentDraftMutex.withLock {
                 if (!shouldPersistPaymentDraft) return@withLock
                 val draftId = currentPaymentDraftId
