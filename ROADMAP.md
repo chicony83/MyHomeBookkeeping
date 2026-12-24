@@ -117,6 +117,7 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 - Completed: align all bundled translations with the current interface, including localized accessibility descriptions and a complete set of 406 translatable resources per locale.
 - Completed: mirror localization resources across thematic `strings_*.xml` files and add an automated completeness, structure, type, plural, and format-argument check.
 - Completed: order first-launch languages alphabetically with Belarusian Latin before Belarusian Cyrillic and display Russian as `Русский` in the English language list.
+- Completed: show the Russian and Belarusian flags beside their languages in first-launch and Settings selectors, while keeping Belarusian Latin flagless.
 - Completed: update the app launcher icon assets from the wallet artwork, using a 70% foreground scale for better launcher spacing.
 - Completed: rename the Russian app title to Учёт финансов and add a 0.14.1 version-history note for the trademark-conflict wording.
 - Completed: rename the app title on the device to localized translations of “Pocket Bookkeeping” across all six supported languages.

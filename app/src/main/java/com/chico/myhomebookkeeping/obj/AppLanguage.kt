@@ -32,8 +32,7 @@ object AppLanguage {
         ),
         Language(
             tag = Constants.APP_LANGUAGE_BELARUSIAN,
-            titleRes = R.string.settings_app_language_belarusian,
-            showNeutralLanguageIcon = true
+            titleRes = R.string.settings_app_language_belarusian
         ),
         Language(
             tag = Constants.APP_LANGUAGE_GERMAN,
@@ -49,8 +48,7 @@ object AppLanguage {
         ),
         Language(
             tag = Constants.APP_LANGUAGE_RUSSIAN,
-            titleRes = R.string.settings_app_language_russian,
-            showNeutralLanguageIcon = true
+            titleRes = R.string.settings_app_language_russian
         )
     )
 
