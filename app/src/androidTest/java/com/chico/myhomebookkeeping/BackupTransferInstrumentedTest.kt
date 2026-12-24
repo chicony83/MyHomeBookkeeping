@@ -7,6 +7,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.chico.myhomebookkeeping.backup.DatabaseBackupManager
 import com.chico.myhomebookkeeping.backup.DatabaseRestoreManager
 import com.chico.myhomebookkeeping.db.dataBase
+import com.chico.myhomebookkeeping.db.DATABASE_SCHEMA_VERSION
 import com.chico.myhomebookkeeping.db.entity.CashAccount
 import com.chico.myhomebookkeeping.db.entity.Categories
 import com.chico.myhomebookkeeping.db.entity.Currencies
@@ -112,6 +113,19 @@ class BackupTransferInstrumentedTest {
         IconResourceSynchronizer.synchronize(context)
 
         val database = dataBase.getDataBase(context)
+        assertEquals(DATABASE_SCHEMA_VERSION, database.openHelper.readableDatabase.version)
+        val restoredTables = mutableSetOf<String>()
+        database.openHelper.readableDatabase.query(
+            "SELECT name FROM sqlite_master WHERE type='table'"
+        ).use { cursor ->
+            while (cursor.moveToNext()) restoredTables += cursor.getString(0)
+        }
+        assertTrue(restoredTables.containsAll(setOf(
+            "payment_type_table",
+            "event_table",
+            "payment_event_table",
+            "payment_draft_table"
+        )))
         val operations = database.moneyMovementDao().getAllMovingMoney().sortedBy { it.timeStamp }
         val categories = database.categoryDao().getAllCategoriesSortIdASC()
             .associateBy { it.categoriesId }

@@ -171,7 +171,7 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 
 ## Database Ideas
 
-- Completed: keep backup restore validation aligned with the current Room schema version.
+- Completed: validate backup database tables against their schema version through Room version 17, while allowing older backups to migrate on restore.
 - Completed: add category flags for favorite/hidden state, hidden timestamp, and stored usage count.
 - Completed: backfill category usage counts from existing regular payments through the app update flow.
 - Add nullable stable keys for default cash accounts, parent categories, and categories, then migrate known built-in rows by English/Russian/Polish names while leaving user-created rows keyless.

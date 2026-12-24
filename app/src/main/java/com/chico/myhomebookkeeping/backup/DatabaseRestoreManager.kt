@@ -34,7 +34,11 @@ object DatabaseRestoreManager {
         "fast_payments_table", "parent_categories_table", "icon_resource_table",
         "icon_category_table"
     )
-    private val version8Tables = setOf("payment_type_table")
+    private val versionedRequiredTables = listOf(
+        8 to setOf("payment_type_table"),
+        16 to setOf("event_table", "payment_event_table"),
+        17 to setOf("payment_draft_table")
+    )
 
     fun stageRestore(context: Context, source: Uri, password: CharArray) {
         val appContext = context.applicationContext
@@ -157,9 +161,10 @@ object DatabaseRestoreManager {
             database.rawQuery("SELECT name FROM sqlite_master WHERE type='table'", null)
                 .use { cursor -> while (cursor.moveToNext()) actualTables += cursor.getString(0) }
             check(actualTables.containsAll(requiredTables)) { "Database tables are missing" }
-            if (databaseVersion >= 8) {
-                check(actualTables.containsAll(version8Tables)) { "Database tables are missing" }
-            }
+            val requiredForVersion = versionedRequiredTables
+                .filter { (introducedIn, _) -> databaseVersion >= introducedIn }
+                .flatMapTo(mutableSetOf()) { (_, tables) -> tables }
+            check(actualTables.containsAll(requiredForVersion)) { "Database tables are missing" }
         } finally {
             database.close()
         }
