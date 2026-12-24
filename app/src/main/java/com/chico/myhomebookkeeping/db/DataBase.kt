@@ -13,7 +13,7 @@ import com.chico.myhomebookkeeping.domain.DefaultBelarusianNames
 import com.chico.myhomebookkeeping.domain.DefaultGermanNames
 import com.chico.myhomebookkeeping.domain.DefaultPolishNames
 
-const val DATABASE_SCHEMA_VERSION = 17
+const val DATABASE_SCHEMA_VERSION = 18
 
 @Database(
     entities = [
@@ -72,8 +72,15 @@ object dataBase {
             .addMigrations(migration_14_to_15)
             .addMigrations(migration_15_to_16)
             .addMigrations(migration_16_to_17)
+            .addMigrations(migration_17_to_18)
             .addCallback(seedPaymentTypesOnCreate)
             .build()
+}
+
+private object migration_17_to_18 : Migration(17, 18) {
+    override fun migrate(database: SupportSQLiteDatabase) {
+        database.execSQL("ALTER TABLE `cash_account_table` ADD COLUMN `icon_key` TEXT")
+    }
 }
 
 private object migration_16_to_17 : Migration(16, 17) {

@@ -157,13 +157,14 @@ class CashAccountViewModel(
         return names
     }
 
-    fun saveChangedCashAccount(name: String, number: String) = runBlocking {
+    fun saveChangedCashAccount(name: String, number: String, iconKey: String) = runBlocking {
         val change = async {
             CashAccountsUseCase.changeCashAccountLine(
                 db = db,
                 id = _changeCashAccount.value?.cashAccountId ?: 0,
                 name = name,
-                number = number
+                number = number,
+                iconKey = iconKey
             )
         }
         reloadCashAccounts(change.await().toLong())
@@ -173,13 +174,14 @@ class CashAccountViewModel(
         return cashAccountList.value?.toList()
     }
 
-    fun saveChangedCashAccount(id: Int, name: String, number: String) = runBlocking {
+    fun saveChangedCashAccount(id: Int, name: String, number: String, iconKey: String) = runBlocking {
         val change = async {
             CashAccountsUseCase.changeCashAccountLine(
                 db = db,
                 id = id,
                 name = name,
-                number = number
+                number = number,
+                iconKey = iconKey
             )
         }
         reloadCashAccounts(change.await().toLong())

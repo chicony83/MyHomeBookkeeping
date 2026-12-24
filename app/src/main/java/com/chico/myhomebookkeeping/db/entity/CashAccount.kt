@@ -23,7 +23,9 @@ data class CashAccount(
     @ColumnInfo(name = "cash_account_name_be")
     val accountNameBe: String? = null,
     @ColumnInfo(name = "cash_account_name_be_latn")
-    val accountNameBeLatn: String? = null
+    val accountNameBeLatn: String? = null,
+    @ColumnInfo(name = "icon_key")
+    val iconKey: String? = null
 ) {
     @PrimaryKey(autoGenerate = true)
     var cashAccountId: Int? = null

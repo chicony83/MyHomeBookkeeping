@@ -140,6 +140,7 @@ This file is for future ideas. Move finished work to `CHANGELOG.md` during relea
 
 ## Directories
 
+- Completed: let users change account icons from the edit dialog using stable Material Symbols keys, including bank, card, wallet, payment, cash, savings, currency, and personal-account icons.
 - Add currency icons.
 - Completed: add favorite category toggles on the Categories screen, with a toolbar filter that shows only favorite categories and collapses groups when the filter is turned off.
 - Completed: add the recent used categories panel on the Categories screen, with a remembered collapse state, localized tiny title, optional tiny category labels, and a 5-20 item setting.

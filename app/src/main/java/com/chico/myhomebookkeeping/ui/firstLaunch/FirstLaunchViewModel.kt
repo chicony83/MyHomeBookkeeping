@@ -16,6 +16,7 @@ import com.chico.myhomebookkeeping.domain.*
 import com.chico.myhomebookkeeping.enums.icon.names.CashAccountIconNames
 import com.chico.myhomebookkeeping.enums.icon.names.CategoryIconNames
 import com.chico.myhomebookkeeping.icons.CategoryIconCatalog
+import com.chico.myhomebookkeeping.icons.CashAccountIconCatalog
 import com.chico.myhomebookkeeping.icons.DefaultCategoryIconAssignments
 import com.chico.myhomebookkeeping.helpers.Message
 import com.chico.myhomebookkeeping.sp.SetSP
@@ -425,7 +426,8 @@ class FirstLaunchViewModel(
             accountName = item.checkBox.text.toString(),
             bankAccountNumber = "",
             isCashAccountDefault = item.checkBox.text.toString() == defaultCashAccountName,
-            icon = item.img
+            icon = item.img,
+            iconKey = CashAccountIconCatalog.keyForLegacyDrawable(item.img)
         )
         dbCashAccount.addCashAccount(cashAccount)
     }
@@ -439,6 +441,7 @@ class FirstLaunchViewModel(
             bankAccountNumber = "",
             isCashAccountDefault = item.canonicalName == defaultCashAccountName,
             icon = item.img,
+            iconKey = CashAccountIconCatalog.keyForLegacyDrawable(item.img),
             accountNameRu = item.nameRu,
             accountNamePl = item.namePl,
             accountNameDe = item.nameDe,

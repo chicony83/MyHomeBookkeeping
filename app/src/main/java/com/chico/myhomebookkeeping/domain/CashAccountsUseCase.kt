@@ -26,9 +26,10 @@ object CashAccountsUseCase {
         db: CashAccountDao,
         id: Int,
         name: String,
-        number: String
+        number: String,
+        iconKey: String
     ): Int {
-        return db.changeLine(id = id, name = name, number = number)
+        return db.changeLine(id = id, name = name, number = number, iconKey = iconKey)
     }
 
     suspend fun getAllCashAccountsSortNameAsc(db: CashAccountDao): List<CashAccount> {

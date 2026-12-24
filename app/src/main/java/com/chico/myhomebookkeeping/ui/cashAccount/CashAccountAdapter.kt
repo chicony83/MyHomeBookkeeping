@@ -11,6 +11,7 @@ import com.chico.myhomebookkeeping.databinding.RecyclerViewItemCashAccountBindin
 import com.chico.myhomebookkeeping.db.entity.CashAccount
 import com.chico.myhomebookkeeping.helpers.displayName
 import com.chico.myhomebookkeeping.helpers.UiHelper
+import com.chico.myhomebookkeeping.icons.setCategoryIcon
 import com.chico.myhomebookkeeping.obj.AppLanguage
 
 class CashAccountAdapter(
@@ -53,8 +54,10 @@ class CashAccountAdapter(
             with(binding) {
                 root.contentDescription = name
 
-                cashAccount.icon.let {
-                    it?.let { it1 -> iconImg.setImageResource(it1) }
+                if (cashAccount.iconKey != null) {
+                    iconImg.setCategoryIcon(cashAccount.iconKey)
+                } else {
+                    cashAccount.icon?.let(iconImg::setImageResource)
                 }
 
                 nameCashAccount.text = name

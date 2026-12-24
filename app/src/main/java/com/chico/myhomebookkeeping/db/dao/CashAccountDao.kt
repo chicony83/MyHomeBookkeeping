@@ -31,8 +31,8 @@ interface CashAccountDao {
     @Query("SELECT * FROM cash_account_table WHERE cashAccountId = :id")
     suspend fun getOneCashAccount(id: Int): CashAccount
 
-    @Query("UPDATE cash_account_table SET cash_account_name =:name, cash_account_number = :number WHERE cashAccountId = :id")
-    suspend fun changeLine(id: Int, name: String, number: String):Int
+    @Query("UPDATE cash_account_table SET cash_account_name = :name, cash_account_number = :number, icon_key = :iconKey WHERE cashAccountId = :id")
+    suspend fun changeLine(id: Int, name: String, number: String, iconKey: String): Int
 
     @Query("UPDATE cash_account_table SET cash_account_name_ru = :localizedName WHERE cash_account_name = :canonicalName AND (cash_account_name_ru IS NULL OR TRIM(cash_account_name_ru) = '')")
     suspend fun fillMissingLocalizedName(canonicalName: String, localizedName: String): Int

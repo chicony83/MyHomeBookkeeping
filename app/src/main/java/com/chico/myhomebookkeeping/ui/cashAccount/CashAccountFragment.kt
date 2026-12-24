@@ -24,6 +24,7 @@ import com.chico.myhomebookkeeping.interfaces.cashAccounts.OnChangeCashAccountCa
 import com.chico.myhomebookkeeping.ui.cashAccount.dialogs.ChangeCashAccountDialog
 import com.chico.myhomebookkeeping.ui.cashAccount.dialogs.NewCashAccountDialog
 import com.chico.myhomebookkeeping.ui.cashAccount.dialogs.SelectCashAccountDialog
+import com.chico.myhomebookkeeping.icons.CashAccountIconCatalog
 import com.chico.myhomebookkeeping.utils.hideKeyboard
 import com.chico.myhomebookkeeping.utils.launchIo
 import com.chico.myhomebookkeeping.utils.launchUi
@@ -133,8 +134,8 @@ class CashAccountFragment : Fragment() {
     private fun showChangeCashAccountDialog(cashAccount: CashAccount?) {
         launchUi {
             val dialog = ChangeCashAccountDialog(cashAccount, object : OnChangeCashAccountCallBack {
-                override fun change(id: Int, name: String, number: String) {
-                    cashAccountViewModel.saveChangedCashAccount(id, name, number)
+                override fun change(id: Int, name: String, number: String, iconKey: String) {
+                    cashAccountViewModel.saveChangedCashAccount(id, name, number, iconKey)
                 }
             })
             dialog.show(childFragmentManager, getString(R.string.tag_show_dialog))
@@ -150,7 +151,8 @@ class CashAccountFragment : Fragment() {
                         accountName = name,
                         bankAccountNumber = number,
                         isCashAccountDefault = false,
-                        icon = null
+                        icon = null,
+                        iconKey = CashAccountIconCatalog.DEFAULT_KEY
                     )
                     val result: Long = cashAccountViewModel.addNewCashAccount(cashAccount)
                     if (isSelect) {
