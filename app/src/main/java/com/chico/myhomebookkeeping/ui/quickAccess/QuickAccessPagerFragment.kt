@@ -85,13 +85,6 @@ class QuickAccessPagerFragment : Fragment() {
         val preferences = requireContext().getSharedPreferences(Constants.SP_NAME, 0)
         val items = QuickAccessPanel.getItems(preferences)
         val specs = items.map { PageSpec(it.key, it.destinationId) }.toMutableList()
-        if (preferences.getBoolean(Constants.ARGS_NEW_PAYMENT_DRAFT_ACTIVE, false) &&
-            specs.any { it.destinationId == R.id.nav_categories }
-        ) {
-            specs.removeAll { it.key == DRAFT_KEY }
-            specs.add(specs.indexOfLast { it.destinationId == R.id.nav_categories } + 1,
-                PageSpec(DRAFT_KEY, R.id.nav_new_money_moving))
-        }
         if (specs == pageSpecs) {
             pendingDestinationId?.let(::showDestination)
             return
@@ -154,6 +147,5 @@ class QuickAccessPagerFragment : Fragment() {
 
     companion object {
         const val ARG_START_DESTINATION_ID = "quick_access_start_destination_id"
-        private const val DRAFT_KEY = "__active_payment_draft__"
     }
 }

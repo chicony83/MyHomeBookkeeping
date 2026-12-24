@@ -85,6 +85,7 @@ class NewMoneyMovingFragment : Fragment() {
     private var isSyncingAmountPickers = false
     private var isSyncingTransferFields = false
     private var isTransferMoreExpanded = false
+    private var skipNextStopDraftSave = false
     private var keyboardLayoutListener: ViewTreeObserver.OnGlobalLayoutListener? = null
     private var eventSelection: EventDropdownSelection? = null
 
@@ -100,6 +101,7 @@ class NewMoneyMovingFragment : Fragment() {
 
     @SuppressLint("RestrictedApi")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        skipNextStopDraftSave = false
         view.hideKeyboard()
         control = activity?.findNavController(R.id.nav_host_fragment)!!
         navControlHelper = NavControlHelper(controller = control)
@@ -250,7 +252,7 @@ class NewMoneyMovingFragment : Fragment() {
             setDateTimeOnButton(currentDateTimeMillis)
 
             enteredAmount.observe(viewLifecycleOwner) {
-                binding.amountEditText.setText(it.toString())
+                binding.amountEditText.setText(it?.toString().orEmpty())
                 syncAmountPickersFromAmountText()
             }
             enteredTransferAmount.observe(viewLifecycleOwner) {
@@ -276,7 +278,6 @@ class NewMoneyMovingFragment : Fragment() {
             }
         }
         viewModel.getAndCheckArgsSp()
-        binding.draftLabel.visibility = if (viewModel.isDraftActive()) View.VISIBLE else View.GONE
         viewModel.setTransferMode(false)
         updateTransferModeUi(false)
 
@@ -724,8 +725,6 @@ class NewMoneyMovingFragment : Fragment() {
                 )
                 setDateTimeOnButton()
             }
-            viewModel.markDraftActive()
-            binding.draftLabel.visibility = View.VISIBLE
         }
         timePicker.show(childFragmentManager, "TAG")
     }
@@ -1065,14 +1064,10 @@ class NewMoneyMovingFragment : Fragment() {
 //    }
 
     private fun pressSelectButton(fragment: Int, args: Bundle? = null) {
-        viewModel.saveDataToSP(
-            amount = getAmount(),
-            description = getDescription(),
-            transferAmount = getTransferAmount() ?: 0.0,
-            transferRate = getTransferRate(),
-            transferFee = getTransferFee()
-        )
-        binding.draftLabel.visibility = View.VISIBLE
+        if (fragment == R.id.nav_categories) {
+            saveDraftIfStarted()
+            skipNextStopDraftSave = true
+        }
         navControlHelper.toSelectedFragment(fragment, args)
 //        control.navigate(fragment)
     }
@@ -1082,6 +1077,9 @@ class NewMoneyMovingFragment : Fragment() {
         val amountText = binding.amountEditText.text?.toString()?.trim().orEmpty()
         val amount = amountText.takeIf { it.isNotEmpty() }?.let(::parseAmountOrNull)
         val description = getDescription()
+        val hasContent = amount != null || description.isNotBlank() ||
+            viewModel.isCategoryNotNull() || viewModel.hasUserSelectedDateTime()
+        if (!hasContent) return
         viewModel.saveDataToSP(
             amount = amount ?: 0.0,
             description = description,
@@ -1090,12 +1088,16 @@ class NewMoneyMovingFragment : Fragment() {
             transferFee = getTransferFee()
         )
         viewModel.savePaymentDraft(amount, description)
-        if (_binding != null) binding.draftLabel.visibility = View.VISIBLE
     }
 
     override fun onStop() {
-        if (_binding != null) saveDraftIfStarted()
+        if (_binding != null && !skipNextStopDraftSave) saveDraftIfStarted()
         super.onStop()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (_binding != null) viewModel.refreshDraftForSelectedCategory()
     }
 
     private fun updateTransferModeUi(isTransfer: Boolean) {

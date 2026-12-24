@@ -93,6 +93,7 @@ class NewMoneyMovingViewModel(
 
     private var date: Long = 0
     private var time: Long = 0
+    private var dateTimeSelectedByUser = false
 
     private val _selectedDateTime = MutableLiveData<String>()
     val selectedDateTime: LiveData<String>
@@ -177,20 +178,26 @@ class NewMoneyMovingViewModel(
         setValuesViewModel()
     }
 
+    fun refreshSelectedCategoryFromPreferences() {
+        val categoryId = getSP.getInt(argsCategoryCreateKey)
+        if (modelCheck.isPositiveValue(categoryId)) {
+            launchIo { launchUi { postCategory(categoryId) } }
+        }
+    }
+
     private fun getSharedPreferencesArgs() {
-//        idMoneyMovingForChange = viewModelCheck.getValueSPLong(argsIdMoneyMovingForChange)
-        dateTimeSPLong = getSP.getLong(argsDateTimeCreateKey)
-        cashAccountSPInt = getSP.getInt(argsCashAccountCreateKey)
-        transferCashAccountSPInt = getSP.getInt(argsTransferCashAccountCreateKey)
-        currencySPInt = getSP.getInt(argsCurrencyCreateKey)
-        transferCurrencySPInt = getSP.getInt(argsTransferCurrencyCreateKey)
+        dateTimeSPLong = minusOneLong
+        cashAccountSPInt = minusOneInt
+        transferCashAccountSPInt = minusOneInt
+        currencySPInt = minusOneInt
+        transferCurrencySPInt = minusOneInt
         categorySPInt = getSP.getInt(argsCategoryCreateKey)
-        isTransferSPBoolean = getSP.getBooleanElseReturnFalse(argsIsTransferCreateKey)
-        amountSPString = getSP.getString(argsAmountCreateKey).toString()
-        transferAmountSPString = getSP.getString(argsTransferAmountCreateKey).toString()
-        transferRateSPString = getSP.getString(argsTransferRateCreateKey).toString()
-        transferFeeSPString = getSP.getString(argsTransferFeeCreateKey).toString()
-        descriptionSPString = getSP.getString(argsDescriptionCreateKey).toString()
+        isTransferSPBoolean = false
+        amountSPString = ""
+        transferAmountSPString = ""
+        transferRateSPString = ""
+        transferFeeSPString = ""
+        descriptionSPString = ""
     }
 
     private fun setValuesViewModel() {
@@ -284,7 +291,7 @@ class NewMoneyMovingViewModel(
         _quickPaymentSettings.postValue(getQuickPaymentSettings())
     }
 
-    private fun postAmount(amount: Double) {
+    private fun postAmount(amount: Double?) {
         _enteredAmount.postValue(amount)
     }
 
@@ -367,37 +374,7 @@ class NewMoneyMovingViewModel(
         transferRate: Double = 0.0,
         transferFee: Double = 0.0
     ) {
-        setSP.saveToSP(Constants.ARGS_NEW_PAYMENT_DRAFT_ACTIVE, true)
-        with(setSP) {
-            saveToSP(argsDateTimeCreateKey, _dateTime.value?.parseTimeToMillis())
-
-            saveToSP(
-                argsCurrencyCreateKey,
-                _selectedCurrency.value?.currencyId
-            )
-            saveToSP(
-                argsTransferCurrencyCreateKey,
-                _selectedTransferCurrency.value?.currencyId
-            )
-            saveToSP(
-                argsCashAccountCreateKey,
-                _selectedCashAccount.value?.cashAccountId
-            )
-            saveToSP(
-                argsTransferCashAccountCreateKey,
-                _selectedTransferCashAccount.value?.cashAccountId
-            )
-            saveToSP(
-                argsCategoryCreateKey,
-                _selectedCategory.value?.categoriesId
-            )
-            saveToSP(argsIsTransferCreateKey, _isTransfer.value == true)
-            saveToSP(argsAmountCreateKey, amount.takeIf { it > 0.0 }?.toString())
-            saveToSP(argsTransferAmountCreateKey, if (transferAmount > 0) transferAmount.toString() else "")
-            saveToSP(argsTransferRateCreateKey, if (transferRate > 0) transferRate.toString() else "")
-            saveToSP(argsTransferFeeCreateKey, if (transferFee > 0) transferFee.toString() else "0")
-            saveToSP(argsDescriptionCreateKey, description)
-        }
+        // Payment drafts are persisted in payment_draft_table, never in SharedPreferences.
     }
 
     suspend fun addNewMoneyMoving(
@@ -510,6 +487,7 @@ class NewMoneyMovingViewModel(
     }
 
     fun setTime(hour: Int, minute: Int) {
+        dateTimeSelectedByUser = true
         val timeZone: Int = getTZ()
         time = (((hour * 60 * 60 * 1000) - timeZone).toLong()) + ((minute * 60 * 1000).toLong())
 
@@ -527,6 +505,8 @@ class NewMoneyMovingViewModel(
     }
 
     fun currentPaymentTimestamp(): Long = dataTime.value?.parseTimeToMillis() ?: System.currentTimeMillis()
+
+    fun hasUserSelectedDateTime(): Boolean = dateTimeSelectedByUser
 
     private fun getTZ(): Int {
         return TimeZone.getDefault().getOffset(System.currentTimeMillis())
@@ -571,33 +551,27 @@ class NewMoneyMovingViewModel(
                 if (shouldPersistPaymentDraft) return@withLock
                 currentPaymentDraftId?.let { dbPaymentDraft.deleteDraft(it) }
                 currentPaymentDraftId = null
-                setSP.saveToSP(Constants.ARGS_NEW_PAYMENT_DRAFT_ID, minusOneLong)
             }
         }
         with(setSP) {
-            saveToSP(Constants.ARGS_NEW_PAYMENT_DRAFT_ACTIVE, false)
-            saveToSP(argsDateTimeCreateKey, minusOneLong)
-            saveToSP(argsAmountCreateKey, "")
-            saveToSP(argsTransferAmountCreateKey, "")
-            saveToSP(argsTransferRateCreateKey, "")
-            saveToSP(argsTransferFeeCreateKey, "0")
-            saveToSP(argsDescriptionCreateKey, "")
             saveToSP(argsIsTransferCreateKey, false)
             saveToSP(argsCashAccountSelectModeCreateKey, Constants.CASH_ACCOUNT_SELECT_MODE_SOURCE)
             saveToSP(argsCurrencySelectModeCreateKey, Constants.CURRENCY_SELECT_MODE_SOURCE)
         }
     }
 
-    private var currentPaymentDraftId: Long? =
-        getSP.getLong(Constants.ARGS_NEW_PAYMENT_DRAFT_ID).takeIf { it > 0L }
+    private var currentPaymentDraftId: Long? = null
     private var shouldPersistPaymentDraft = true
 
     fun savePaymentDraft(amount: Double?, description: String?) {
         if (isTransferMode() || !shouldPersistPaymentDraft) return
+        val categoryId = _selectedCategory.value?.categoriesId ?: return
 
         viewModelScope.launch {
             paymentDraftMutex.withLock {
                 if (!shouldPersistPaymentDraft) return@withLock
+                val draftId = currentPaymentDraftId
+                    ?: dbPaymentDraft.getDraftForCategory(categoryId)?.id
                 val paymentTypeId = when (_selectedCategory.value?.isIncome) {
                     true -> PaymentTypeIds.INCOME
                     false -> PaymentTypeIds.SPENDING
@@ -612,19 +586,32 @@ class NewMoneyMovingViewModel(
                     amount = amount,
                     description = description?.takeIf { it.isNotBlank() }
                 ).apply {
-                    id = currentPaymentDraftId
+                    id = draftId
                 }
                 currentPaymentDraftId = dbPaymentDraft.saveDraft(draft)
-                setSP.saveToSP(Constants.ARGS_NEW_PAYMENT_DRAFT_ID, currentPaymentDraftId)
             }
         }
     }
 
-    fun isDraftActive(): Boolean =
-        getSP.getBooleanElseReturnFalse(Constants.ARGS_NEW_PAYMENT_DRAFT_ACTIVE)
-
-    fun markDraftActive() {
-        setSP.saveToSP(Constants.ARGS_NEW_PAYMENT_DRAFT_ACTIVE, true)
+    fun refreshDraftForSelectedCategory() {
+        val categoryId = getSP.getInt(argsCategoryCreateKey)
+        viewModelScope.launch {
+            val draft = categoryId.takeIf { modelCheck.isPositiveValue(it) }
+                ?.let { dbPaymentDraft.getDraftForCategory(it) }
+            currentPaymentDraftId = draft?.id
+            launchUi {
+                if (draft == null) {
+                    _enteredAmount.value = null
+                    _enteredDescription.value = ""
+                    if (modelCheck.isPositiveValue(categoryId)) postCategory(categoryId)
+                } else {
+                    draft.amount?.let { postAmount(it) } ?: run { _enteredAmount.value = null }
+                    postDescription(draft.description.orEmpty())
+                    draft.timeStamp?.let { postDateTime(it) }
+                    draft.category?.let { postCategory(it) }
+                }
+            }
+        }
     }
 
     fun saveSPOfNewEntryIsAdded() {

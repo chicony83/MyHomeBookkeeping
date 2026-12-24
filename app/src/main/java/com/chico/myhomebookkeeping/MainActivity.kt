@@ -79,8 +79,6 @@ class MainActivity : AppCompatActivity() {
         SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == Constants.QUICK_ACCESS_PANEL_ITEMS && ::bottomNavigationView.isInitialized) {
                 setupQuickAccessPanel()
-            } else if (key == Constants.ARGS_NEW_PAYMENT_DRAFT_ACTIVE && ::bottomNavigationView.isInitialized) {
-                pagerFragment()?.refreshPages()
             } else if (key == Constants.PAGE_SWIPE_SPEED_LEVEL && ::bottomNavigationView.isInitialized) {
                 updatePageSwipeSpeedThreshold()
             }
@@ -182,13 +180,8 @@ class MainActivity : AppCompatActivity() {
             val restoredDestinationId = navController.currentDestination?.id
             val quickAccessDestinationIds = QuickAccessPanel.getItems(sharedPreferences)
                 .map { it.destinationId }
-            val hasActiveDraftPage = sharedPreferences.getBoolean(
-                Constants.ARGS_NEW_PAYMENT_DRAFT_ACTIVE,
-                false
-            ) && R.id.nav_categories in quickAccessDestinationIds
             if (restoredDestinationId != null &&
-                (restoredDestinationId in quickAccessDestinationIds ||
-                    restoredDestinationId == R.id.nav_new_money_moving && hasActiveDraftPage)
+                restoredDestinationId in quickAccessDestinationIds
             ) {
                 navigateToTopLevelDestination(restoredDestinationId)
             }
@@ -608,10 +601,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun navigateToTopLevelDestination(destinationId: Int) {
         val selectedKeys = QuickAccessPanel.getItems(sharedPreferences).map { it.destinationId }
-        val draftPage = sharedPreferences.getBoolean(Constants.ARGS_NEW_PAYMENT_DRAFT_ACTIVE, false) &&
-                selectedKeys.contains(R.id.nav_categories)
-        val isQuickAccessDestination = destinationId in selectedKeys ||
-                destinationId == R.id.nav_new_money_moving && draftPage
+        val isQuickAccessDestination = destinationId in selectedKeys
         if (isQuickAccessDestination) {
             saveDraftBeforeLeavingPayment()
             if (navController.currentDestination?.id == R.id.nav_quick_access_pager) {

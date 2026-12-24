@@ -45,15 +45,6 @@
                     android:textSize="@dimen/H5"
                     android:text="@string/description_date_time_text" />
 
-                <TextView
-                    android:id="@+id/draftLabel"
-                    style="@style/TextDescriptions"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/description_draft"
-                    android:textColor="@color/categorySpendingIndicator"
-                    android:textStyle="bold"
-                    android:visibility="gone" />
             </LinearLayout>
 
             <LinearLayout

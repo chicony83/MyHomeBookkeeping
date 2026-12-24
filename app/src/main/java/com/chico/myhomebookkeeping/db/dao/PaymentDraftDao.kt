@@ -8,6 +8,9 @@ import com.chico.myhomebookkeeping.db.entity.PaymentDraft
 
 @Dao
 interface PaymentDraftDao {
+    @Query("SELECT * FROM payment_draft_table WHERE category = :categoryId ORDER BY id DESC LIMIT 1")
+    suspend fun getDraftForCategory(categoryId: Int): PaymentDraft?
+
     @Query("SELECT DISTINCT category FROM payment_draft_table WHERE category IS NOT NULL")
     suspend fun getCategoryIdsWithDrafts(): List<Int>
 
