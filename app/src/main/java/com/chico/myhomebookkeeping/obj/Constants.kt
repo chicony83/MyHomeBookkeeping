@@ -81,6 +81,7 @@ object Constants {
 
     const val ARGS_NEW_ENTRY_OF_MONEY_MOVING_IN_DB_IS_ADDED = "newEntryOfMoneyMovingInDbIsAdded"
     const val ARGS_NEW_PAYMENT_DRAFT_ACTIVE = "newPaymentDraftActive"
+    const val ARGS_NEW_PAYMENT_DRAFT_ID = "newPaymentDraftId"
 
     const val FOR_QUERY_NONE = ""
     // Legacy compatibility key. It can be removed in a future release after migration to

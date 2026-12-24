@@ -55,7 +55,8 @@ class CategoryGroupsAdapter(
     private val displayMode: String,
     private val flatMode: Boolean = false,
     private var showAddRows: Boolean = true,
-    private var showUsageCount: Boolean = false
+    private var showUsageCount: Boolean = false,
+    private var draftCategoryIds: Set<Int> = emptySet()
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private var groups = groups
@@ -73,17 +74,25 @@ class CategoryGroupsAdapter(
         topOrder: List<String>,
         expandAll: Boolean,
         showAddRows: Boolean,
-        showUsageCount: Boolean
+        showUsageCount: Boolean,
+        draftCategoryIds: Set<Int> = this.draftCategoryIds
     ) {
         this.groups = groups
         this.topOrder = normalizeTopOrder(topOrder, groups)
         this.showAddRows = showAddRows
         this.showUsageCount = showUsageCount
+        this.draftCategoryIds = draftCategoryIds
         if (expandAll) {
             expandedGroupIds.clear()
             expandedGroupIds.addAll(groups.map { it.parentCategory?.id })
         }
         rows = buildRows()
+        notifyDataSetChanged()
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    fun setDraftCategoryIds(categoryIds: Set<Int>) {
+        draftCategoryIds = categoryIds
         notifyDataSetChanged()
     }
 
@@ -372,6 +381,11 @@ class CategoryGroupsAdapter(
                 iconImg.setCategoryIcon(category.iconKey)
                 idCategories.text = category.categoriesId.toString()
                 categoryNameTextView.text = category.displayName(languageTag)
+                paymentDraftIndicator.visibility = if (category.categoriesId?.let { it in draftCategoryIds } == true) {
+                    View.VISIBLE
+                } else {
+                    View.GONE
+                }
                 categoryFavoriteImageView.visibility = if (editMode) View.GONE else View.VISIBLE
                 categoryUsageCountTextView.visibility =
                     if (!editMode && showUsageCount) View.VISIBLE else View.GONE
@@ -442,6 +456,11 @@ class CategoryGroupsAdapter(
                     R.string.content_description_icon_item_of_category
                 )
                 categoryNameTextView.text = category.displayName(languageTag)
+                paymentDraftIndicator.visibility = if (category.categoriesId?.let { it in draftCategoryIds } == true) {
+                    View.VISIBLE
+                } else {
+                    View.GONE
+                }
                 categoryNameTextView.visibility = View.VISIBLE
                 categoryIconImageView.translationY = 0f
                 categoryTileCardView.contentDescription = category.displayName(languageTag)
@@ -485,6 +504,7 @@ class CategoryGroupsAdapter(
                 categoryFavoriteImageView.visibility = View.GONE
                 categoryFavoriteImageView.setOnClickListener(null)
                 categoryUsageCountTextView.visibility = View.GONE
+                paymentDraftIndicator.visibility = View.GONE
                 categoryTypeIndicator.visibility = View.GONE
                 categoryIconImageView.setImageResource(R.drawable.ic_add_circle)
                 categoryIconImageView.translationY = if (flatMode) itemView.dpToPx(16).toFloat() else 0f

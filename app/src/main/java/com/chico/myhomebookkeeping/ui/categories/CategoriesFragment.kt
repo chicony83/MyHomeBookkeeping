@@ -12,11 +12,13 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.launch
 import com.chico.myhomebookkeeping.R
 import com.chico.myhomebookkeeping.databinding.FragmentCategoriesBinding
 import com.chico.myhomebookkeeping.db.dao.CategoryDao
@@ -118,6 +120,7 @@ class CategoriesFragment : Fragment() {
     private var frequentCategoriesExpanded = true
     private var frequentCategoriesShowLabels = false
     private var frequentCategoriesShowTitle = true
+    private var draftCategoryIds: Set<Int> = emptySet()
     private val searchMinLength = 4
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -181,6 +184,7 @@ class CategoriesFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        refreshDraftIndicators()
 
         navControlHelper = NavControlHelper(control)
 
@@ -398,7 +402,8 @@ class CategoriesFragment : Fragment() {
                 displayMode = categoriesDisplayMode,
                 flatMode = isSimpleAccountingMode,
                 showAddRows = !favoriteCategoriesMode,
-                showUsageCount = showUsageCount
+                showUsageCount = showUsageCount,
+                draftCategoryIds = draftCategoryIds
             )
             categoryGroupsAdapter?.setEditMode(categoryOrderEditMode)
             binding.categoryTreeHolder.adapter = categoryGroupsAdapter
@@ -409,7 +414,8 @@ class CategoriesFragment : Fragment() {
                 topOrder = topOrder,
                 expandAll = expandAll,
                 showAddRows = !favoriteCategoriesMode,
-                showUsageCount = showUsageCount
+                showUsageCount = showUsageCount,
+                draftCategoryIds = draftCategoryIds
             )
         }
     }
@@ -938,6 +944,17 @@ class CategoriesFragment : Fragment() {
         }
         loadRecentCategoriesSettings()
         categoriesViewModel.reloadCategories()
+        refreshDraftIndicators()
+    }
+
+    private fun refreshDraftIndicators() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val ids = dataBase.getDataBase(requireContext()).paymentDraftDao()
+                .getCategoryIdsWithDrafts()
+                .toSet()
+            draftCategoryIds = ids
+            categoryGroupsAdapter?.setDraftCategoryIds(ids)
+        }
     }
 
     override fun onDestroyView() {

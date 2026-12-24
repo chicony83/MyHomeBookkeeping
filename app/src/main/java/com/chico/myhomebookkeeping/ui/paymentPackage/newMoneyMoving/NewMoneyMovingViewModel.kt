@@ -21,6 +21,7 @@ import com.chico.myhomebookkeeping.db.entity.CashAccount
 import com.chico.myhomebookkeeping.db.entity.Categories
 import com.chico.myhomebookkeeping.db.entity.Currencies
 import com.chico.myhomebookkeeping.db.entity.MoneyMovement
+import com.chico.myhomebookkeeping.db.entity.PaymentDraft
 import com.chico.myhomebookkeeping.domain.*
 import com.chico.myhomebookkeeping.helpers.Around
 import com.chico.myhomebookkeeping.helpers.displayName
@@ -32,6 +33,8 @@ import com.chico.myhomebookkeeping.sp.SetSP
 import com.chico.myhomebookkeeping.utils.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.*
 
 class NewMoneyMovingViewModel(
@@ -65,6 +68,8 @@ class NewMoneyMovingViewModel(
 
     private val dbMoneyMovement: MoneyMovementDao =
         dataBase.getDataBase(app.applicationContext).moneyMovementDao()
+    private val dbPaymentDraft =
+        dataBase.getDataBase(app.applicationContext).paymentDraftDao()
     private val dbCashAccount: CashAccountDao =
         dataBase.getDataBase(app.applicationContext).cashAccountDao()
     private val dbCurrencies: CurrenciesDao =
@@ -80,6 +85,7 @@ class NewMoneyMovingViewModel(
     private val setSP = SetSP(spEditor = sharedPreferences.edit())
 
     private val getSP = GetSP(sharedPreferences)
+    private val paymentDraftMutex = Mutex()
 
     private val _dateTime = MutableLiveData<String>()
     val dataTime: LiveData<String>
@@ -165,7 +171,7 @@ class NewMoneyMovingViewModel(
 //    var id: Long = -1
 
     fun getAndCheckArgsSp() {
-
+        shouldPersistPaymentDraft = true
         getSharedPreferencesArgs()
         setSubmitButtonText(app.getString(R.string.text_on_button_add))
         setValuesViewModel()
@@ -386,9 +392,7 @@ class NewMoneyMovingViewModel(
                 _selectedCategory.value?.categoriesId
             )
             saveToSP(argsIsTransferCreateKey, _isTransfer.value == true)
-            if (amount > 0) {
-                saveToSP(argsAmountCreateKey, amount.toString())
-            }
+            saveToSP(argsAmountCreateKey, amount.takeIf { it > 0.0 }?.toString())
             saveToSP(argsTransferAmountCreateKey, if (transferAmount > 0) transferAmount.toString() else "")
             saveToSP(argsTransferRateCreateKey, if (transferRate > 0) transferRate.toString() else "")
             saveToSP(argsTransferFeeCreateKey, if (transferFee > 0) transferFee.toString() else "0")
@@ -561,6 +565,15 @@ class NewMoneyMovingViewModel(
     }
 
     fun clearSPAfterSave() {
+        shouldPersistPaymentDraft = false
+        viewModelScope.launch {
+            paymentDraftMutex.withLock {
+                if (shouldPersistPaymentDraft) return@withLock
+                currentPaymentDraftId?.let { dbPaymentDraft.deleteDraft(it) }
+                currentPaymentDraftId = null
+                setSP.saveToSP(Constants.ARGS_NEW_PAYMENT_DRAFT_ID, minusOneLong)
+            }
+        }
         with(setSP) {
             saveToSP(Constants.ARGS_NEW_PAYMENT_DRAFT_ACTIVE, false)
             saveToSP(argsDateTimeCreateKey, minusOneLong)
@@ -572,6 +585,38 @@ class NewMoneyMovingViewModel(
             saveToSP(argsIsTransferCreateKey, false)
             saveToSP(argsCashAccountSelectModeCreateKey, Constants.CASH_ACCOUNT_SELECT_MODE_SOURCE)
             saveToSP(argsCurrencySelectModeCreateKey, Constants.CURRENCY_SELECT_MODE_SOURCE)
+        }
+    }
+
+    private var currentPaymentDraftId: Long? =
+        getSP.getLong(Constants.ARGS_NEW_PAYMENT_DRAFT_ID).takeIf { it > 0L }
+    private var shouldPersistPaymentDraft = true
+
+    fun savePaymentDraft(amount: Double?, description: String?) {
+        if (isTransferMode() || !shouldPersistPaymentDraft) return
+
+        viewModelScope.launch {
+            paymentDraftMutex.withLock {
+                if (!shouldPersistPaymentDraft) return@withLock
+                val paymentTypeId = when (_selectedCategory.value?.isIncome) {
+                    true -> PaymentTypeIds.INCOME
+                    false -> PaymentTypeIds.SPENDING
+                    null -> null
+                }
+                val draft = PaymentDraft(
+                    timeStamp = _dateTime.value?.parseTimeToMillis(),
+                    cashAccount = _selectedCashAccount.value?.cashAccountId,
+                    currency = _selectedCurrency.value?.currencyId,
+                    category = _selectedCategory.value?.categoriesId,
+                    paymentTypeId = paymentTypeId,
+                    amount = amount,
+                    description = description?.takeIf { it.isNotBlank() }
+                ).apply {
+                    id = currentPaymentDraftId
+                }
+                currentPaymentDraftId = dbPaymentDraft.saveDraft(draft)
+                setSP.saveToSP(Constants.ARGS_NEW_PAYMENT_DRAFT_ID, currentPaymentDraftId)
+            }
         }
     }
 

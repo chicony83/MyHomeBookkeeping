@@ -13,7 +13,7 @@ import com.chico.myhomebookkeeping.domain.DefaultBelarusianNames
 import com.chico.myhomebookkeeping.domain.DefaultGermanNames
 import com.chico.myhomebookkeeping.domain.DefaultPolishNames
 
-const val DATABASE_SCHEMA_VERSION = 16
+const val DATABASE_SCHEMA_VERSION = 17
 
 @Database(
     entities = [
@@ -28,7 +28,8 @@ const val DATABASE_SCHEMA_VERSION = 16
         IconCategory::class,
         PaymentType::class,
         Event::class,
-        PaymentEvent::class
+        PaymentEvent::class,
+        PaymentDraft::class
     ],
     version = DATABASE_SCHEMA_VERSION,
     exportSchema = true,
@@ -38,6 +39,7 @@ abstract class RoomDataBase : RoomDatabase() {
     abstract fun categoryDao(): CategoryDao
     abstract fun currenciesDao(): CurrenciesDao
     abstract fun moneyMovementDao(): MoneyMovementDao
+    abstract fun paymentDraftDao(): PaymentDraftDao
     abstract fun fastPaymentsDao(): FastPaymentsDao
     abstract fun eventDao(): EventDao
 
@@ -69,8 +71,28 @@ object dataBase {
             .addMigrations(migration_13_to_14)
             .addMigrations(migration_14_to_15)
             .addMigrations(migration_15_to_16)
+            .addMigrations(migration_16_to_17)
             .addCallback(seedPaymentTypesOnCreate)
             .build()
+}
+
+private object migration_16_to_17 : Migration(16, 17) {
+    override fun migrate(database: SupportSQLiteDatabase) {
+        database.execSQL(
+            "CREATE TABLE IF NOT EXISTS `payment_draft_table` (" +
+                "`time_stamp` INTEGER, " +
+                "`cash_account` INTEGER, " +
+                "`currency` INTEGER, " +
+                "`category` INTEGER, " +
+                "`payment_type_id` INTEGER, " +
+                "`amount` REAL, " +
+                "`description` TEXT, " +
+                "`transfer_group_id` INTEGER, " +
+                "`transfer_direction` INTEGER, " +
+                "`id` INTEGER PRIMARY KEY AUTOINCREMENT" +
+                ")"
+        )
+    }
 }
 
 private object migration_15_to_16 : Migration(15, 16) {

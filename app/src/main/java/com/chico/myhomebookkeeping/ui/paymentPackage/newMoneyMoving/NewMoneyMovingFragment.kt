@@ -1078,18 +1078,24 @@ class NewMoneyMovingFragment : Fragment() {
     }
 
     fun saveDraftIfStarted() {
-        if (viewModel.isDraftActive() || getAmount() > 0.0 || getDescription().isNotBlank() ||
-            viewModel.isCategoryNotNull() || viewModel.isTransferMode()
-        ) {
-            viewModel.saveDataToSP(
-                amount = getAmount(),
-                description = getDescription(),
-                transferAmount = getTransferAmount() ?: 0.0,
-                transferRate = getTransferRate(),
-                transferFee = getTransferFee()
-            )
-            if (_binding != null) binding.draftLabel.visibility = View.VISIBLE
-        }
+        if (_binding == null) return
+        val amountText = binding.amountEditText.text?.toString()?.trim().orEmpty()
+        val amount = amountText.takeIf { it.isNotEmpty() }?.let(::parseAmountOrNull)
+        val description = getDescription()
+        viewModel.saveDataToSP(
+            amount = amount ?: 0.0,
+            description = description,
+            transferAmount = getTransferAmount() ?: 0.0,
+            transferRate = getTransferRate(),
+            transferFee = getTransferFee()
+        )
+        viewModel.savePaymentDraft(amount, description)
+        if (_binding != null) binding.draftLabel.visibility = View.VISIBLE
+    }
+
+    override fun onStop() {
+        if (_binding != null) saveDraftIfStarted()
+        super.onStop()
     }
 
     private fun updateTransferModeUi(isTransfer: Boolean) {
